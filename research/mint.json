@@ -1,0 +1,54 @@
+{
+  "format": "color",
+  "description": "128x128 ginger kitten, pirate, seed 218988",
+  "attributes": [
+    {
+      "trait_type": "Direction",
+      "value": "7"
+    },
+    {
+      "trait_type": "Scene",
+      "value": "pirate"
+    },
+    {
+      "trait_type": "Coat",
+      "value": "ginger"
+    }
+  ],
+  "light": 3,
+  "prompt": "cat pirate",
+  "sandboxSeed": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+  "peak": 906152,
+  "gas": 15025550,
+  "generatorSteps": 18,
+  "index": 0,
+  "profile": [
+    455525,
+    885377,
+    878402,
+    882302,
+    896777,
+    903002,
+    906152,
+    901427,
+    900377,
+    896477,
+    898202,
+    897302,
+    898577,
+    901127,
+    900302,
+    897377,
+    894227,
+    232618
+  ],
+  "depth": 264,
+  "pngBytes": 17360,
+  "theme": 20,
+  "seed": 218988,
+  "transactions": 23,
+  "spent": "1.750311535",
+  "collection": "0.530209876",
+  "item": "0.097667198",
+  "fees": "1.122434461"
+}

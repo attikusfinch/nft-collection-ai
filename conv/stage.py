@@ -1,0 +1,129 @@
+"""Generate a standalone TON sandbox build from the common NFT and PNG code."""
+
+from integer import ROOT, Integer, SPEC, export
+from pathlib import Path
+import shutil
+import sys
+import json
+
+STAGE = ROOT / "sandbox"
+
+
+def patch(name, *edits):
+    dest = STAGE / name
+    text = dest.read_text(encoding="utf8")
+    for old, new in edits:
+        if old not in text:
+            raise ValueError(f"{name} no match {old}")
+        text = text.replace(old, new)
+    dest.write_text(text, encoding="utf8")
+
+
+def span(name, start, end):
+    s = (STAGE / name).read_text(encoding="utf8")
+    return s[s.index(start) : s.index(end, s.index(start))]
+
+
+def stage():
+    STAGE.mkdir(exist_ok=True)
+    # Never verify a fresh checkpoint against a report from an older build.
+    for pattern in ("warm.json", "results.json", "mint.json", "mint-*.json"):
+        for report in STAGE.glob(pattern):
+            report.unlink()
+    for pattern in (
+        "*.cjs",
+        "*.tolk",
+        "cfg.boc",
+        "book.bin",
+        "keys.json",
+        "palettes.json",
+    ):
+        for path in Path(".").glob(pattern):
+            shutil.copy2(path, STAGE / path.name)
+    shutil.copy2(ROOT / "infer.cjs", STAGE / "infer.cjs")
+    shutil.copy2(ROOT / "local.cjs", STAGE / "local.cjs")
+    shutil.copy2(ROOT / "model.bin", STAGE / "student.bin")
+    keys = json.loads(Path("keys.json").read_text())
+    net = Integer(ROOT / "model.bin")
+    net(keys).byte().cpu().numpy().tofile(STAGE / "expected.bin")
+    patch(
+        "kernels.cjs",
+        ("[2, 8, 6]", "[4, 8]"),
+        ("  advance();", '  advance() + require("./local.cjs");'),
+    )
+    patch(
+        "Generate.tolk",
+        (
+            span(
+                "Generate.tolk",
+                "        var weights=state.pages",
+                "    sendTo(contract.getAddress()",
+            ),
+            (ROOT / "stages.tolk").read_text() + "\n",
+        ),
+        (
+            "    image: cell",
+            "    image: cell\n    phase: uint8\n    site: uint8\n    grid: Pages\n    nextGrid: Pages",
+        ),
+        ("197", "58"),
+        ("161+(token", "22+(token"),
+        ("1450000000", "3700000000"),
+    )
+    nets = ", ".join(f"matrix(1,{d},{h})" for d, h in SPEC)
+    patch(
+        "model.cjs",
+        ("let at = 2048;", "let at = 256 + 63 * 32;"),
+        (
+            span("model.cjs", "const networks = ", "const format ="),
+            f"const networks = [{nets}];\n",
+        ),
+        (
+            span(
+                "model.cjs",
+                "  const table = Dictionary.empty(",
+                "  pages.push(...dictionaryPages());",
+            ),
+            """
+  const table = Dictionary.empty(Dictionary.Keys.Uint(8), Dictionary.Values.Cell());
+  const cond = Dictionary.empty(Dictionary.Keys.Uint(8), Dictionary.Values.Cell());
+  for(let i=0;i<256;i++) table.set(i,beginCell().storeUint(data[i],8).endCell());
+  for(let i=0;i<63;i++) cond.set(i,beginCell().storeBuffer(data.subarray(256+32*i,288+32*i)).endCell());
+  pages.push(beginCell().storeDict(table).storeDict(cond).endCell());
+  pages.push(networks[0](0),networks[1](0));
+  for(let i=0;i<16;i++)pages.push(networks[2](0,i*64,64));
+  pages.push(networks[3](0),networks[4](0),networks[5](0));
+""",
+        ),
+        ("!== 197", "!== 58"),
+    )
+    patch(
+        "test.cjs",
+        ('toNano("1.45")', 'toNano("3.70")'),
+        (
+            "+cost < 1.45 && gas.length === 18",
+            "+cost < 3.70 && Math.max(...gas) < 1000000",
+        ),
+    )
+    patch(
+        "Collection.tolk",
+        ("1450000000", "3700000000"),
+        ('"Direction".beginParse(), ((seed>>15)+1)', '"Seed".beginParse(), seed'),
+    )
+    patch("collection.cjs", ('toNano("1.75")', 'toNano("4.00")'))
+    patch(
+        "mint.cjs",
+        ("Direction: String(1 + (seed >> 15))", "Seed: String(seed)"),
+        ("+result.spent < 2", "+result.spent < 4.01"),
+        ("+result.fees < 1.45", "+result.fees < 3.70"),
+        ("gas.length === 18", "gas.length > 0"),
+    )
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        export(
+            ROOT / sys.argv[1],
+            ROOT / "model.bin",
+            float(sys.argv[2]) if len(sys.argv) > 2 else 1,
+        )
+    stage()

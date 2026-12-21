@@ -1,0 +1,22 @@
+{
+  "references": 356,
+  "seeds": 2848,
+  "portrait": {
+    "similarity": 0.5162052512168884,
+    "error": 14.468368530273438
+  },
+  "detail": {
+    "similarity": 0.5350501537322998,
+    "error": 14.277505874633789
+  },
+  "focus": {
+    "similarity": 0.7895796895027161,
+    "error": 9.730490684509277
+  },
+  "patch_residual_mae": 8.22941780090332,
+  "change_vs_mean_residual": 0.4335036873817444,
+  "improved_similarity": 356,
+  "lower_error": 356,
+  "improved_vs_detail": 356,
+  "lower_error_vs_detail": 356
+}

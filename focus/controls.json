@@ -1,0 +1,27 @@
+{
+  "whole_frame_lowpass_mae": 0.5324253439903259,
+  "unchanged_outside": true,
+  "patch_mae": 7.964722156524658,
+  "plain": {
+    "n": 1480,
+    "correlation": 0.5171689987182617,
+    "contrast": 8.550223350524902,
+    "target_contrast": 13.317222595214844,
+    "mae": 11.463025093078613
+  },
+  "neutral_codes": {
+    "n": 1480,
+    "correlation": 0.5217175483703613,
+    "contrast": 8.554739952087402,
+    "target_contrast": 13.317222595214844,
+    "mae": 11.411283493041992
+  },
+  "full": {
+    "n": 1480,
+    "correlation": 0.7666451334953308,
+    "contrast": 11.032480239868164,
+    "target_contrast": 13.317222595214844,
+    "mae": 8.607794761657715
+  },
+  "neutral_mae": 0.6419798135757446
+}

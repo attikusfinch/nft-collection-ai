@@ -1,0 +1,548 @@
+{
+  "train": 1892,
+  "n": 2000,
+  "pool": 3113,
+  "probe_held20": 15,
+  "models": {
+    "hybrid": {
+      "clip": 1461,
+      "probe": 1862,
+      "joint": 1374,
+      "far": 0,
+      "far_joint": 0,
+      "nearest": [
+        0.0096,
+        0.0196,
+        0.0485
+      ],
+      "packing100": 823,
+      "scenes": {
+        "0": {
+          "clip": 65,
+          "probe": 81,
+          "far": 0,
+          "packing100": 40
+        },
+        "1": {
+          "clip": 85,
+          "probe": 95,
+          "far": 0,
+          "packing100": 43
+        },
+        "2": {
+          "clip": 58,
+          "probe": 91,
+          "far": 0,
+          "packing100": 41
+        },
+        "3": {
+          "clip": 84,
+          "probe": 97,
+          "far": 0,
+          "packing100": 39
+        },
+        "4": {
+          "clip": 80,
+          "probe": 99,
+          "far": 0,
+          "packing100": 45
+        },
+        "6": {
+          "clip": 60,
+          "probe": 91,
+          "far": 0,
+          "packing100": 42
+        },
+        "7": {
+          "clip": 63,
+          "probe": 99,
+          "far": 0,
+          "packing100": 41
+        },
+        "8": {
+          "clip": 68,
+          "probe": 96,
+          "far": 0,
+          "packing100": 43
+        },
+        "9": {
+          "clip": 82,
+          "probe": 100,
+          "far": 0,
+          "packing100": 41
+        },
+        "10": {
+          "clip": 68,
+          "probe": 99,
+          "far": 0,
+          "packing100": 39
+        },
+        "11": {
+          "clip": 63,
+          "probe": 98,
+          "far": 0,
+          "packing100": 40
+        },
+        "12": {
+          "clip": 70,
+          "probe": 89,
+          "far": 0,
+          "packing100": 37
+        },
+        "13": {
+          "clip": 87,
+          "probe": 72,
+          "far": 0,
+          "packing100": 42
+        },
+        "14": {
+          "clip": 82,
+          "probe": 100,
+          "far": 0,
+          "packing100": 36
+        },
+        "15": {
+          "clip": 72,
+          "probe": 100,
+          "far": 0,
+          "packing100": 42
+        },
+        "16": {
+          "clip": 84,
+          "probe": 93,
+          "far": 0,
+          "packing100": 45
+        },
+        "17": {
+          "clip": 82,
+          "probe": 96,
+          "far": 0,
+          "packing100": 41
+        },
+        "18": {
+          "clip": 88,
+          "probe": 99,
+          "far": 0,
+          "packing100": 40
+        },
+        "19": {
+          "clip": 58,
+          "probe": 74,
+          "far": 0,
+          "packing100": 44
+        },
+        "20": {
+          "clip": 62,
+          "probe": 93,
+          "far": 0,
+          "packing100": 42
+        }
+      }
+    },
+    "trained": {
+      "clip": 198,
+      "probe": 1274,
+      "joint": 141,
+      "far": 1623,
+      "far_joint": 87,
+      "nearest": [
+        0.2385,
+        0.3543,
+        0.4309
+      ],
+      "packing100": 1539,
+      "scenes": {
+        "0": {
+          "clip": 0,
+          "probe": 48,
+          "far": 92,
+          "packing100": 89
+        },
+        "1": {
+          "clip": 0,
+          "probe": 53,
+          "far": 88,
+          "packing100": 83
+        },
+        "2": {
+          "clip": 1,
+          "probe": 81,
+          "far": 93,
+          "packing100": 91
+        },
+        "3": {
+          "clip": 89,
+          "probe": 84,
+          "far": 52,
+          "packing100": 53
+        },
+        "4": {
+          "clip": 0,
+          "probe": 70,
+          "far": 95,
+          "packing100": 90
+        },
+        "6": {
+          "clip": 0,
+          "probe": 70,
+          "far": 83,
+          "packing100": 80
+        },
+        "7": {
+          "clip": 0,
+          "probe": 71,
+          "far": 95,
+          "packing100": 78
+        },
+        "8": {
+          "clip": 0,
+          "probe": 68,
+          "far": 96,
+          "packing100": 96
+        },
+        "9": {
+          "clip": 1,
+          "probe": 91,
+          "far": 84,
+          "packing100": 61
+        },
+        "10": {
+          "clip": 0,
+          "probe": 92,
+          "far": 81,
+          "packing100": 57
+        },
+        "11": {
+          "clip": 12,
+          "probe": 77,
+          "far": 65,
+          "packing100": 63
+        },
+        "12": {
+          "clip": 0,
+          "probe": 71,
+          "far": 44,
+          "packing100": 53
+        },
+        "13": {
+          "clip": 23,
+          "probe": 48,
+          "far": 89,
+          "packing100": 89
+        },
+        "14": {
+          "clip": 18,
+          "probe": 55,
+          "far": 30,
+          "packing100": 28
+        },
+        "15": {
+          "clip": 44,
+          "probe": 63,
+          "far": 91,
+          "packing100": 80
+        },
+        "16": {
+          "clip": 1,
+          "probe": 39,
+          "far": 76,
+          "packing100": 78
+        },
+        "17": {
+          "clip": 0,
+          "probe": 58,
+          "far": 100,
+          "packing100": 97
+        },
+        "18": {
+          "clip": 1,
+          "probe": 34,
+          "far": 85,
+          "packing100": 89
+        },
+        "19": {
+          "clip": 8,
+          "probe": 51,
+          "far": 91,
+          "packing100": 91
+        },
+        "20": {
+          "clip": 0,
+          "probe": 50,
+          "far": 93,
+          "packing100": 93
+        }
+      }
+    },
+    "refined": {
+      "clip": 777,
+      "probe": 967,
+      "joint": 416,
+      "far": 1334,
+      "far_joint": 192,
+      "nearest": [
+        0.2097,
+        0.3251,
+        0.4076
+      ],
+      "packing100": 493,
+      "scenes": {
+        "0": {
+          "clip": 34,
+          "probe": 9,
+          "far": 81,
+          "packing100": 38
+        },
+        "1": {
+          "clip": 96,
+          "probe": 17,
+          "far": 90,
+          "packing100": 6
+        },
+        "2": {
+          "clip": 0,
+          "probe": 27,
+          "far": 91,
+          "packing100": 22
+        },
+        "3": {
+          "clip": 81,
+          "probe": 34,
+          "far": 46,
+          "packing100": 17
+        },
+        "4": {
+          "clip": 9,
+          "probe": 57,
+          "far": 97,
+          "packing100": 39
+        },
+        "6": {
+          "clip": 79,
+          "probe": 100,
+          "far": 40,
+          "packing100": 9
+        },
+        "7": {
+          "clip": 1,
+          "probe": 52,
+          "far": 91,
+          "packing100": 43
+        },
+        "8": {
+          "clip": 3,
+          "probe": 17,
+          "far": 80,
+          "packing100": 31
+        },
+        "9": {
+          "clip": 46,
+          "probe": 100,
+          "far": 59,
+          "packing100": 9
+        },
+        "10": {
+          "clip": 1,
+          "probe": 92,
+          "far": 89,
+          "packing100": 28
+        },
+        "11": {
+          "clip": 67,
+          "probe": 95,
+          "far": 67,
+          "packing100": 21
+        },
+        "12": {
+          "clip": 4,
+          "probe": 83,
+          "far": 24,
+          "packing100": 15
+        },
+        "13": {
+          "clip": 91,
+          "probe": 19,
+          "far": 67,
+          "packing100": 16
+        },
+        "14": {
+          "clip": 23,
+          "probe": 56,
+          "far": 19,
+          "packing100": 9
+        },
+        "15": {
+          "clip": 67,
+          "probe": 37,
+          "far": 64,
+          "packing100": 41
+        },
+        "16": {
+          "clip": 82,
+          "probe": 85,
+          "far": 13,
+          "packing100": 5
+        },
+        "17": {
+          "clip": 5,
+          "probe": 24,
+          "far": 81,
+          "packing100": 42
+        },
+        "18": {
+          "clip": 72,
+          "probe": 37,
+          "far": 65,
+          "packing100": 28
+        },
+        "19": {
+          "clip": 12,
+          "probe": 22,
+          "far": 82,
+          "packing100": 39
+        },
+        "20": {
+          "clip": 4,
+          "probe": 4,
+          "far": 88,
+          "packing100": 35
+        }
+      }
+    },
+    "diverse": {
+      "clip": 1045,
+      "probe": 1000,
+      "joint": 589,
+      "far": 1667,
+      "far_joint": 449,
+      "nearest": [
+        0.2698,
+        0.3499,
+        0.4166
+      ],
+      "packing100": 781,
+      "scenes": {
+        "0": {
+          "clip": 50,
+          "probe": 31,
+          "far": 90,
+          "packing100": 62
+        },
+        "1": {
+          "clip": 96,
+          "probe": 6,
+          "far": 87,
+          "packing100": 34
+        },
+        "2": {
+          "clip": 6,
+          "probe": 47,
+          "far": 84,
+          "packing100": 34
+        },
+        "3": {
+          "clip": 79,
+          "probe": 28,
+          "far": 57,
+          "packing100": 23
+        },
+        "4": {
+          "clip": 50,
+          "probe": 84,
+          "far": 98,
+          "packing100": 45
+        },
+        "6": {
+          "clip": 76,
+          "probe": 92,
+          "far": 71,
+          "packing100": 27
+        },
+        "7": {
+          "clip": 4,
+          "probe": 50,
+          "far": 94,
+          "packing100": 50
+        },
+        "8": {
+          "clip": 7,
+          "probe": 31,
+          "far": 92,
+          "packing100": 50
+        },
+        "9": {
+          "clip": 96,
+          "probe": 100,
+          "far": 92,
+          "packing100": 14
+        },
+        "10": {
+          "clip": 1,
+          "probe": 84,
+          "far": 92,
+          "packing100": 33
+        },
+        "11": {
+          "clip": 63,
+          "probe": 96,
+          "far": 81,
+          "packing100": 35
+        },
+        "12": {
+          "clip": 78,
+          "probe": 70,
+          "far": 64,
+          "packing100": 36
+        },
+        "13": {
+          "clip": 91,
+          "probe": 44,
+          "far": 84,
+          "packing100": 28
+        },
+        "14": {
+          "clip": 55,
+          "probe": 36,
+          "far": 71,
+          "packing100": 27
+        },
+        "15": {
+          "clip": 67,
+          "probe": 41,
+          "far": 90,
+          "packing100": 55
+        },
+        "16": {
+          "clip": 88,
+          "probe": 81,
+          "far": 66,
+          "packing100": 26
+        },
+        "17": {
+          "clip": 23,
+          "probe": 6,
+          "far": 95,
+          "packing100": 51
+        },
+        "18": {
+          "clip": 96,
+          "probe": 24,
+          "far": 88,
+          "packing100": 53
+        },
+        "19": {
+          "clip": 13,
+          "probe": 46,
+          "far": 82,
+          "packing100": 52
+        },
+        "20": {
+          "clip": 6,
+          "probe": 3,
+          "far": 89,
+          "packing100": 46
+        }
+      }
+    }
+  }
+}

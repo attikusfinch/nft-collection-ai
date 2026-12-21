@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio Cats · Разнообразие</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color-scheme:light dark;font:14px/1.45 var(--font-sans,system-ui)}main{max-width:770px;margin:auto}button,select{font:inherit;cursor:pointer;background:transparent;color:inherit;border:1px solid var(--border,#9997);border-radius:var(--radius,8px);padding:6px 11px;min-width:0}option{background:var(--background,Canvas)}.row,.groups,.pair{display:flex;align-items:center;gap:8px;justify-content:space-between}.groups{gap:16px}.group,.photo{flex:1;min-width:0}.photo{position:relative}.photo span{position:absolute;left:5px;bottom:5px;color:white;background:#15151dbf;border-radius:5px;padding:2px 5px;font-size:11px}.pair{margin-top:6px;gap:5px}img{display:block;width:100%;border-radius:var(--radius,8px);aspect-ratio:1}small,p{font-size:12px;color:var(--muted-foreground,inherit)}p{margin:7px 0 12px}.switch{display:flex;flex-wrap:wrap;gap:6px}button[aria-pressed=true]{background:var(--secondary,#8883);font-weight:600;border-color:var(--ring,#8896ae)}#grid{margin:9px 0;display:grid;gap:4px;grid-template-columns:repeat(8,1fr)}#grid button{border:0;position:relative;padding:0;outline-offset:1px}#grid button.sel{outline:2px solid var(--chart-2,#fac361)}#grid button:after{position:absolute;left:2px;bottom:2px;content:attr(data-n);color:white;background:#10121abb;padding:1px 3px;border-radius:4px;font-size:10px}#grid img{border-radius:5px}.chart{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin-top:10px}.chart label{font-size:13px}i{height:7px;border-radius:7px;background:var(--chart-1,#93a5bc);display:inline-block}i.new{background:var(--chart-2,#249e96)}.track{height:18px;display:flex;align-items:center;gap:6px;font-size:12px;font-variant-numeric:tabular-nums}hr{border:0;border-bottom:1px solid var(--border,#9996);margin:14px 0}.label{font-weight:600}#scene{max-width:48%}#summary{margin:8px 0 13px}#grid[hidden]{display:none}#toggle{font-size:12px}@media(max-width:530px){.groups{gap:9px}.pair{gap:3px}.row{gap:4px}button,select{padding:6px 7px;font-size:13px}.label{font-size:13px}.photo span{font-size:10px;padding:1px 3px;bottom:2px;left:2px}#grid{grid-template-columns:repeat(6,1fr)}}
+</style>
+<main>
+<div class="row"><strong>Первые 48 заказов</strong><select id="scene" aria-label="Сюжет"></select></div>
+<p>Самая похожая пара в каждой серии по контурам и яркости. Номер показывает место в очереди.</p>
+<div class="groups">
+<div class="group"><div class="label" id="before"></div><div class="pair" id="left"></div></div>
+<div class="group"><div class="label" id="after"></div><div class="pair" id="right"></div></div>
+</div>
+<p id="summary"></p>
+<div class="row"><div class="switch"><button id="old">Прежняя</button><button id="new">Новая</button></div><button id="toggle">Все 48 котят ↓</button></div>
+<div id="grid" hidden></div>
+<hr><strong>Визуально различимые композиции</strong>
+<p>Среднее по 20 сюжетам. У каждой серии одинаковое число заказов на белых, чёрных и рыжих котят.</p>
+<div class="row"><small><i style="width:18px"></i> Прежняя очередь</small><small><i class="new" style="width:18px"></i> Новая очередь</small></div>
+<div id="chart" class="chart"></div>
+<p>Оценка зависит от порога сходства и порядка сравнения. В похожей паре могут отличаться освещение, фон или мелкие детали.</p>
+</main>
+<script>
+/*catalog*/
+/*compact*/
+/*infer*/
+/*palette*/
+/*png*/
+const weights=Uint8Array.from(atob("/*weights*/"),c=>c.charCodeAt(0)),examples=/*examples*/,stats=/*summary*/,cat=catalog();
+const $=id=>document.getElementById(id);
+let current=1;
+const scene=()=>+$("scene").value;
+cat.scenes.forEach((v,i)=>{if(v)$("scene").add(new Option(v[0],i))});
+$("scene").value="6";
+const cache=new Map();
+function file(k,s){
+ const key=k*524288+s;
+ if(!cache.has(key)){
+ const png=indexedPng(infer(weights,k,s),palette(k,cat.light(s)));
+ if(cache.size>144)cache.clear();
+ cache.set(key,"data:image/png;base64,"+btoa(String.fromCharCode(...png)));
+ }
+ return cache.get(key)
+}
+function pic(row,i){
+  const [k,s]=row.ids[i],img=document.createElement("img");
+  img.src=file(k,s);img.alt="№"+(i+1)+" · "+cat.coats[k%3]+" · сид "+s;
+  img.title=img.alt;
+  return img;
+}
+function gallery(){
+ $("old").setAttribute("aria-pressed",String(!current));$("new").setAttribute("aria-pressed",String(!!current));
+ const g=$("grid");g.replaceChildren();
+ if(g.hidden)return;
+ const r=examples[scene()][current];
+ for(let i=0;i<48;i++){
+  const button=document.createElement("button"),img=pic(r,i);
+  button.setAttribute("data-n",i+1);if(r.near.includes(i))button.className="sel";
+  button.append(img);button.title=img.alt+" · Скачать PNG";
+  button.onclick=()=>{const a=document.createElement("a");a.href=img.src;a.download="cat-"+r.ids[i].join("-")+".png";a.click()};
+  g.append(button)
+ }
+}
+function render(){
+ const rows=examples[scene()];
+ rows.forEach((r,k)=>{
+   $(k?"after":"before").textContent=(k?"Новая":"Прежняя")+" · "+r.metrics[48][0]+" из 48";
+   const target=$(k?"right":"left");target.replaceChildren();
+   for(const i of r.near){
+    const wrap=document.createElement("div");wrap.className="photo";
+    const label=document.createElement("span");label.textContent="№"+(i+1);
+    wrap.append(pic(r,i),label);target.append(wrap)
+   }
+ });
+ $("summary").textContent="Первый повтор базового образа в этой серии был на заказе №"+rows[0].first+", теперь на №"+rows[1].first+". В новой серии "+rows[1].bases+" базовых образов. Разные сиды одного образа могут дать разные композиции.";
+ gallery()
+}
+function show(k){current=k;$("grid").hidden=false;$("toggle").textContent="Свернуть ↑";gallery()}
+$("scene").onchange=render;$("new").onclick=()=>show(1);$("old").onclick=()=>show(0);
+$("toggle").onclick=()=>{if($("grid").hidden)show(current);else{$("grid").hidden=true;$("toggle").textContent="Все 48 котят ↓";gallery()}};
+for(const n of [24,48,96,192]){
+ const label=document.createElement("label");label.textContent=n+" заказов";const bars=document.createElement("div");
+ for(const k of ["old","new"]){
+   const v=stats[k][n][0];bars.innerHTML+='<div class="track"><i class="'+k+'" style="width:'+v*1.35+'%"></i>'+v.toFixed(1).replace(".",",")+'</div>';
+ }
+ $("chart").append(label,bars)
+}
+render();
+</script></html>

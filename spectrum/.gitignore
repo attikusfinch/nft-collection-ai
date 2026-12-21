@@ -1,0 +1,11 @@
+*.pt
+*.log
+__pycache__/
+sandbox/
+expected.bin
+preview*.png
+!references.png
+
+filtered/
+safe-expected.bin
+draws.json

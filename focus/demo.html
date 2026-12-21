@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Cats · восстановление мордочек</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.45 var(--font-sans,system-ui)}
+main{max-width:760px;margin:auto}
+form,.line{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+form{margin-bottom:12px}select,input,button,a{font:inherit;border-radius:8px;border:1px solid var(--border,#89898966);background:var(--secondary,ButtonFace);color:inherit;min-height:36px;padding:6px 10px}
+input{width:102px;font-variant-numeric:tabular-nums}
+button,a{cursor:pointer;text-decoration:none}
+button:hover,a:hover{filter:brightness(.92)}
+#go{background:var(--primary,#17766f);color:var(--primary-foreground,white);border-color:transparent}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+figure{margin:0}img{width:100%;aspect-ratio:1;border-radius:10px;display:block}
+figcaption,small{font-size:12px;color:var(--muted-foreground,GrayText)}
+figcaption{text-align:center;margin-top:4px;font-variant-numeric:tabular-nums}
+.line{justify-content:space-between;margin:10px 0 0}
+.frames{margin-top:5px}.line a,.line button{font-size:12px;min-height:30px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid var(--border,#8884);margin-top:14px;padding-top:12px}
+.bar{display:grid;grid-template-columns:61px 1fr 68px;gap:8px;align-items:center;margin-top:6px;font-size:12px}
+.bar span{text-align:right;font-variant-numeric:tabular-nums}
+.track{background:var(--secondary,#7772);border-radius:4px;height:9px}
+.fill{height:9px;border-radius:4px}
+@media(max-width:540px){.frames{grid-template-columns:1fr 1fr}#stats{grid-template-columns:1fr}select{flex:1}form{gap:6px}}
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px auto 0}
+.compare figure{position:relative;overflow:hidden;border-radius:10px}
+.compare img{display:block;transform-origin:50% 50%}
+.compare.zoomed img{transform:scale(2.1)}
+.compare figcaption{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;padding:3px 8px}
+.frames figure{cursor:pointer}
+.frames figure[aria-pressed="true"] img,.frames figure:hover img,.frames figure:focus img{outline:2px solid var(--primary,#3384af);outline-offset:2px}
+@media(max-width:540px){.frames{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}figcaption{font-size:10px}#stats{gap:12px}}
+@media(max-width:540px){.compare{gap:4px}.compare figcaption{font-size:10px;left:3px;bottom:3px;padding:1px 4px}.line button{font-size:11px}}
+</style>
+<main>
+<form id="form">
+<select id="scene" aria-label="Сюжет"></select>
+<select id="coat" aria-label="Окрас"></select>
+<input type="number" id="seed" aria-label="Сид" min="0" max="524287" step="1" required>
+<button id="go">Показать</button>
+<button id="random" type="button">Случайно</button>
+</form>
+<div class="line"><b id="label"></b><button id="toggle">Отключить коррекцию</button><button id="zoom" type="button">Увеличить мордочки</button></div>
+<div class="compare" id="compare">
+<figure><img id="left" alt="До"><figcaption>Portrait</figcaption></figure>
+<figure><img id="center" alt="Detail"><figcaption>Detail</figcaption></figure>
+<figure><img id="right" alt="Focus"><figcaption id="mode">Focus</figcaption></figure>
+</div>
+<div class="line"><b>Focus · четыре варианта</b><small>PNG 128 × 128</small></div>
+<div id="images" class="frames"></div>
+
+<div class="line"><button id="swap">Ещё четыре</button><button id="mint">Тестовая NFT</button><a id="save" download>Скачать Focus</a></div>
+<div id="stats">
+<div><b>Детектор нашёл мордочку</b><br><small>Все сюжеты · 2 000 кадров</small><div id="faces"></div></div>
+<div><b>Сюжет узнали обе сети</b><br><small>Выбранная тема · 100 кадров</small><div id="probe"></div></div>
+<div><b>Различимые композиции</b><br><small>Выбранная тема · 2 000 запросов</small><div id="count"></div></div>
+<div><b>Контраст мелких деталей</b><br><small>1 480 мордочек · исходники 13,32</small><div id="contrast"></div></div>
+<div><b>Сходство контуров с образцом</b><br><small>Средняя корреляция · максимум 1</small><div id="corr"></div></div>
+<div><b>Комиссии за минт в TON</b><br><small>Три теста с запросом «пират» · Sandbox</small><div id="fees"></div></div>
+</div>
+<p><small>Кнопка «Отключить коррекцию» показывает тот же вход Focus до восстановления. Сравнение относится к знакомым позам. Детектор может пропускать профили, а фон влияет на число композиций.</small></p>
+</main>
+<script>
+/*catalog*/
+/*infer*/
+/*original*/
+/*middle*/
+/*palette*/
+/*png*/
+const detail=Uint8Array.from(atob("/*detailWeights*/"),c=>c.charCodeAt(0));
+const data=Uint8Array.from(atob("/*weights*/"),c=>c.charCodeAt(0));
+const base=data.subarray(0,/*baseLength*/);
+const previous=base.slice();
+previous.set(Uint8Array.from(atob("/*old*/"),c=>c.charCodeAt(0)));
+const nft=/*mint*/, counts=/*counts*/;
+const {scenes,coats,light}=catalog();
+const get=id=>document.getElementById(id);
+const scene=get("scene"), coat=get("coat"), seed=get("seed");
+scenes.forEach((s,i)=>{if(s)scene.add(new Option(s[0],i))});
+coats.forEach((s,i)=>coat.add(new Option(s,i)));
+function bars(id,values,max,fmt){
+ get(id).innerHTML=values.map((v,i)=>'<div class="bar">'+['Portrait','Detail','Focus'][i]+'<div class="track"><div class="fill" style="background:var(--chart-'+(i+1)+','+['#6587ac','#b88334','#0b9786'][i]+');width:'+v*100/max+'%"></div></div><span>'+fmt(v)+'</span></div>').join("");
+}
+let enabled=true,active;
+get("toggle").onclick=()=>{enabled=!enabled;active()};
+let zoomed=false;
+get("zoom").onclick=()=>{
+  zoomed=!zoomed;
+  get("compare").className=zoomed?"compare zoomed":"compare";
+  get("zoom").textContent=zoomed?"Весь кадр":"Увеличить мордочки";
+};
+function render(){
+  if(!seed.checkValidity())return;
+  const theme=+scene.value*3 + +coat.value;
+  const start=+seed.value;
+  get("images").replaceChildren();
+  let n=start;
+  for(let j=0;j<4;j++){
+    // Bits 16 and 17 select a pose without affecting lighting.
+    n=start^(j<<16);
+    const pix=infer(data,theme,n);
+    const uri="data:image/png;base64,"+btoa(String.fromCharCode(...indexedPng(pix,palette(theme,light(n)))));
+    const fig=document.createElement("figure");
+    fig.innerHTML='<img src="'+uri+'" alt="'+scenes[+scene.value][0]+'"><figcaption>'+(n===nft.seed&&theme===nft.theme?'NFT №0 · ':'сид ')+n+'</figcaption>';
+    get("images").append(fig);
+    const raw=indexedPng(original(previous,theme,n),palette(theme,light(n)));
+    const id=n;
+    const beforeURI="data:image/png;base64,"+btoa(String.fromCharCode(...raw));
+    const detailURI="data:image/png;base64,"+btoa(String.fromCharCode(...indexedPng(middle(detail,theme,id),palette(theme,light(id)))));
+    const plainURI="data:image/png;base64,"+btoa(String.fromCharCode(...indexedPng(original(base,theme,id),palette(theme,light(id)))));
+    function choose(){
+      active=choose;
+      seed.value=id;
+      for(const thumb of get("images").children)thumb.ariaPressed=String(thumb===fig);
+      get("toggle").textContent=enabled?"Отключить коррекцию":"Включить коррекцию";
+      get("mode").textContent=enabled?"Focus":"Без коррекции";
+      get("center").src=detailURI;
+      const k=(theme-(theme>=18?3:0))*8+((id>>16)&3)*2+(id>>18);
+      const origin=data[base.length+10752+577*k];
+      // The crop stays aligned even when the kitten is off center.
+      for (const key of ["left","center","right"]){
+        get(key).style.transformOrigin=((origin&15)*8+24)*100/128+"% "+((origin>>4)*8+24)*100/128+"%";
+      }
+      get("left").src=beforeURI;
+      get("right").src=enabled?uri:plainURI;
+      get("label").textContent=scenes[+scene.value][0]+" · сид "+id;
+      get("save").href=uri;
+      get("save").download="focus-"+theme+"-"+id+".png";
+    }
+    fig.tabIndex=0; fig.role="button"; fig.onclick=choose;
+    fig.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose()}};
+    if(!j)choose();
+  }
+  const values=counts[scene.value];
+  bars("probe",perScene.map(scores=>scores[scene.value]),100,v=>v+"%");
+  bars("count",values,Math.max(...values),String);
+}
+function mint(){enabled=true;scene.value=Math.floor(nft.theme/3);coat.value=nft.theme%3;seed.value=nft.seed;render()}
+get("form").onsubmit=e=>{e.preventDefault();render()};
+scene.onchange=coat.onchange=render;
+get("mint").onclick=mint;
+get("swap").onclick=()=>{if(seed.checkValidity()){seed.value=+seed.value^262144;render()}};
+get("random").onclick=()=>{seed.value=Math.floor(Math.random()*524288);render()};
+const perScene=/*perScene*/;
+const pct=v=>(v/20).toFixed(2).replace(".",",")+"%";
+bars("faces",/*faces*/,2000,pct);
+const dec=digits=>v=>v.toFixed(digits).replace(".",",");
+bars("contrast",/*contrast*/,13.32,dec(2));
+bars("corr",/*correlations*/,1,dec(3));
+bars("fees",/*fees*/,10,dec(2));
+scene.value=14;coat.value=0;seed.value=327165;render();
+</script>
+</html>

@@ -1,0 +1,18 @@
+  pos=baseSize;
+  const hidden=dense(80,64,true), correction=dense(64,64,true,true);
+  const ordinal=theme-(theme>=18?3:0);
+  let offset=pos+577*(ordinal*8+style*2+mode);
+  const origin=bytes[offset++];
+  const top=(origin>>4)*8, left=(origin&15)*8;
+  const input=new Uint8Array(80), h=new Uint8Array(64), result=new Uint8Array(64);
+  const original=new Uint8Array(64);
+  for(let y=0;y<48;y+=8)for(let u=0;u<48;u+=8){
+    const base=128*(top+y)+left+u;
+    for(let r=0;r<8;r++) original.set(x.subarray(base+128*r,base+128*r+8),8*r);
+    for(let i=0;i<64;i++) input[i]=original[i]>>2;
+    input.set(bytes.subarray(offset,offset+16),64);
+    offset+=16;
+    correction(hidden(input,h),result,original);
+    for(let r=0;r<8;r++) x.set(result.subarray(8*r,8*r+8),base+128*r);
+  }
+  return x;

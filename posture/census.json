@@ -1,0 +1,176 @@
+{
+  "layout": {
+    "n": 40000,
+    "by_scene": {
+      "0": {
+        "packing": 229,
+        "blurred": 650
+      },
+      "1": {
+        "packing": 165,
+        "blurred": 466
+      },
+      "2": {
+        "packing": 157,
+        "blurred": 462
+      },
+      "3": {
+        "packing": 86,
+        "blurred": 252
+      },
+      "4": {
+        "packing": 160,
+        "blurred": 506
+      },
+      "6": {
+        "packing": 128,
+        "blurred": 340
+      },
+      "7": {
+        "packing": 130,
+        "blurred": 368
+      },
+      "8": {
+        "packing": 174,
+        "blurred": 421
+      },
+      "9": {
+        "packing": 37,
+        "blurred": 69
+      },
+      "10": {
+        "packing": 70,
+        "blurred": 216
+      },
+      "11": {
+        "packing": 91,
+        "blurred": 268
+      },
+      "12": {
+        "packing": 120,
+        "blurred": 391
+      },
+      "13": {
+        "packing": 193,
+        "blurred": 655
+      },
+      "14": {
+        "packing": 136,
+        "blurred": 340
+      },
+      "15": {
+        "packing": 190,
+        "blurred": 586
+      },
+      "16": {
+        "packing": 169,
+        "blurred": 428
+      },
+      "17": {
+        "packing": 301,
+        "blurred": 716
+      },
+      "18": {
+        "packing": 269,
+        "blurred": 737
+      },
+      "19": {
+        "packing": 235,
+        "blurred": 609
+      },
+      "20": {
+        "packing": 207,
+        "blurred": 612
+      }
+    },
+    "packing": 3247,
+    "blurred": 9092
+  },
+  "posture": {
+    "n": 40000,
+    "by_scene": {
+      "0": {
+        "packing": 328,
+        "blurred": 804
+      },
+      "1": {
+        "packing": 225,
+        "blurred": 600
+      },
+      "2": {
+        "packing": 240,
+        "blurred": 674
+      },
+      "3": {
+        "packing": 140,
+        "blurred": 455
+      },
+      "4": {
+        "packing": 233,
+        "blurred": 657
+      },
+      "6": {
+        "packing": 155,
+        "blurred": 400
+      },
+      "7": {
+        "packing": 173,
+        "blurred": 447
+      },
+      "8": {
+        "packing": 230,
+        "blurred": 527
+      },
+      "9": {
+        "packing": 102,
+        "blurred": 206
+      },
+      "10": {
+        "packing": 115,
+        "blurred": 356
+      },
+      "11": {
+        "packing": 180,
+        "blurred": 460
+      },
+      "12": {
+        "packing": 186,
+        "blurred": 563
+      },
+      "13": {
+        "packing": 238,
+        "blurred": 766
+      },
+      "14": {
+        "packing": 172,
+        "blurred": 447
+      },
+      "15": {
+        "packing": 260,
+        "blurred": 697
+      },
+      "16": {
+        "packing": 217,
+        "blurred": 513
+      },
+      "17": {
+        "packing": 332,
+        "blurred": 818
+      },
+      "18": {
+        "packing": 330,
+        "blurred": 863
+      },
+      "19": {
+        "packing": 253,
+        "blurred": 694
+      },
+      "20": {
+        "packing": 237,
+        "blurred": 641
+      }
+    },
+    "packing": 4346,
+    "blurred": 11588
+  }
+}

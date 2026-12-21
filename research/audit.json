@@ -1,0 +1,29 @@
+{
+  "n": 2000,
+  "hybrid": 1461,
+  "factor": 1277,
+  "wins": 119,
+  "losses": 303,
+  "seen": {
+    "n": 1541,
+    "recognized": 992,
+    "nearest_train": [
+      0.0144,
+      0.0255,
+      0.0499
+    ],
+    "far_train": 0,
+    "far_both_recognized": 0
+  },
+  "held": {
+    "n": 459,
+    "recognized": 285,
+    "nearest_train": [
+      0.086,
+      0.1601,
+      0.2503
+    ],
+    "far_train": 3,
+    "far_both_recognized": 1
+  }
+}

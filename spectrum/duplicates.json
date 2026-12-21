@@ -1,0 +1,414 @@
+{
+  "spectrum": {
+    "n": 40000,
+    "unique_rgb": 40000,
+    "by_scene": {
+      "0": {
+        "unique_rgb": 2000,
+        "first48_packing": 48,
+        "closest_first48": [
+          37,
+          31
+        ],
+        "closest_distance": 0.3151,
+        "packing": 76
+      },
+      "1": {
+        "unique_rgb": 2000,
+        "first48_packing": 41,
+        "closest_first48": [
+          40,
+          29
+        ],
+        "closest_distance": 0.2451,
+        "packing": 80
+      },
+      "2": {
+        "unique_rgb": 2000,
+        "first48_packing": 48,
+        "closest_first48": [
+          47,
+          3
+        ],
+        "closest_distance": 0.3084,
+        "packing": 89
+      },
+      "3": {
+        "unique_rgb": 2000,
+        "first48_packing": 42,
+        "closest_first48": [
+          34,
+          13
+        ],
+        "closest_distance": 0.1988,
+        "packing": 65
+      },
+      "4": {
+        "unique_rgb": 2000,
+        "first48_packing": 45,
+        "closest_first48": [
+          47,
+          44
+        ],
+        "closest_distance": 0.2543,
+        "packing": 71
+      },
+      "6": {
+        "unique_rgb": 2000,
+        "first48_packing": 42,
+        "closest_first48": [
+          10,
+          1
+        ],
+        "closest_distance": 0.2161,
+        "packing": 66
+      },
+      "7": {
+        "unique_rgb": 2000,
+        "first48_packing": 44,
+        "closest_first48": [
+          15,
+          2
+        ],
+        "closest_distance": 0.2149,
+        "packing": 63
+      },
+      "8": {
+        "unique_rgb": 2000,
+        "first48_packing": 46,
+        "closest_first48": [
+          34,
+          33
+        ],
+        "closest_distance": 0.2855,
+        "packing": 62
+      },
+      "9": {
+        "unique_rgb": 2000,
+        "first48_packing": 47,
+        "closest_first48": [
+          8,
+          2
+        ],
+        "closest_distance": 0.2221,
+        "packing": 69
+      },
+      "10": {
+        "unique_rgb": 2000,
+        "first48_packing": 41,
+        "closest_first48": [
+          33,
+          7
+        ],
+        "closest_distance": 0.2446,
+        "packing": 70
+      },
+      "11": {
+        "unique_rgb": 2000,
+        "first48_packing": 45,
+        "closest_first48": [
+          29,
+          2
+        ],
+        "closest_distance": 0.2538,
+        "packing": 57
+      },
+      "12": {
+        "unique_rgb": 2000,
+        "first48_packing": 39,
+        "closest_first48": [
+          36,
+          3
+        ],
+        "closest_distance": 0.1731,
+        "packing": 72
+      },
+      "13": {
+        "unique_rgb": 2000,
+        "first48_packing": 44,
+        "closest_first48": [
+          32,
+          28
+        ],
+        "closest_distance": 0.232,
+        "packing": 65
+      },
+      "14": {
+        "unique_rgb": 2000,
+        "first48_packing": 41,
+        "closest_first48": [
+          29,
+          11
+        ],
+        "closest_distance": 0.1575,
+        "packing": 48
+      },
+      "15": {
+        "unique_rgb": 2000,
+        "first48_packing": 47,
+        "closest_first48": [
+          46,
+          20
+        ],
+        "closest_distance": 0.2768,
+        "packing": 70
+      },
+      "16": {
+        "unique_rgb": 2000,
+        "first48_packing": 40,
+        "closest_first48": [
+          18,
+          5
+        ],
+        "closest_distance": 0.2131,
+        "packing": 56
+      },
+      "17": {
+        "unique_rgb": 2000,
+        "first48_packing": 47,
+        "closest_first48": [
+          48,
+          23
+        ],
+        "closest_distance": 0.2137,
+        "packing": 63
+      },
+      "18": {
+        "unique_rgb": 2000,
+        "first48_packing": 43,
+        "closest_first48": [
+          48,
+          32
+        ],
+        "closest_distance": 0.1771,
+        "packing": 64
+      },
+      "19": {
+        "unique_rgb": 2000,
+        "first48_packing": 47,
+        "closest_first48": [
+          34,
+          15
+        ],
+        "closest_distance": 0.2366,
+        "packing": 73
+      },
+      "20": {
+        "unique_rgb": 2000,
+        "first48_packing": 47,
+        "closest_first48": [
+          47,
+          46
+        ],
+        "closest_distance": 0.2614,
+        "packing": 66
+      }
+    }
+  },
+  "filtered": {
+    "n": 40000,
+    "unique_rgb": 40000,
+    "by_scene": {
+      "0": {
+        "unique_rgb": 2000,
+        "first48_packing": 36,
+        "closest_first48": [
+          33,
+          17
+        ],
+        "closest_distance": 0.0609,
+        "packing": 54
+      },
+      "1": {
+        "unique_rgb": 2000,
+        "first48_packing": 34,
+        "closest_first48": [
+          31,
+          1
+        ],
+        "closest_distance": 0.0625,
+        "packing": 73
+      },
+      "2": {
+        "unique_rgb": 2000,
+        "first48_packing": 38,
+        "closest_first48": [
+          26,
+          1
+        ],
+        "closest_distance": 0.0485,
+        "packing": 71
+      },
+      "3": {
+        "unique_rgb": 2000,
+        "first48_packing": 37,
+        "closest_first48": [
+          12,
+          4
+        ],
+        "closest_distance": 0.0448,
+        "packing": 57
+      },
+      "4": {
+        "unique_rgb": 2000,
+        "first48_packing": 38,
+        "closest_first48": [
+          39,
+          14
+        ],
+        "closest_distance": 0.0587,
+        "packing": 61
+      },
+      "6": {
+        "unique_rgb": 2000,
+        "first48_packing": 39,
+        "closest_first48": [
+          33,
+          12
+        ],
+        "closest_distance": 0.0714,
+        "packing": 58
+      },
+      "7": {
+        "unique_rgb": 2000,
+        "first48_packing": 41,
+        "closest_first48": [
+          42,
+          36
+        ],
+        "closest_distance": 0.0521,
+        "packing": 59
+      },
+      "8": {
+        "unique_rgb": 2000,
+        "first48_packing": 39,
+        "closest_first48": [
+          18,
+          12
+        ],
+        "closest_distance": 0.054,
+        "packing": 53
+      },
+      "9": {
+        "unique_rgb": 2000,
+        "first48_packing": 39,
+        "closest_first48": [
+          42,
+          19
+        ],
+        "closest_distance": 0.0851,
+        "packing": 63
+      },
+      "10": {
+        "unique_rgb": 2000,
+        "first48_packing": 31,
+        "closest_first48": [
+          43,
+          28
+        ],
+        "closest_distance": 0.0785,
+        "packing": 60
+      },
+      "11": {
+        "unique_rgb": 2000,
+        "first48_packing": 34,
+        "closest_first48": [
+          35,
+          23
+        ],
+        "closest_distance": 0.0329,
+        "packing": 44
+      },
+      "12": {
+        "unique_rgb": 2000,
+        "first48_packing": 35,
+        "closest_first48": [
+          32,
+          15
+        ],
+        "closest_distance": 0.0611,
+        "packing": 61
+      },
+      "13": {
+        "unique_rgb": 2000,
+        "first48_packing": 37,
+        "closest_first48": [
+          44,
+          9
+        ],
+        "closest_distance": 0.0303,
+        "packing": 56
+      },
+      "14": {
+        "unique_rgb": 2000,
+        "first48_packing": 39,
+        "closest_first48": [
+          37,
+          31
+        ],
+        "closest_distance": 0.0351,
+        "packing": 46
+      },
+      "15": {
+        "unique_rgb": 2000,
+        "first48_packing": 39,
+        "closest_first48": [
+          48,
+          2
+        ],
+        "closest_distance": 0.0595,
+        "packing": 59
+      },
+      "16": {
+        "unique_rgb": 2000,
+        "first48_packing": 35,
+        "closest_first48": [
+          29,
+          16
+        ],
+        "closest_distance": 0.0484,
+        "packing": 50
+      },
+      "17": {
+        "unique_rgb": 2000,
+        "first48_packing": 37,
+        "closest_first48": [
+          47,
+          11
+        ],
+        "closest_distance": 0.0864,
+        "packing": 52
+      },
+      "18": {
+        "unique_rgb": 2000,
+        "first48_packing": 37,
+        "closest_first48": [
+          7,
+          5
+        ],
+        "closest_distance": 0.0483,
+        "packing": 56
+      },
+      "19": {
+        "unique_rgb": 2000,
+        "first48_packing": 37,
+        "closest_first48": [
+          43,
+          8
+        ],
+        "closest_distance": 0.0419,
+        "packing": 57
+      },
+      "20": {
+        "unique_rgb": 2000,
+        "first48_packing": 40,
+        "closest_first48": [
+          48,
+          29
+        ],
+        "closest_distance": 0.0554,
+        "packing": 57
+      }
+    }
+  }
+}

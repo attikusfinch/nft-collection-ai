@@ -1,0 +1,22 @@
+{
+  "1.0": {
+    "packing": 190,
+    "smooth": 297,
+    "faces": 197
+  },
+  "1.35": {
+    "packing": 308,
+    "smooth": 496,
+    "faces": 214
+  },
+  "1.65": {
+    "packing": 411,
+    "smooth": 646,
+    "faces": 220
+  },
+  "2.0": {
+    "packing": 535,
+    "smooth": 772,
+    "faces": 231
+  }
+}

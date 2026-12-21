@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "build:variety": "node spectrum/filtered.cjs && node variety/build.cjs",
+    "test:variety": "npm run build:variety && node variety/draws.cjs && node variety/test-deck.cjs && node variety/demo.cjs",
+    "mint:variety": "npm run build:variety && cd variety/sandbox && node mint.cjs",
     "test": "node check.cjs && node check-bands.cjs && node deck-test.cjs && node gallery.cjs && node demo-test.cjs",
     "mint": "node mint.cjs",
     "census": "python training/measure.py",

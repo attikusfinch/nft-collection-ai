@@ -1,0 +1,16 @@
+{
+  "layers_per_branch": [
+    8320,
+    16512,
+    66048,
+    1052672,
+    131584,
+    33024,
+    16640
+  ],
+  "branches": 4,
+  "shared_embeddings": 2016,
+  "face_networks": 18688,
+  "local_codes": 552960,
+  "total": 5872864
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Cats · расходы на NFT в TON Sandbox</title>
+<style>
+body{color-scheme:light dark;font:14px/1.45 system-ui,sans-serif;color:var(--foreground,CanvasText);margin:0}
+header,article,nav,section{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+small,p{font-size:12px;color:var(--muted-foreground,GrayText)}
+p{margin:8px 0}
+nav{gap:4px}button{border-radius:8px;color:inherit;background:var(--secondary,ButtonFace);border:1px solid var(--border,GrayText);padding:6px 13px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--primary,Highlight);color:var(--primary-foreground,HighlightText)}
+img{width:128px;border-radius:12px}
+article{gap:16px}
+article>div{flex:1;min-width:0}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;border-top:1px solid var(--border,GrayText);margin-top:14px;padding-top:12px}
+h3{font-size:14px;margin:0 0 8px}strong{font-size:19px;letter-spacing:-.4px}
+.line{display:grid;grid-template-columns:60px 1fr 56px;gap:8px;margin:7px 0;align-items:center;font-variant-numeric:tabular-nums;font-size:12px}
+.line span:last-child{text-align:right}
+.track{height:10px;background:var(--muted,ButtonFace);border-radius:3px;overflow:hidden}
+i{display:block;height:100%;background:var(--primary,Highlight)}
+.line:first-child i{background:var(--muted-foreground,GrayText)}
+@media(max-width:510px){section{grid-template-columns:1fr}article{align-items:start;gap:12px}img{width:88px}.line{gap:5px;grid-template-columns:50px 1fr 49px}strong{font-size:16px}}
+</style>
+<header><b>Два тестовых минта · TON Sandbox</b><nav><button>Пират</button><button>Повар</button></nav></header>
+<article><img alt="NFT из тестового минта" width="128"><div><strong id="headline"></strong>
+<div id="fees"></div><small id="seed"></small></div></article>
+<section>
+<div><h3>Осталось в коллекции, TON</h3><div id="balance"></div></div>
+<div><h3>Газ на генерацию, млн</h3><div id="gas"></div></div>
+<div><h3>Загрузка весов, TON</h3><div id="upload"></div></div>
+<div><h3>Хранение за 30 дней, TON</h3><div id="storage"></div></div>
+</section>
+<p>Цена минта 7,50 TON. Из этой суммы около 0,098 TON остаётся на самой NFT. Баланс коллекции указан до расходов на загрузку и хранение. Газ усреднён по восьми одинаковым входам. При случайном минте сид меняется.</p>
+<script>
+const models=/*DATA*/;
+const images=["/*PIRATE*/","/*CHEF*/"];
+const buttons=[...document.querySelectorAll("button")];
+const num=(v,n)=>v.toFixed(n).replace(".",",");
+function chart(id,values,max,places){
+ document.getElementById(id).innerHTML=values.map((v,i)=>'<div class="line"><span>'+["Было","Стало"][i]+'</span><div class="track"><i style="width:'+v/max*100+'%"></i></div><span>'+num(v,places)+'</span></div>').join("");
+}
+function show(index){
+ const [a,b]=models.map(m=>m.mints[index]);
+ buttons.forEach((el,i)=>el.setAttribute("aria-pressed",String(i===index)));
+ document.querySelector("img").src="data:image/png;base64,"+images[index];
+ document.getElementById("seed").textContent="Сид "+b.seed+" · 128 × 128 · 103 шага генерации";
+ document.getElementById("headline").textContent="Комиссия "+num(b.fee,2)+" TON · −"+num((1-b.fee/a.fee)*100,1)+"%";
+ chart("fees",[a.fee,b.fee],6,3);
+ chart("balance",[a.balance,b.balance],4,3);
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));
+chart("gas",models.map(m=>m.gas),75,2);
+chart("upload",models.map(m=>m.upload),5,3);
+chart("storage",models.map(m=>m.storage),.2,4);
+show(0);
+</script></html>

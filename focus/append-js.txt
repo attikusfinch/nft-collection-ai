@@ -1,0 +1,18 @@
+// One page per scene/coat combination. Each chain contains six rows of six codes.
+  pages.push(hidden(0),correction(0));
+  for(let theme=0;theme<60;theme++){
+    const poses=Dictionary.empty(Dictionary.Keys.Uint(8),Dictionary.Values.Cell());
+    for(let k=0;k<8;k++){
+      const start=at+577*(8*theme+k);
+      let row=null;
+      for(let y=5;y>=0;y--){
+        const b=beginCell();
+        if(y===0)b.storeUint(data[start],8);
+        for(let j=0;j<96;j++) b.storeUint(data[start+1+96*y+j],6);
+        if(row)b.storeRef(row);
+        row=b.endCell();
+      }
+      poses.set(k,row);
+    }
+    pages.push(beginCell().storeDict(poses).endCell());
+  }

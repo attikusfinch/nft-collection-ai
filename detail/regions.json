@@ -1,0 +1,14 @@
+{
+  "references": 356,
+  "seeds": 2848,
+  "portrait": {
+    "similarity": 0.5162052512168884,
+    "error": 14.468368530273438
+  },
+  "detail": {
+    "similarity": 0.5350501537322998,
+    "error": 14.277505874633789
+  },
+  "improved_similarity": 322,
+  "lower_error": 290
+}

@@ -1,0 +1,27 @@
+{
+  "0": {
+    "faces": 438,
+    "packing": 479,
+    "blurred": 701
+  },
+  "400": {
+    "faces": 443,
+    "packing": 528,
+    "blurred": 759
+  },
+  "800": {
+    "faces": 437,
+    "packing": 531,
+    "blurred": 789
+  },
+  "1200": {
+    "faces": 439,
+    "packing": 550,
+    "blurred": 781
+  },
+  "1600": {
+    "faces": 428,
+    "packing": 547,
+    "blurred": 784
+  }
+}

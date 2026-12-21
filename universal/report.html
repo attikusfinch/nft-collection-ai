@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Cats · Проверка восстановления</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;color:var(--foreground,CanvasText);margin:0;color-scheme:light dark}
+header,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;border-radius:8px;background:var(--secondary,ButtonFace);border:1px solid var(--border,GrayText);padding:6px 10px;cursor:pointer}
+button:not(.thumb)[aria-pressed=true]{background:var(--primary,Highlight);color:var(--primary-foreground,HighlightText)}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 5px}
+figure{margin:0}figure div,.thumb{aspect-ratio:1;background-image:var(--image);background-size:1600% 500%;border-radius:9px}
+figcaption{margin-top:6px;font-weight:600}
+small,p{color:var(--muted-foreground,GrayText);font-size:12px}p{margin:8px 0 14px}
+#picker{display:flex;gap:8px;align-items:center;margin-top:8px}
+.thumb,.thumb:hover,.thumb[aria-pressed=true]{background-image:var(--image);background-size:1600% 500%;width:min(15%,62px);border:0;padding:0;background-origin:border-box}
+.thumb[aria-pressed=true]{outline:2px solid var(--primary,Highlight);outline-offset:2px}
+#counter{margin-left:auto;font-variant-numeric:tabular-nums}
+section{border-top:1px solid var(--border,GrayText);padding:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+h3{font-size:14px;margin:0 0 8px}
+.row{display:grid;grid-template-columns:62px 1fr 58px;gap:8px;align-items:center;font-size:12px;margin:5px 0}
+.row span{text-align:right;font-variant-numeric:tabular-nums}
+.bar{background:var(--muted,ButtonFace);height:10px;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary,Highlight);border-radius:4px}
+.row:first-of-type .bar i{background:var(--muted-foreground,GrayText)}
+@media(max-width:560px){section{grid-template-columns:1fr;gap:6px}figcaption{font-size:12px}main{gap:5px}button,select{padding:6px}small{font-size:11px}}
+</style>
+<header><select id="scene" aria-label="Сюжет"><option>На Луне</option><option selected>Пират</option><option>Первый снег</option><option>Страж орбиты</option><option>Ночь тыкв</option></select>
+<div class="tools"><button id="which" aria-pressed="false">Сравнить с блочной сетью</button><button id="next">Дальше →</button></div></header>
+<main>
+<figure><div></div><figcaption>Вход</figcaption><small>До коррекции</small></figure>
+<figure><div></div><figcaption id="model">Свёрточная сеть</figcaption><small>Новый сюжет</small></figure>
+<figure><div></div><figcaption>Focus</figcaption><small>Знакомый сюжет</small></figure>
+</main>
+<div id="picker"><small id="counter"></small></div>
+<p>У всех трёх кадров один сид. Пять сюжетов исключены из обучения новых корректоров. Исходный генератор и Focus уже видели эти примеры.</p>
+<section>
+<div><h3>Ошибка мелких деталей ↓</h3><div id="err"></div><p>960 кадров из пяти сюжетов. Чем меньше ошибка, тем ближе детали к исходнику.</p></div>
+<div><h3>Детектор нашёл мордочку ↑</h3><div id="faces"></div><p>Из 960 кадров. Детектор может пропускать профили и не оценивает анатомию.</p></div>
+</section>
+<section>
+<div><h3>Газ на генерацию, млн ↓</h3><div id="gas"></div><p>Среднее для восьми одинаковых входов в TVM.</p></div>
+<div><h3>Комиссии за минт, TON ↓</h3><div id="fees"></div><p>Среднее по двум полным минтам в Sandbox. Цена для покупателя осталась 7,50 TON.</p></div>
+</section>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+document.documentElement.style.setProperty("--image","url(data:image/png;base64,/*PNG*/)");
+let index=6,block=false;
+function setImage(node,id,variant){
+ node.style.backgroundPosition=((id%4*4+variant)*100/15)+"% "+Math.floor(id/4)*25+"%";
+}
+const thumbs=Array.from({length:4},(_,i)=>{
+ const b=document.createElement("button");b.className="thumb";b.setAttribute("aria-label","Вариант "+(i+1));
+ b.onclick=()=>{index=4*Math.floor(index/4)+i;draw()};
+ el("picker").insertBefore(b,el("counter"));return b;
+});
+function bars(id,labels,vals,max,digits){
+ el(id).innerHTML=vals.map((v,i)=>'<div class="row">'+labels[i]+'<div class="bar"><i style="width:'+v/max*100+'%"></i></div><span>'+v.toFixed(digits).replace(".",",")+'</span></div>').join("");
+}
+function draw(){
+ const scene=Math.floor(index/4);
+ el("scene").selectedIndex=scene;
+ el("counter").textContent=(index+1)+" / 20";
+ el("model").textContent=block?"Блочная сеть":"Свёрточная сеть";
+ el("which").textContent=block?"Вернуть свёрточную сеть":"Сравнить с блочной сетью";
+ el("which").setAttribute("aria-pressed",String(block));
+ document.querySelectorAll("figure div").forEach((im,i)=>setImage(im,index,[0,block?1:2,3][i]));
+ thumbs.forEach((b,i)=>{setImage(b,scene*4+i,block?1:2);b.setAttribute("aria-pressed",String(index%4===i))});
+ const ids=["base",block?"shared":"context"], labels=["Вход",block?"Блоки":"Свёртки"];
+ bars("err",labels,ids.map(k=>data.generated[k].fine),14,2);
+ bars("faces",labels,ids.map(k=>data.detect_held[k]),960,0);
+}
+el("scene").onchange=()=>{index=el("scene").selectedIndex*4;draw()};
+el("which").onclick=()=>{block=!block;draw()};
+el("next").onclick=()=>{index=(index+1)%20;draw()};
+bars("gas",["Focus","Быстрая"],[data.oldGas/1e6,data.gas/1e6],80,2);
+bars("fees",["Focus","Быстрая"],data.fees,7.5,2);
+draw();
+</script></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Cats · проверка переноса</title>
+<style>
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.45 var(--font-sans,system-ui);color-scheme:light dark}
+header,.row{display:flex;gap:9px;align-items:center;justify-content:space-between}
+select{padding:6px 9px;border-radius:8px;background:var(--secondary,ButtonFace);border:1px solid var(--border,GrayText);color:inherit;font:inherit}
+#gallery{display:grid;gap:8px;grid-template-columns:repeat(4,1fr);margin:12px 0 8px}figure{margin:0;text-align:center}img{width:100%;border-radius:10px;display:block;margin-bottom:5px}
+small,p{color:var(--muted-foreground,GrayText);font-size:12px}p{margin:3px 0 8px}figcaption{font-size:13px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:16px}
+.row{margin-top:6px;font-size:12px;display:grid;grid-template-columns:85px 1fr 56px;gap:6px}
+.row strong{text-align:right;font-variant-numeric:tabular-nums}.track{height:9px;border-radius:3px;background:var(--secondary,#8882)}i{display:block;border-radius:3px;height:100%}
+@media(max-width:540px){.metrics{grid-template-columns:1fr;gap:14px}#gallery{grid-template-columns:repeat(2,1fr)}header{flex-wrap:wrap}}
+</style>
+<header><b>Один ракурс, три фона</b><select id="scene" aria-label="Сюжет"></select></header>
+<div id="gallery"></div>
+<p>Звёздочкой отмечены сочетания, которые сеть не видела при обучении. Цветовая палитра фиксирована.</p>
+<div class="metrics"><div><b>Различимые композиции</b><p>2 000 сидов выбранного сюжета</p><div id="count"></div></div>
+<div><b>Сюжет распознан CLIP</b><p>Отдельный тест · 2 000 кадров всех тем</p><div id="clip"></div></div></div>
+<script>
+const rows=/*data*/,audit=/*audit*/;
+const get=id=>document.getElementById(id);
+const select=get("scene");
+rows.forEach((d,i)=>select.add(new Option(d.title,i)));
+select.value=5;
+function bars(id,values,scale,fmt) {
+ get(id).innerHTML=values.map((v,i)=>'<div class="row"><span>'+['Hybrid','112 каналов'][i]+'</span><div class="track"><i style="background:var(--chart-'+(i+1)+','+['#7397bb','#08a78f'][i]+');width:'+v/scale*100+'%"></i></div><strong>'+fmt(v)+'</strong></div>').join('');
+}
+function render(){
+ const d=rows[select.value];
+ get('gallery').innerHTML=[d.base,...d.pics].map((url,i)=>{
+ const label=i?'Фон '+(1+d.settings[i-1])+(i===2?'':' *'):'Hybrid';
+ return '<figure><img src="'+url+'" alt="'+d.title+' · '+label+'" title="Сид '+d.seeds[Math.max(0,i-1)]+'"><figcaption>'+label+'</figcaption></figure>'
+ }).join('');
+ bars('count',d.count,Math.max(...rows.flatMap(r=>r.count)),String)
+}
+select.onchange=render;render();
+bars('clip',[audit.hybrid,audit.factor],audit.n,v=>(100*v/audit.n).toFixed(2).replace('.',',')+'%')
+</script></html>

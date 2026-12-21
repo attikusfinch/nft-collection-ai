@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio Cats · Первые 48 минтов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 var(--font-sans,system-ui);color:var(--foreground,inherit);color-scheme:light dark}main{max-width:820px;margin:auto}select,button,a{font:inherit;color:inherit;border:1px solid var(--border,#9997);border-radius:var(--radius,8px);padding:7px 10px;background:var(--card,transparent);text-decoration:none;cursor:pointer;min-width:0}select{flex:auto;max-width:49%}button:hover,a:hover{border-color:var(--ring,#6698d0)}.row,.pair,.labels{display:flex;gap:10px;align-items:center}.pair{align-items:flex-start;margin:15px 0;gap:16px}.pair>div{min-width:0;flex:1}.row{flex-wrap:wrap;justify-content:space-between}img{display:block;width:100%;border-radius:var(--radius,8px);aspect-ratio:1}.pair img{margin-bottom:7px}small,p{font-size:13px;color:var(--muted-foreground,inherit);margin:6px 0 12px}b{font-weight:600;font-variant-numeric:tabular-nums}#grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:9px 0}#grid button{border:0;padding:0;position:relative;font-size:11px}#grid button.active{outline:2px solid var(--chart-1,#4e90d6);outline-offset:1px}#grid img{border-radius:5px}#grid button::after{content:attr(data-num);position:absolute;left:3px;bottom:3px;color:white;background:#121218a6;padding:1px 4px;border-radius:4px;font-size:10px}button:disabled{opacity:.4;cursor:default}.labels{justify-content:space-between}.labels a{padding:2px 8px;font-size:12px}.bar{height:7px;background:var(--secondary,#9993);border-radius:6px;overflow:hidden}.bar i{display:block;border-radius:6px;height:7px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin:14px 0}.stats .labels{margin:6px 0;font-size:12px}.stats b{display:block}hr{border:0;border-top:1px solid var(--border,#9995);margin:14px 0}#range{font-size:12px}#back,#next{padding:4px 9px}@media(max-width:520px){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}.pair,.stats{gap:10px}.labels{gap:3px}.stats .labels{font-size:11px}.pair .labels{font-size:12px}.row{gap:5px}select{padding:6px 3px}}
+</style>
+<main>
+<div class="row"><select aria-label="Сюжет" id="scene"></select><select id="mode" aria-label="Версия"><option value="1">С отбором</option><option value="0">Все варианты</option></select></div>
+<div class="pair"><div><img id="a" alt="Первый котёнок"><div class="labels"><b id="ta"></b><a id="da">PNG</a></div></div><div><img id="b" alt="Второй котёнок"><div class="labels"><b id="tb"></b><a id="db">PNG</a></div></div></div>
+<div class="row"><button id="nearest">Похожая пара из первых 48</button><span id="range"></span><div><button id="back" aria-label="Назад">←</button> <button id="next" aria-label="Вперёд">→</button></div></div>
+<p id="info"></p>
+<div id="grid"></div><small>Выберите двух котят для сравнения. Номера показывают порядок в симуляции одного сюжета. Все картинки считаются на устройстве.</small>
+<hr><b>Что меняет отбор</b>
+<div class="stats" id="stats"></div>
+<p>Композиции оценены по сходству контуров и яркости на 40 000 запросах. Мордочки считал детектор на 2 000 кадрах. У него бывают ошибки, особенно в профиль.</p>
+</main>
+<script>
+/*catalog*/
+/*compact*/
+/*infer*/
+/*filtered*/
+/*palette*/
+/*png*/
+const weights=Uint8Array.from(atob("/*weights*/"),c=>c.charCodeAt(0)),sets=/*sets*/,report=/*report*/,stats=/*stats*/;
+const $=id=>document.getElementById(id),cat=catalog();
+cat.scenes.forEach((v,i)=>{if(v)$("scene").add(new Option(v[0],i))});
+$("scene").value="6";$("mode").value="1";
+let page=0,selected=[],cursor=0;
+const scene=()=>+$("scene").value,mode=()=>+$("mode").value;
+function uri(k,r,safe){
+  const bytes=indexedPng((safe?filtered:infer)(weights,k,r),palette(k,cat.light(r)));
+  return "data:image/png;base64,"+btoa(String.fromCharCode(...bytes));
+}
+function compare(){
+  for(let j=0;j<2;j++){
+    const i=selected[j],el=j?"b":"a",[k,s]=sets[scene()][i+page*48];
+    $(el).src=$("grid").children[i].children[0].src;
+    $("t"+el).textContent="№"+(page*48+i+1)+" · сид "+s;
+    $("d"+el).href=$(el).src;$("d"+el).download="cat-"+k+"-"+s+".png";
+  }
+  Array.from($("grid").children).forEach((e,i)=>e.className=selected.includes(i)?"active":"");
+}
+function render(){
+  const root=$("grid"),s=scene(),f=mode(),src=sets[s],r=report[f][s];
+  root.replaceChildren();cursor=0;selected=page?[0,1]:r.closest_first48.map(n=>n-1).reverse();
+  $("range").textContent="№ "+(page*48+1)+"–"+(page*48+48);
+  $("back").disabled=page===0;$("next").disabled=page===3;
+  $("info").textContent="Визуально различимых композиций в первых 48 минтах — "+r.first48_packing+". Среди 2 000 картинок этого сюжета точных повторов не найдено.";
+  for(let i=0;i<48;i++){
+    const [k,n]=src[page*48+i],button=document.createElement("button"),img=document.createElement("img");
+    img.src=uri(k,n,f);img.alt="№"+(page*48+i+1);button.setAttribute("data-num",page*48+i+1);button.title=img.alt+" · "+cat.coats[k%3]+" · "+n;
+    button.append(img);button.onclick=()=>{if(selected.includes(i)){cursor=1-selected.indexOf(i);return}selected[cursor]=i;cursor^=1;compare()};root.append(button);
+  }
+  compare();
+}
+function start(){page=0;render()}
+$("scene").onchange=$("mode").onchange=$("nearest").onclick=start;
+$("back").onclick=()=>{if(page>0){page--;render()}};$("next").onclick=()=>{if(page<3){page++;render()}};
+for(const [i,label] of ["Композиции","Найдены мордочки"].entries()){
+  const col=document.createElement("div");col.innerHTML="<b>"+label+"</b>";
+  ["Compact","Все варианты","С отбором"].forEach((name,j)=>{
+    const n=stats[i][j];
+    col.innerHTML+='<div class="labels"><span>'+name+'</span><b>'+n+'</b></div><div class="bar"><i style="width:'+100*n/(i?2000:1500)+'%;background:var(--chart-'+(j+1)+','+["#8797ad","#d49d4a","#339c8a"][j]+')"></i></div>';
+  });$("stats").append(col);
+}
+start();
+</script></html>

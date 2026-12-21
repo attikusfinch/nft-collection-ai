@@ -1,0 +1,31 @@
+{
+  "reduced": true,
+  "counts": {
+    "232": 102,
+    "233": 102,
+    "fallback": 102
+  },
+  "peak": 634036,
+  "requests": [
+    {
+      "i": 0,
+      "theme": 0,
+      "seed": 0,
+      "query": 0
+    },
+    {
+      "i": 1,
+      "theme": 0,
+      "seed": 40442,
+      "query": 8
+    },
+    {
+      "i": 2,
+      "theme": 0,
+      "seed": 79547,
+      "query": 16
+    }
+  ],
+  "restored": true,
+  "gasSteps": 309
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Cats · генератор композиций</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.45 var(--font-sans,system-ui)}
+main{max-width:760px;margin:auto}
+form,.line{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+form{margin-bottom:12px}select,input,button,a{font:inherit;border-radius:8px;border:1px solid var(--border,#89898966);background:var(--secondary,ButtonFace);color:inherit;min-height:36px;padding:6px 10px}
+input{width:102px;font-variant-numeric:tabular-nums}
+button,a{cursor:pointer;text-decoration:none}
+button:hover,a:hover{filter:brightness(.92)}
+#go{background:var(--primary,#17766f);color:var(--primary-foreground,white);border-color:transparent}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+figure{margin:0}img{width:100%;aspect-ratio:1;border-radius:10px;display:block}
+figcaption,small{font-size:12px;color:var(--muted-foreground,GrayText)}
+figcaption{text-align:center;margin-top:4px;font-variant-numeric:tabular-nums}
+.line{justify-content:space-between;margin:10px 0 0}
+.frames{margin-top:5px}.line a,.line button{font-size:12px;min-height:30px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid var(--border,#8884);margin-top:14px;padding-top:12px}
+.bar{display:grid;grid-template-columns:68px 1fr 69px;gap:8px;align-items:center;margin-top:6px;font-size:12px}
+.bar span{text-align:right;font-variant-numeric:tabular-nums}
+.track{background:var(--secondary,#7772);border-radius:4px;height:9px}
+.fill{height:9px;border-radius:4px}
+@media(max-width:540px){.frames{grid-template-columns:1fr 1fr}#stats{grid-template-columns:1fr}select{flex:1}form{gap:6px}}
+</style>
+<main>
+<form id="form">
+<select id="scene" aria-label="Сюжет"></select>
+<select id="coat" aria-label="Окрас"></select>
+<input type="number" id="seed" aria-label="Сид" min="0" max="524287" step="1" required>
+<button id="go">Создать</button>
+<button id="random" type="button">Новый сид</button>
+</form>
+<div class="line"><b>Сеть с выбором композиции</b><small>1 326 816 параметров · 128 × 128</small></div>
+<div id="images" class="frames"></div>
+<div class="line"><b>Прежняя сеть Direct</b><small>Те же сиды · освещение зафиксировано</small></div>
+<div id="before" class="frames"></div>
+<div class="line"><small id="desc"></small><div><button id="mint">NFT №0 · Sandbox</button> <a id="save" download>PNG</a></div></div>
+<div id="stats">
+<div><b>Различия после совмещения</b><br><small>Медиана дистанции до ближайшего кадра</small><div id="aligned"></div></div>
+<div><b>Детектор нашёл мордочку</b><br><small>OpenCV · грубая оценка на 2 000 кадрах</small><div id="faces"></div></div>
+<div><b>Оценка числа композиций</b><br><small>Из 2 000 примеров · зависит от порога</small><div id="count"></div><small id="smooth"></small></div>
+<div><b>Комиссии за выпуск NFT</b><br><small>TON Sandbox · без хранения и загрузки</small><div id="fees"></div></div>
+<div><b>Сюжет узнали обе сети</b><br><small>100 примеров выбранной темы · CLIP и CNN</small><div id="probe"></div></div>
+<div><b>Повторение узора каждые 8 пикселей</b><br><small>Доля энергии мелких деталей · чем меньше, тем лучше</small><div id="repeat"></div></div>
+</div>
+</main>
+<script>
+/*catalog*/
+/*infer*/
+/*original*/
+const previous=Uint8Array.from(atob("/*previous*/"),c=>c.charCodeAt(0));
+/*palette*/
+/*png*/
+const data=Uint8Array.from(atob("/*weights*/"),c=>c.charCodeAt(0));
+const nft=/*mint*/, counts=/*counts*/;
+const {scenes,coats,light}=catalog();
+const get=id=>document.getElementById(id);
+const scene=get("scene"), coat=get("coat"), seed=get("seed");
+scenes.forEach((s,i)=>{if(s)scene.add(new Option(s[0],i))});
+coats.forEach((s,i)=>coat.add(new Option(s,i)));
+function bars(id,values,max,fmt){
+ get(id).innerHTML=values.map((v,i)=>'<div class="bar">'+['Direct','Layout'][i]+'<div class="track"><div class="fill" style="background:var(--chart-'+(i+1)+','+['#6587ac','#0b9786'][i]+');width:'+v*100/max+'%"></div></div><span>'+fmt(v)+'</span></div>').join("");
+}
+function render(){
+  if(!seed.checkValidity())return;
+  const theme=+scene.value*3 + +coat.value;
+  const start=+seed.value;
+  get("images").replaceChildren();
+  get("before").replaceChildren();
+  let n=start;
+  for(let j=0;j<4;j++){
+    // Keep lighting fixed as well as the story and coat for all four images.
+    if(j) { n=(n+79397)%524288; while(light(n)!==light(start))n=(n+1)%524288; }
+    const pix=infer(data,theme,n);
+    const uri="data:image/png;base64,"+btoa(String.fromCharCode(...indexedPng(pix,palette(theme,light(n)))));
+    const fig=document.createElement("figure");
+    fig.innerHTML='<img src="'+uri+'" alt="'+scenes[+scene.value][0]+'"><figcaption>'+(n===nft.seed&&theme===nft.theme?'NFT №0 · ':'сид ')+n+'</figcaption>';
+    get("images").append(fig);
+    const prev=document.createElement("figure");
+    const raw=indexedPng(original(previous,theme,n),palette(theme,light(n)));
+    prev.innerHTML=`<img src="data:image/png;base64,${btoa(String.fromCharCode(...raw))}" alt="Предыдущая сеть, сид ${n}">`;
+    get("before").append(prev);
+    if(!j){get("save").href=uri;get("save").download="layout-"+theme+"-"+n+".png"}
+  }
+  get("desc").textContent="128 × 128 · PNG первого кадра новой сети";
+  const [oldCount,newCount,oldBlur,newBlur]=counts[scene.value];
+  bars("aligned",aligned.map(a=>a[scene.value].median),.5,v=>v.toFixed(3).replace(".",","));
+  bars("probe",perScene.map(scores=>scores[scene.value]),100,v=>v+"%");
+  bars("count",[oldCount,newCount],Math.max(oldCount,newCount),String);
+  get("smooth").textContent="После сглаживания получилось "+oldBlur+" и "+newBlur+".";
+}
+function mint(){scene.value=Math.floor(nft.theme/3);coat.value=nft.theme%3;seed.value=nft.seed;render()}
+get("form").onsubmit=e=>{e.preventDefault();render()};
+scene.onchange=coat.onchange=render;
+get("mint").onclick=mint;
+get("random").onclick=()=>{seed.value=Math.floor(Math.random()*524288);render()};
+bars("fees",/*fees*/,6,v=>v.toFixed(2).replace(".",",")+" TON");
+const perScene=/*perScene*/;
+const aligned=/*aligned*/;
+bars("faces",/*faces*/,2000,v=>(v/20).toFixed(1).replace(".",",")+"%");
+bars("repeat",/*repeat*/,5,v=>v.toFixed(2).replace(".",",")+"%");
+mint();
+</script>
+</html>
