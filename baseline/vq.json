@@ -1,0 +1,38 @@
+{
+  "format": "color",
+  "description": "128x128 black kitten, pirate, seed 195591",
+  "attributes": [
+    {
+      "trait_type": "Direction",
+      "value": "12"
+    },
+    {
+      "trait_type": "Scene",
+      "value": "pirate"
+    },
+    {
+      "trait_type": "Coat",
+      "value": "black"
+    }
+  ],
+  "light": 0,
+  "prompt": "cat pirate",
+  "sandboxSeed": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+  "peak": 712468,
+  "gas": 2118316,
+  "generatorSteps": 3,
+  "profile": [
+    701359,
+    712468,
+    704489
+  ],
+  "depth": 264,
+  "pngBytes": 17360,
+  "theme": 19,
+  "seed": 195591,
+  "transactions": 8,
+  "spent": "0.650311535",
+  "collection": "0.371675844",
+  "item": "0.097667198",
+  "fees": "0.180968493"
+}

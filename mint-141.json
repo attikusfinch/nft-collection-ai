@@ -1,0 +1,54 @@
+{
+  "format": "color",
+  "description": "128x128 white kitten, Star Mage, seed 29293",
+  "attributes": [
+    {
+      "trait_type": "Direction",
+      "value": "1"
+    },
+    {
+      "trait_type": "Scene",
+      "value": "Star Mage"
+    },
+    {
+      "trait_type": "Coat",
+      "value": "white"
+    }
+  ],
+  "light": 0,
+  "prompt": "cat wizard",
+  "sandboxSeed": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+  "peak": 836657,
+  "gas": 13863276,
+  "generatorSteps": 18,
+  "index": 0,
+  "profile": [
+    413371,
+    818282,
+    822857,
+    824357,
+    821807,
+    825482,
+    826382,
+    821582,
+    818582,
+    826757,
+    830732,
+    836357,
+    833282,
+    831032,
+    836657,
+    826007,
+    816932,
+    232818
+  ],
+  "depth": 264,
+  "pngBytes": 17360,
+  "theme": 39,
+  "seed": 29293,
+  "transactions": 23,
+  "spent": "1.750311535",
+  "collection": "0.608102093",
+  "item": "0.097667198",
+  "fees": "1.044542244"
+}

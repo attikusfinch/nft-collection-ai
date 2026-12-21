@@ -1,0 +1,19 @@
+{
+  "dep": null,
+  "bytes": 5013660,
+  "cells": 0,
+  "samples": [
+    {
+      "i": 0,
+      "theme": 0,
+      "light": 0,
+      "seed": 0,
+      "cost": "1.11688754",
+      "delta": "0",
+      "refund": "0.733441596",
+      "count": 34,
+      "gas": 13910337,
+      "peak": 543517
+    }
+  ]
+}

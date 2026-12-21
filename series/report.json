@@ -1,0 +1,218 @@
+[
+  {
+    "format": "color",
+    "description": "128x128 white kitten, pirate, seed 29293",
+    "attributes": [
+      {
+        "trait_type": "Direction",
+        "value": "1"
+      },
+      {
+        "trait_type": "Scene",
+        "value": "pirate"
+      },
+      {
+        "trait_type": "Coat",
+        "value": "white"
+      }
+    ],
+    "light": 0,
+    "prompt": "cat pirate",
+    "sandboxSeed": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+    "peak": 834557,
+    "gas": 13848626,
+    "generatorSteps": 18,
+    "index": 0,
+    "profile": [
+      413371,
+      814607,
+      828032,
+      819182,
+      826757,
+      830432,
+      823157,
+      817532,
+      821432,
+      825707,
+      827957,
+      827657,
+      829607,
+      834557,
+      830807,
+      831032,
+      814082,
+      232718
+    ],
+    "depth": 264,
+    "pngBytes": 17360,
+    "theme": 18,
+    "seed": 29293,
+    "transactions": 23,
+    "spent": "1.750311535",
+    "collection": "0.60908196",
+    "item": "0.097667198",
+    "fees": "1.043562377"
+  },
+  {
+    "format": "color",
+    "description": "128x128 ginger kitten, pirate, seed 297996",
+    "attributes": [
+      {
+        "trait_type": "Direction",
+        "value": "10"
+      },
+      {
+        "trait_type": "Scene",
+        "value": "pirate"
+      },
+      {
+        "trait_type": "Coat",
+        "value": "ginger"
+      }
+    ],
+    "light": 2,
+    "prompt": "cat pirate",
+    "sandboxSeed": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+    "peak": 835457,
+    "gas": 13881801,
+    "generatorSteps": 18,
+    "index": 1,
+    "profile": [
+      413146,
+      816107,
+      822107,
+      824207,
+      820682,
+      826907,
+      833057,
+      832832,
+      831707,
+      834857,
+      833207,
+      834707,
+      833432,
+      835457,
+      823757,
+      814157,
+      818657,
+      232818
+    ],
+    "depth": 264,
+    "pngBytes": 17360,
+    "theme": 20,
+    "seed": 297996,
+    "transactions": 23,
+    "spent": "1.750311535",
+    "collection": "0.606757426",
+    "item": "0.097667198",
+    "fees": "1.045886911"
+  },
+  {
+    "format": "color",
+    "description": "128x128 black kitten, pirate, seed 222232",
+    "attributes": [
+      {
+        "trait_type": "Direction",
+        "value": "7"
+      },
+      {
+        "trait_type": "Scene",
+        "value": "pirate"
+      },
+      {
+        "trait_type": "Coat",
+        "value": "black"
+      }
+    ],
+    "light": 1,
+    "prompt": "cat pirate",
+    "sandboxSeed": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+    "peak": 837857,
+    "gas": 13902026,
+    "generatorSteps": 18,
+    "index": 2,
+    "profile": [
+      413371,
+      808832,
+      812957,
+      825032,
+      832307,
+      827807,
+      832082,
+      836132,
+      835307,
+      832082,
+      837857,
+      834782,
+      835232,
+      835157,
+      824432,
+      822557,
+      823382,
+      232718
+    ],
+    "depth": 264,
+    "pngBytes": 17360,
+    "theme": 19,
+    "seed": 222232,
+    "transactions": 23,
+    "spent": "1.750311535",
+    "collection": "0.60537456",
+    "item": "0.097667198",
+    "fees": "1.047269777"
+  },
+  {
+    "format": "color",
+    "description": "128x128 black kitten, pirate, seed 469536",
+    "attributes": [
+      {
+        "trait_type": "Direction",
+        "value": "15"
+      },
+      {
+        "trait_type": "Scene",
+        "value": "pirate"
+      },
+      {
+        "trait_type": "Coat",
+        "value": "black"
+      }
+    ],
+    "light": 0,
+    "prompt": "cat pirate",
+    "sandboxSeed": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+    "peak": 837632,
+    "gas": 13944251,
+    "generatorSteps": 18,
+    "index": 3,
+    "profile": [
+      413296,
+      834482,
+      836582,
+      837407,
+      833732,
+      829157,
+      836807,
+      837032,
+      834857,
+      831182,
+      831407,
+      829682,
+      824582,
+      821957,
+      818582,
+      837632,
+      823157,
+      232718
+    ],
+    "depth": 264,
+    "pngBytes": 17360,
+    "theme": 19,
+    "seed": 469536,
+    "transactions": 23,
+    "spent": "1.750311535",
+    "collection": "0.602548093",
+    "item": "0.097667198",
+    "fees": "1.050096244"
+  }
+]

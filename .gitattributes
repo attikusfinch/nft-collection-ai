@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.bin binary
+*.boc binary
+*.pt binary
+*.npz binary
+*.png binary
+play.html linguist-generated=true -diff
+report.html linguist-generated=true -diff
+palettes.json linguist-generated=true -diff

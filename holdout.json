@@ -1,0 +1,58 @@
+{
+  "teacher": {
+    "correct": 20,
+    "total": 20
+  },
+  "full": {
+    "correct": 12,
+    "total": 20,
+    "mae_seen": 11.539687156677246,
+    "mae_held": 11.342630386352539
+  },
+  "held": {
+    "correct": 2,
+    "total": 20,
+    "mae_seen": 11.18355941772461,
+    "mae_held": 99.90458679199219
+  },
+  "blend_0": {
+    "correct": 282,
+    "total": 400,
+    "far": 0,
+    "nearest": [
+      0.0098,
+      0.019,
+      0.0442
+    ]
+  },
+  "blend_12": {
+    "correct": 237,
+    "total": 400,
+    "far": 1,
+    "nearest": [
+      0.0142,
+      0.0408,
+      0.1216
+    ]
+  },
+  "blend_24": {
+    "correct": 170,
+    "total": 400,
+    "far": 29,
+    "nearest": [
+      0.0168,
+      0.0876,
+      0.3344
+    ]
+  },
+  "gan": {
+    "correct": 207,
+    "total": 400,
+    "far": 0,
+    "nearest": [
+      0.0385,
+      0.0772,
+      0.1543
+    ]
+  }
+}

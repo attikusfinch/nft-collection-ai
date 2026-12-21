@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Studio Cats · Hybrid</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 860px;
+      font: 14px/1.4 var(--font-sans, system-ui);
+      color: var(--foreground, #182133);
+    }
+    button,
+    input,
+    a {
+      font: inherit;
+      border-radius: 9px;
+      border: 1px solid var(--border, #d2d5de);
+      color: inherit;
+      background: var(--background, white);
+      padding: 7px 10px;
+      min-width: 0;
+      text-decoration: none;
+    }
+    button,
+    a {
+      cursor: pointer;
+    }
+    button:hover,
+    a:hover {
+      border-color: var(--primary, #506dca);
+    }
+    input {
+      width: 80px;
+    }
+    small,
+    label,
+    footer {
+      font-size: 12px;
+      color: var(--muted-foreground, #6c7584);
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 20px;
+    }
+    section {
+      min-width: 0;
+    }
+    nav,
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    header,
+    nav {
+      justify-content: space-between;
+      margin: 6px 0 14px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: 9px;
+    }
+    #big {
+      border-radius: 14px;
+      background: var(--secondary, #f0f3f8);
+    }
+    #grid,
+    #variants {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 6px;
+      align-content: start;
+    }
+    #grid button,
+    #variants button {
+      border: 0;
+      padding: 3px;
+      font-size: 12px;
+      line-height: 1.35;
+      background: none;
+    }
+    #grid span {
+      display: block;
+      margin: 6px 0 0;
+    }
+    #grid button[aria-pressed="true"] canvas,
+    #variants button[aria-pressed="true"] canvas {
+      outline: 2px solid var(--primary, #476bd6);
+      outline-offset: 1px;
+    }
+    #grid button[aria-pressed="true"] {
+      font-weight: 650;
+    }
+    #grid button:hover canvas,
+    #variants button:hover canvas {
+      filter: brightness(1.14);
+    }
+    #variants {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 6px 0 12px;
+    }
+    #coats button[aria-pressed="true"],
+    #save {
+      background: var(--primary, #3957ca);
+      color: var(--primary-foreground, white);
+      border-color: transparent;
+    }
+    #coats button:before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--fur);
+      border: 1px solid #9999;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    #caption {
+      margin: 10px 0 6px;
+      justify-content: space-between;
+    }
+    #caption b {
+      font-size: 16px;
+    }
+    #actions {
+      gap: 7px;
+      justify-content: space-between;
+    }
+    footer {
+      border-top: 1px solid var(--border, #d2d5de);
+      padding-top: 10px;
+      margin-top: 16px;
+    }
+    #status {
+      display: block;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      #big {
+        max-width: 340px;
+        margin: auto;
+      }
+      #variants {
+        max-width: 375px;
+        margin: 8px auto;
+      }
+      #grid {
+        gap: 7px 4px;
+      }
+      #grid button {
+        font-size: 11.5px;
+      }
+      button,
+      a,
+      input {
+        padding: 6px 8px;
+      }
+      nav {
+        gap: 10px;
+      }
+    }
+    #prompt {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+      margin: 0 0 10px;
+    }
+    #text {
+      flex: 1;
+      width: 0;
+      padding-inline: 12px;
+    }
+    #generate {
+      background: var(--foreground, #152038);
+      color: var(--background, white);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    #coats button {
+      font-size: 13px;
+    }
+    #coats button:first-child:before {
+      display: none;
+    }
+    #hint {
+      display: block;
+      min-height: 18px;
+    }
+    #hint.error {
+      color: var(--destructive, #b42635);
+    }
+    #seed {
+      width: 90px;
+    }
+    #grid {
+      gap: 9px 6px;
+    }
+    #grid #surprise {
+      border: 1px dashed var(--border, #c2c7d2);
+      margin: 3px 3px 24px;
+    }
+    #grid span {
+      margin-top: 4px;
+    }
+    #actions {
+      margin: 8px 0;
+    }
+    #actions button,
+    #actions a {
+      font-size: 13px;
+      padding: 7px 9px;
+    }
+    #variants {
+      gap: 3px;
+      margin: 4px 0;
+    }
+    #variants button {
+      padding: 3px;
+    }
+    #crew {
+      margin-top: 12px;
+    }
+    #crew summary {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+    #crew small {
+      display: block;
+      margin: 8px 0;
+    }
+    #fleet {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 5px;
+    }
+    #fleet button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    #fleet button:hover {
+      outline: 2px solid var(--primary, #476bd6);
+    }
+    @media (max-width: 520px) {
+      #fleet {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    #status {
+      margin: 6px 0;
+    }
+    @media (max-width: 420px) {
+      #coats button {
+        font-size: 12px;
+        padding-inline: 6px;
+      }
+      #grid button {
+        font-size: 11px;
+      }
+      #actions {
+        gap: 4px;
+      }
+    }
+  </style>
+  <header>
+    <b>Studio Cats · Hybrid</b><small>20 сюжетов · 128 × 128</small>
+  </header>
+  <div id="prompt">
+    <input
+      type="text"
+      id="text"
+      aria-label="Сюжет и окрас"
+      value="cat pirate"
+      list="suggestions"
+      autocomplete="off"
+    />
+    <datalist id="suggestions"></datalist>
+    <button id="generate">Сгенерировать</button>
+  </div>
+  <small id="hint" role="status"></small>
+  <nav>
+    <div id="coats" class="row" aria-label="Окрас"></div>
+    <div class="row">
+      <label for="seed">Сид</label
+      ><input
+        type="number"
+        min="0"
+        max="524287"
+        step="1"
+        required
+        id="seed"
+        value="16512"
+      /><button id="random">Новый кот</button>
+    </div>
+  </nav>
+  <main>
+    <section>
+      <canvas id="big" width="128" height="128"></canvas>
+      <div id="caption" class="row">
+        <b id="title"></b><small id="slot"></small>
+      </div>
+      <div id="actions" class="row" style="flex-wrap:wrap">
+        <button id="flux" title="Следующий вариант выбранного окраса">Следующий ракурс</button><button id="near">Вариация</button
+        ><button id="mint" hidden>Из NFT</button
+        ><a id="save" download>Скачать PNG</a>
+      </div>
+      <small id="status"></small>
+      <div id="variants" aria-label="Композиции"></div>
+    </section>
+    <section id="grid" aria-label="Сюжеты"></section>
+  </main>
+  <details id="crew">
+    <summary>Пираты · 48 примеров</summary>
+    <small
+      >По 16 примеров каждого окраса при одинаковом освещении. Нажмите на
+      портрет, чтобы посмотреть его крупнее.</small
+    >
+    <div id="fleet"></div>
+  </details>
+  <footer>
+    Введите сюжет из каталога, например «кот пират» или «black cat pirate».
+    Нейросеть получает сюжет, окрас и сид. По ним она выбирает 1 024 блока из словаря и собирает кадр 128 × 128.
+    У каждой сцены три окраса и шестнадцать направлений. «Вариация» меняет свет, положение и детали.
+    Соседние варианты могут выглядеть почти одинаково.
+    Демо работает локально. «Из NFT» воспроизводит тестовые заказы TON Sandbox.
+  </footer>
+  <script>
+    /*CATALOG*/
+    /*INFER*/
+    /*PALETTE*/
+    /*PNG*/
+    const model=Uint8Array.from(atob('/*MODEL*/'),c=>c.charCodeAt(0)),mints=/*MINT*/;
+    const {scenes,coats,lights,parse,count,light,deck}=catalog();
+    const el=id=>document.getElementById(id),seed=el("seed"),text=el("text"),next=deck(Math.random,{theme:20,seed:Number(seed.value)});
+    let scene=6,coat=2,filter=-1,example=0; // Keep the initial portrait in the first draw cycle.
+    const cache=new Map();
+    function predict(theme,n){
+     const key=theme*524288+n;
+     if(!cache.has(key)){
+      if(cache.size>=160)cache.delete(cache.keys().next().value);
+      cache.set(key,infer(model,theme,n));
+     }
+     return cache.get(key)
+    }
+    function draw(canvas,theme,n){
+      const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(128,128),pal=palette(theme,light(n)),indices=predict(theme,n);
+      for(let i=0;i<indices.length;i++){
+        const start=3*indices[i];
+        for(let c=0;c<3;c++)pixels.data[i*4+c]=pal[start+c];
+        pixels.data[4*i+3]=255;
+      }
+      ctx.putImageData(pixels,0,0);
+    }
+    function button(container,label,fn,picture=false){
+      const b=document.createElement("button");b.setAttribute("aria-label",label);b.title=label;
+      if(picture){const a=document.createElement("canvas");a.width=a.height=128;b.append(a)}
+      b.onclick=fn;el(container).append(b);return b;
+    }
+    function hint(msg,error=false){el("hint").className=error?"error":"";el("hint").textContent=msg}
+    function sync(){
+      text.value=(filter<0?"":["white ","black ","ginger "][filter])+"cat "+scenes[scene][1].toLowerCase();
+    }
+    function go(i=scene,f=filter){
+      const r=next(i,f);
+      if(!r){hint("Все сиды этого запроса уже показаны.",true);return}
+      scene=i;filter=f;coat=r.theme%3;seed.value=r.seed;sync();render();
+    }
+    function submit(){
+      const parsed=parse(text.value);
+      if(!parsed){hint("Выберите один из 20 сюжетов. Например, cat cowboy или белый кот пират.",true);return}
+      go(parsed.scene,parsed.coat)
+    }
+    el("generate").onclick=submit;
+    text.onkeydown=e=>{if(e.key==="Enter")submit()};
+    const coatBtns=["Любой",...coats].map((name,k)=>{
+      const b=button("coats",name,()=>go(scene,k-1));b.textContent=name;
+      b.style.setProperty("--fur",["transparent","#f6f5f2","#202231","#ed963e"][k]);return b
+    });
+    const stories=[6,16,17,18,19,20,15,12,13,14,3,4,7,8,9,10,11,0,1,2].map(i=>{
+      const label=scenes[i][0];
+      const b=button("grid",label,()=>{go(i);if(window.matchMedia("(max-width:640px)").matches)el("big").scrollIntoView({block:"start"})},true);
+      const s=document.createElement("span");s.textContent=label;b.append(s);
+      const option=document.createElement("option");option.value="cat "+scenes[i][1].toLowerCase();el("suggestions").append(option);
+      return {i,b}
+    });
+    const randomStory=button("grid","Случайный сюжет",()=>{const rest=stories.filter(s=>s.i!==scene);go(rest[Math.floor(Math.random()*rest.length)].i)});
+    randomStory.id="surprise";randomStory.textContent="Случайный сюжет";
+    const variants=Array.from({length:16},(_,k)=>button("variants","Ракурс "+(k+1),()=>{seed.value=(k<<15)|(Number(seed.value)&32767);render()},true));
+    function render(){
+      const n=Number(seed.value),theme=3*scene+coat,total=count(theme);
+      seed.max=String(total*32768-1);
+      el("save").hidden=!seed.checkValidity();
+      if(el("save").hidden){hint("Введите целый сид от 0 до "+seed.max,true);return}
+      const amount=total*(filter<0?3:1);
+      hint((filter<0?"Любой окрас":coats[coat])+" · "+amount+" сочетаний · разные сиды могут выглядеть похоже");
+      coatBtns.forEach((b,i)=>b.setAttribute("aria-pressed",String(filter===i-1)));
+      for(const {i,b} of stories){
+        const t=3*i+coat;draw(b.firstChild,t,n%(count(t)*32768));b.setAttribute("aria-pressed",String(i===scene));
+      }
+      variants.forEach((b,i)=>{
+        b.hidden=i>=total;if(b.hidden)return;
+        draw(b.firstChild,theme,(i<<15)|(n&32767));b.setAttribute("aria-pressed",String(i===(n>>15)))
+      });
+      draw(el("big"),theme,n);
+      el("big").setAttribute("aria-label",coats[coat]+" котёнок · "+scenes[scene][0]);
+      el("title").textContent=scenes[scene][0];
+      el("slot").textContent=coats[coat]+" · "+lights[light(n)];
+      const bytes=indexedPng(predict(theme,n),palette(theme,light(n)));
+      el("save").href="data:image/png;base64,"+btoa(String.fromCharCode(...bytes));
+      el("save").download="studio-cats-"+theme+"-"+n+".png";
+      const match=mints.find(m=>m.theme===theme&&m.seed===n);
+      el("status").textContent="Ракурс "+(1+(n>>15))+" из "+total+" · сид "+n+(match?" · NFT №"+match.index+" в Sandbox":"");
+    }
+    el("mint").hidden=!mints.length;
+    el("mint").onclick=()=>{const m=mints[example++%mints.length];scene=Math.floor(m.theme/3);coat=filter=m.theme%3;seed.value=m.seed;sync();render()};
+    el("random").onclick=()=>go();
+    el("flux").onclick=()=>{
+        const slot=(((Number(seed.value)||0)>>15)+1)%16;
+        seed.value=(slot<<15)|16512;
+        render()
+    };
+    el("near").onclick=()=>{const n=Number(seed.value)||0;seed.value=(Math.min(n>>15,count(3*scene)-1)<<15)|(((n&32767)+1+Math.floor(Math.random()*32767))&32767);render()};
+    el("crew").ontoggle=()=>{
+      if(!el("crew").open||el("fleet").children.length)return;
+      for(let c=0;c<3;c++)for(let k=0;k<16;k++){
+        const n=(k<<15)|(16512^((k&1)<<1));
+        const b=button("fleet",coats[c]+" пират "+(k+1),()=>{
+          scene=6;coat=filter=c;seed.value=n;sync();render();el("big").scrollIntoView({block:"start"})
+        },true);
+        draw(b.firstChild,18+c,n)
+      }
+    };
+    seed.oninput=render;render();
+  </script>
+</html>
