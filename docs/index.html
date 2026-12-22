@@ -3,21 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#b1e7f8">
+<meta name="theme-color" content="#532d35">
 <title>Studio Cats · AI kittens on TON</title>
 <meta name="description" content="Discover Studio Cats, kitten portraits drawn on TON by Catoclizm. Choose from 20 scenes and three coats.">
 <meta property="og:title" content="Studio Cats · AI kittens on TON">
 <meta property="og:image" content="https://attikusfinch.github.io/nft-collection-ai/assets/icon.png">
 <link rel="icon" href="assets/cat.svg">
 <link rel="preload" as="font" crossorigin href="assets/dela-gothic-one-latin.woff2">
-<link rel="stylesheet" href="style.css?v=edition">
+<link rel="stylesheet" href="style.css?v=lights">
 <script defer src="assets/tonconnect.js"></script>
-<script type="module" src="app.js?v=edition"></script>
+<script type="module" src="app.js?v=lights"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="paw" viewBox="0 0 32 32"><ellipse cx="5" cy="14" rx="3.4" ry="4.6" transform="rotate(-22 5 14)"/><ellipse cx="12" cy="7" rx="3.4" ry="4.8" transform="rotate(-10 12 7)"/><ellipse cx="21" cy="7" rx="3.4" ry="4.8" transform="rotate(10 21 7)"/><ellipse cx="28" cy="14" rx="3.3" ry="4.6" transform="rotate(22 28 14)"/><path d="M16 14c-5 0-6 4-10 9-3 6 2 9 7 7 3-1 4-1 7 0 6 2 11-1 7-7-4-5-5-9-11-9"/></symbol>
-<symbol id="wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7c0-1.5.6-2.2 2-2.5L16 2.4c1-.2 1.6.2 1.6 1.3V7M3 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M21 11h-4a3 3 0 1 0 0 6h4"/></g><circle cx="17" cy="14" r="1"/></symbol>
+<radialGradient id="globe" cx="48%" cy="46%" r="57%">
+<stop stop-color="#ffffe9"/><stop offset=".52" stop-color="#fff59d"/><stop offset=".86" stop-color="#ffb541"/><stop offset="1" stop-color="#f37a22"/>
+</radialGradient>
+<symbol id="lantern" viewBox="0 0 50 88">
+<path d="M20 16V7c0-7 10-7 10 0v9" fill="none" stroke="#312028" stroke-width="3"/>
+<path fill="#46242a" stroke="#301820" stroke-width="2" d="M21 53h8v17l5 6v6H16v-6l5-6Z"/>
+<path d="M19 81v-5l5-5V54" fill="none" stroke="#ba7753" stroke-width="2"/>
+<rect x="6" y="15" width="38" height="43" rx="17" fill="url(#globe)" stroke="#ffa334" stroke-width="1.5"/>
+<path d="M11 20q14 5 28 0M7 28q18 6 36 0M6 37q19 5 38 0M8 46q17 4 34 0M13 54q12 2 24 0" stroke="#ef8f27" opacity=".5" fill="none" stroke-width="1.4"/>
+<path d="M15 24q-5 6-4 14" fill="none" stroke="#fffbd4" stroke-width="3" stroke-linecap="round"/>
+<g fill="#46242a" stroke="#2c1920" stroke-width="1.6"><rect x="15" y="10" width="20" height="8" rx="3"/><rect x="16" y="55" width="18" height="6" rx="2"/></g>
+<path d="M18 14h9m-7 44h7" stroke="#d28850" stroke-width="2.3" stroke-linecap="round"/>
+</symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
 <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c7 0 6 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 5-3h2m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol>
 </svg>
@@ -28,17 +40,21 @@
 <nav><a href="#gallery" data-t="gallery">Gallery</a><a href="#how" data-t="how">How it works</a><a href="#faq">FAQ</a></nav>
 <div class="tools">
 <button id="lang" aria-label="Switch to Russian"><span>EN</span><svg viewBox="0 0 12 8"><path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-<button id="connect" class="btn dark" hidden><svg><use href="#wallet"/></svg><span data-t="connect">Connect Wallet</span></button>
+<button id="connect" class="btn dark" hidden><span data-t="connect">Connect Wallet</span></button>
 </div>
 </header>
 <div class="rail">
+<svg class="wire" aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none">
+<path d="M-2000 -320 Q-1000 -160 0 0 Q500 80 1000 0 L3000 -320" fill="none" stroke="#2d1923" stroke-width="3.6"/>
+<path d="M-2000 -321 Q-1000 -161 0 -1 Q500 79 1000 -1 L3000 -321" fill="none" stroke="#a76741" stroke-width=".9"/>
+</svg>
 <div id="photos"></div>
 <div class="controls">
 <button id="prev" class="circle"><svg><use href="#arrow"/></svg></button>
 <button id="next" class="circle"><svg><use href="#arrow"/></svg></button>
 </div>
 </div>
-<div class="action"><button class="btn blue" id="choose"><svg><use href="#wallet"/></svg><span>Connect Wallet</span><svg><use href="#arrow"/></svg></button>
+<div class="action"><button class="btn blue" id="choose"><span>Connect Wallet</span></button>
 <div class="mintStats">
 <div class="price"><span data-t="price">Mint price</span> <strong>10</strong><img src="assets/gram.svg" width="24" height="24" alt="GRAM"></div>
 <div class="price" id="supply" role="status"><span data-t="minted">Minted</span> <strong id="minted">—</strong> / <b id="cap">3,840</b></div>

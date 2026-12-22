@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480">
+  <defs>
+    <linearGradient id="clay" x2=".22" y2="1">
+      <stop stop-color="#ffb56d" stop-opacity=".2"/>
+      <stop offset=".55" stop-color="#f27e57" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#380f29" stop-opacity=".22"/>
+    </linearGradient>
+    <filter id="paint" x="-5%" y="-8%" width="110%" height="116%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".037 .06" numOctaves="3" result="waves" stitchTiles="stitch"/>
+      <feDisplacementMap in="SourceGraphic" in2="waves" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="speck">
+      <feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="shape" d="M6 9Q7 4 14 5L88 6 107 5 166 5Q175 5 175 15L174 35 175 66Q174 74 166 74L112 73 77 75 41 73 15 74Q4 73 5 64L6 48 4 30Z"/>
+    <g id="b">
+      <use href="#shape" fill="#321b24" transform="translate(-1 3)"/>
+      <use href="#shape" fill="currentColor"/>
+      <use href="#shape" fill="url(#clay)"/>
+      <path fill="#ffbd8f" opacity=".22" d="M5 29 6 12Q6 5 15 5L86 6 154 5 169 6 145 9 115 8 97 11 49 9 18 10Q10 10 9 14Z"/>
+      <path fill="#49172a" opacity=".25" d="M8 68 42 70 48 67 50 69 89 70 110 68 165 69 174 52 174 66Q174 74 167 74L77 75 15 74Z"/>
+    </g>
+    <g id="flecks" fill="none" stroke-linecap="round" stroke-width="3">
+      <path stroke="#ffc18a" opacity=".23" d="m18 20 18 -1m5 0h2m-2 8h6m64 26h29m8-1h4"/>
+      <path stroke="#400f26" opacity=".3" d="m92 17 7 1m-2 5h9M59 60l12 1m4 0h1"/>
+    </g>
+    <g id="nick" fill="none" stroke-linecap="round">
+      <path stroke="#451627" stroke-width="2" opacity=".45" d="m142 6-9 10-9 6 3 7-5 7M133 16l-6-3-7 2"/>
+      <path stroke="#ffa275" stroke-width="2" opacity=".36" d="m146 6-10 11-8 5m-99 42 19-1m6 0h5"/>
+    </g>
+  </defs>
+  <rect width="900" height="480" fill="#532d35"/>
+  <g filter="url(#paint)">
+    <g><use href="#b" color="#ae5040"/><use href="#b" x="180" color="#813736"/><use href="#b" x="360" color="#a44435"/><use href="#b" x="540" color="#943e33"/><use href="#b" x="720" color="#9d453c"/><use href="#flecks" x="180"/><use href="#nick" x="540"/></g>
+    <g transform="translate(-90 80)"><use href="#b" color="#933b36"/><use href="#b" x="180" color="#9e4638"/><use href="#b" x="360" color="#b25441"/><use href="#b" x="540" color="#9a413c"/><use href="#b" x="720" color="#843b39"/><use href="#b" x="900" color="#933b36"/><use href="#flecks" x="360"/><use href="#flecks" x="720"/></g>
+    <g transform="translate(0 160)"><use href="#b" color="#873935"/><use href="#b" x="180" color="#a44a39"/><use href="#b" x="360" color="#963735"/><use href="#b" x="540" color="#a6473d"/><use href="#b" x="720" color="#ad5140"/><use href="#nick"/><use href="#flecks" x="540"/></g>
+    <g transform="translate(-90 240)"><use href="#b" color="#a64837"/><use href="#b" x="180" color="#9c3f35"/><use href="#b" x="360" color="#913835"/><use href="#b" x="540" color="#b04c37"/><use href="#b" x="720" color="#9a4135"/><use href="#b" x="900" color="#a64837"/><use href="#flecks" x="180"/><use href="#nick" x="720"/></g>
+    <g transform="translate(0 320)"><use href="#b" color="#9c4a3e"/><use href="#b" x="180" color="#ad513c"/><use href="#b" x="360" color="#a34936"/><use href="#b" x="540" color="#863438"/><use href="#b" x="720" color="#a34936"/><use href="#nick" x="360"/><use href="#flecks" x="720"/></g>
+    <g transform="translate(-90 400)"><use href="#b" color="#ad503c"/><use href="#b" x="180" color="#883732"/><use href="#b" x="360" color="#a04b3c"/><use href="#b" x="540" color="#923b35"/><use href="#b" x="720" color="#af523e"/><use href="#b" x="900" color="#ad503c"/><use href="#flecks" x="540"/></g>
+  </g>
+  <rect width="900" height="480" filter="url(#speck)" opacity=".16"/>
+</svg>

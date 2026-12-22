@@ -55,15 +55,24 @@ const marks=[
  '<path d="M18 3A11 11 0 1 0 24 18Q10 18 18 3Z" fill="#ffd448" stroke="#242833" stroke-width="2"/>',
  '<path d="M13 12C-5 8 10-5 13 8Q20-4 22 6Q23 10 17 12Q30 11 23 19Q20 23 15 16Q19 28 10 24Q6 23 10 16Q-1 23 2 13Q3 10 13 12" fill="#fa9ab3" stroke="#2a2532" stroke-width="1.6"/><circle cx="13" cy="13" r="4" fill="#ffc843" stroke="#2a2532" stroke-width="1.5"/>'
 ];
-const layouts=[[14,10,-9],[32,2,6],[50,8,-4],[68,1,7],[86,11,-6]];
+const layouts=[[14,-9],[32,6],[50,-4],[68,7],[86,-6]];
+// The cable is a quadratic curve from (0, 0) to (1000, 0) with control (500, 80).
+const hangingAt=x=>'--x:'+x+'%;--drop:'+(0.16*(x/100)*(1-x/100)-.022);
 function gallery(){
   $('photos').replaceChildren();
-  layouts.forEach(([x,y,r],i)=>{
+  for(const x of [5,23,41,59,77,95]){
+    const bulb=document.createElement('i');
+    bulb.className='bulb';
+    bulb.setAttribute('aria-hidden','true');
+    bulb.style.cssText=hangingAt(x);
+    $('photos').append(bulb);
+  }
+  layouts.forEach(([x,r],i)=>{
     const [theme,n]=deck[(start+i)%deck.length],s=Math.floor(theme/3),c=theme%3;
     const btn=document.createElement('button');
     if(i!==2&&matchMedia('(max-width: 680px)').matches)btn.tabIndex=-1;
-    btn.className='photo';btn.style.cssText='--x:'+x+'%;--y:'+y+'%;--r:'+r+'deg';
-    btn.innerHTML='<i class="stick" aria-hidden="true"></i><span class="print"><img src="'+src(theme,n)+'" alt="'+coats[c][lang]+' '+t('alt')+'"><span>'+sceneName(s)+'<svg aria-hidden="true" viewBox="0 0 26 26">'+marks[({8:1,3:3,19:4,16:0,6:2})[s]??(s%5)]+'</svg></span></span>';
+    btn.className='photo';btn.style.cssText=hangingAt(x)+';--r:'+r+'deg';
+    btn.innerHTML='<svg class="lantern" aria-hidden="true" viewBox="0 0 50 88"><use href="#lantern"/></svg><span class="print"><img src="'+src(theme,n)+'" alt="'+coats[c][lang]+' '+t('alt')+'"><span>'+sceneName(s)+'<svg aria-hidden="true" viewBox="0 0 26 26">'+marks[({8:1,3:3,19:4,16:0,6:2})[s]??(s%5)]+'</svg></span></span>';
     btn.onclick=()=>{scene=s;coat=c;sample=n;openPicker()};
     $('photos').append(btn);
   });
@@ -115,7 +124,6 @@ function status(){
   $('connect').querySelector('span').textContent=addr?addr.slice(0,5)+'…'+addr.slice(-4):t('connect');
   $('address').textContent=addr;
   $('choose').querySelector('span').textContent=t(wallet?'choose':'connect');
-  $('choose').querySelector('use').setAttribute('href',wallet?'#paw':'#wallet');
   const wrong=wallet&&live&&wallet.account.chain!==deployment.network;
   const format=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,lang?'\u00a0':',');
   $('minted').textContent=stock?format(stock.minted):'—';
