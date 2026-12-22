@@ -1,4 +1,6 @@
-# Studio Cats · Prism
+# Studio Cats · Honeyframe AI
+
+Honeyframe AI — название модели для посетителей Studio Cats. Prism остаётся техническим именем этой сборки, чтобы сохранить пути к весам и воспроизводимость тестов.
 
 [Локальный генератор](play.html) · [Сравнение с Variety](pairs.html) · [Метрики](scores.json) · [Тестовый минт](mint.png)
 
