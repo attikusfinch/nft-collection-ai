@@ -5,6 +5,7 @@ const strings={
   manage:['Collection admin','Управление коллекцией'],
   adminNote:['Your wallet will own both contracts. Setup sends 40.545 GRAM in total, plus wallet fees. Unspent funds stay on the contracts.','Оба контракта будут принадлежать твоему кошельку. На запуск уйдёт 40,545 GRAM плюс комиссии кошелька. Неизрасходованные средства останутся на контрактах.'],
   collection:['Studio Cats collection','Коллекция Studio Cats'],generator:['Honeyframe generator','Генератор Honeyframe'],
+  royalty:['Supporting marketplaces pay 5% of each resale to the owner wallet above.','Маркетплейсы с поддержкой роялти перечисляют 5% от каждой перепродажи на кошелёк владельца, указанный выше.'],
   funds:['Upload all 457 pages at 0.085 GRAM each before sharing the collection. Paid minting on the website requires separate setup.','До публикации загрузи 457 частей модели по 0,085 GRAM. Минт на сайте включается отдельно.'],
   batch:['Send up to 4 pages at once','Отправлять до 4 частей сразу'],
   refresh:['Check on TON','Проверить в TON'],copy:['Copy collection address','Скопировать адрес коллекции'],

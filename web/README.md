@@ -6,6 +6,8 @@ Run `npm ci`, then `node web/assets.cjs` to refresh bundled fonts and TON Connec
 
 ## Collection admin
 
+New collections report a fixed 5% resale royalty to the collection owner through the [TEP-66](https://github.com/ton-blockchain/TEPs/blob/master/text/0066-nft-royalty-standard.md) getter and message interface. Payment depends on marketplace support. The mint price stays at 10 GRAM. This change gives the collection a new address and leaves the generator address unchanged.
+
 The footer opens a wallet-specific deployment panel. The browser builds both StateInit cells from the connected basechain wallet and the public templates. The wallet owns the collection and is the generator admin. Switching wallets changes both addresses. These addresses never replace the site's configured mint destination. Each deployment and upload requires wallet approval. TON Center reports deployment state and upload progress. Mainnet and testnet are selected by the connected account.
 
 Setup sends 0.7 GRAM to the collection, 1 GRAM to the generator and 0.085 GRAM per model page (457 pages). Total transfers are 40.545 GRAM plus wallet fees. Unspent funds stay with the contracts. Upload in order, check progress after each signature and switch to one page if the wallet cannot handle a batch. Wait for 457 confirmed pages and test the full flow before advertising a mint address. Treat a signed wallet request as pending until verified on chain. Rebuilding templates with different code or weights changes the derived addresses. Keep the original build for subsequent access.

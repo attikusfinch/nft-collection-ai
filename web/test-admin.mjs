@@ -6,7 +6,7 @@ import {buildPlan} from '../docs/admin-data/init.mjs';
 import {request,weights,isOwner} from '../docs/admin.mjs';
 import {prepare} from './prepare-admin.cjs';
 const require=createRequire(import.meta.url);
-const {Cell,Address,loadStateInit,contractAddress,Dictionary}=require('@ton/core');
+const {Cell,Address,loadStateInit,contractAddress,Dictionary,beginCell}=require('@ton/core');
 const {Blockchain,createShardAccount}=require('@ton/sandbox');
 const chain=await Blockchain.create({config:Cell.fromBoc(readFileSync('cfg.boc'))[0]});
 const owner=await chain.treasury('website-owner'),other=await chain.treasury('other');
@@ -51,6 +51,29 @@ const fields=meta.loadDict(Dictionary.Keys.BigUint(256),Dictionary.Values.Cell()
 assert([...fields.values()].some(v=>v.beginParse().skip(8).loadStringTail()==='Studio Cats'));
 assert(info.readAddress().equals(owner.address));
 assert.equal((await getter('collection','get_mint_price')).readBigNumber(),10000000000n);
+// TEP-66 has both a read-only getter and a query/reply interface for sale contracts.
+const royalty=await getter('collection','royalty_params');
+assert.equal(royalty.readNumber(),5);
+assert.equal(royalty.readNumber(),100);
+assert(royalty.readAddress().equals(owner.address));
+const query=0xfedcba9876543210n;
+const inquiry=await other.send({to:address('collection'),value:50000000n,
+  body:beginCell().storeUint(0x693d3950,32).storeUint(query,64).endCell()});
+for(const tx of inquiry.transactions)assert(!tx.description.aborted);
+const replies=inquiry.transactions[1].outMessages.values();
+assert.equal(replies.length,1);
+const reply=replies[0];
+assert(reply.info.dest.equals(other.address));
+assert(reply.info.value.coins>0n && reply.info.value.coins<50000000n);
+const report=reply.body.beginParse();
+assert.equal(report.loadUint(32),0xa8cb00ad);
+assert.equal(report.loadUintBig(64),query);
+assert.equal(report.loadUint(16),5);
+assert.equal(report.loadUint(16),100);
+assert(report.loadAddress().equals(owner.address));
+report.endParse();
+assert.equal((await getter('collection','get_collection_data')).readNumber(),0);
+console.log('TEP-66 getter and response agree on 5/100 to the deploying wallet');
 assert((await getter('generator','get_admin')).readAddress().equals(owner.address));
 const count=async()=>(await getter('generator','get_upload_count')).readNumber();
 assert.equal(await count(),0);

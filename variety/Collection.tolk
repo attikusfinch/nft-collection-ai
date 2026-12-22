@@ -1,5 +1,8 @@
 import "@stdlib/strings"
 
+// TEP-66. The collection owner receives 5% on participating marketplaces.
+const ROYALTY_NUMERATOR = 5
+const ROYALTY_DENOMINATOR = 100
 
 struct Order {
     buyer: address
@@ -141,8 +144,17 @@ fun onInternalMessage(in: InMessage) {
     var s = in.body;
     if (s.isEmpty()) { return; }
     val op = s.loadUint(32);
-    if (op != 0x504e4721) { s.loadUint(64); }
+    val query = op == 0x504e4721 ? 0 : s.loadUint(64);
     var state = Collection.fromCell(contract.getData());
+    if (op == 0x693d3950) { // get_royalty_params
+        s.assertEnd();
+        val report = beginCell().storeUint(0xa8cb00ad, 32).storeUint(query, 64)
+            .storeUint(ROYALTY_NUMERATOR, 16).storeUint(ROYALTY_DENOMINATOR, 16)
+            .storeAddress(state.owner).endCell();
+        createMessage({bounce: BounceMode.NoBounce, dest: in.senderAddress, value: 0, body: report})
+            .send(SEND_MODE_CARRY_ALL_REMAINING_MESSAGE_VALUE);
+        return;
+    }
     if (op == 0x41434b21) {
         val i = s.loadUint(64);
         assert (destination(state.itemCode, i).addressMatches(in.senderAddress)) throw 401;
@@ -234,6 +246,9 @@ get fun get_nft_address_by_index(index: int): address {
 }
 get fun get_nft_content(_index: int, individualContent: cell): cell { return individualContent; }
 get fun get_mint_price(): int { return Collection.fromCell(contract.getData()).price; }
+get fun royalty_params(): (int, int, address) {
+    return (ROYALTY_NUMERATOR, ROYALTY_DENOMINATOR, Collection.fromCell(contract.getData()).owner);
+}
 get fun is_pending(index: int): bool { return Collection.fromCell(contract.getData()).pending.exists(index); }
 get fun get_issued(theme: int): int { return issued(Collection.fromCell(contract.getData()), theme); }
 // Queue seed at position pos (0..63) of a theme (theme numbering as in orders).
