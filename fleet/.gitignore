@@ -1,0 +1,6 @@
+*.pt
+preview*.png
+sandbox/
+tmp-routing/
+__pycache__/
+*.npz

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Cats · Variety и Prism</title>
+<style>
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui);color-scheme:light dark}
+main{max-width:700px;margin:auto}header,footer{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+strong{font-size:16px}small,footer{opacity:.8;font-size:12px}
+button,select{font:inherit;border:1px solid var(--border,#8887);border-radius:8px;background:var(--secondary,Canvas);color:inherit;padding:6px 10px;cursor:pointer}
+#grid{margin:10px 0 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+img{display:block;width:100%;aspect-ratio:1;border-radius:8px}
+.coat{font-size:12px}
+.label{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.label i{width:9px;height:9px;border-radius:2px}
+#bars{display:grid;gap:5px;margin:10px 0}
+.row{display:grid;grid-template-columns:minmax(138px,28%) 1fr 48px;align-items:center;gap:8px;font-size:12px}
+.track{height:9px;overflow:hidden;border-radius:5px;background:var(--secondary,#8882)}
+.track i{display:block;height:100%;border-radius:5px}
+.before{background:var(--chart-2,#969da9)}.after{background:var(--chart-1,#259672)}
+hr{border:0;border-top:1px solid var(--border,#8885);margin:14px 0}
+</style>
+<main>
+<header><strong>Одинаковые сиды · 128 × 128</strong><div><select id="scene" aria-label="Сюжет"></select> <button id="swap">Ещё три</button></div></header>
+<div id="grid"></div>
+<footer>Вверху — Variety, внизу — Prism. Для каждого окраса использован один сид на обе модели.</footer>
+<hr>
+<header><strong>Случайные генерации до отбора</strong><small>2 000 на модель</small></header>
+<div class="label"><i class="before"></i>Variety <i class="after"></i>Prism</div>
+<div id="bars"></div>
+<small>Два классификатора сюжетов дают противоположные оценки. Первый обучался на старом наборе. Второй видел по 778 примеров из каждого набора без опорных кадров. Детектор мордочек может пропускать профили и ошибаться на аксессуарах.</small>
+</main>
+<script>
+const data=/*DATA*/[],scores=/*SCORES*/{},pick=document.querySelector('#scene'),grid=document.querySelector('#grid');
+data.forEach((g,i)=>pick.add(new Option(g.title,i)));
+let offset=0;
+function show(){
+ const rows=data[pick.selectedIndex].samples.map(x=>x[offset]);
+ grid.replaceChildren();
+ ['Белый','Чёрный','Рыжий'].forEach((s,i)=>{
+ const label=document.createElement('div');label.className='coat';label.textContent=s+' · '+rows[i][0];grid.append(label);
+ });
+ for(const j of [1,2])for(const row of rows){
+ const pic=document.createElement('img');pic.src='data:image/png;base64,'+row[j];pic.alt=(j===1?'Variety':'Prism')+' · '+row[0];grid.append(pic);
+ }
+}
+pick.selectedIndex=5;pick.onchange=show;
+document.querySelector('#swap').onclick=()=>{offset^=1;show()};show();
+for(const [key,title] of [['face_hits','Мордочка'],['probe','Сюжет · старый набор'],['joint','Сюжет · оба набора']])for(const [name,style] of [['variety','before'],['prism','after']]){
+ const entry=scores[name],value=100*entry[key]/entry.n;
+ const div=document.createElement('div');
+ div.className='row';div.title=name+' · '+entry[key]+' / '+entry.n;
+ div.innerHTML='<span>'+title+'</span><div class="track"><i class="'+style+'" style="width:'+value+'%"></i></div><span>'+(Math.round(value*10)/10).toFixed(1).replace('.',',')+'%</span>';
+ document.querySelector('#bars').append(div);
+}
+</script></html>

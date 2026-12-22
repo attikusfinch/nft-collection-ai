@@ -6,7 +6,7 @@
 //   227..452   bank 1, same order (Compact page p -> p+226)
 //   453..456   shared palette headers (Compact pages 227..230)
 //   510, 511   two transient job slots (Compact used eight, 232..239)
-// Usage: node spectrum/build.cjs [--src DIR] [--out DIR]
+// Usage: node spectrum/build.cjs [--src DIR] [--out DIR] [--first DIR] [--second DIR]
 const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
 const arg = (name, def) => {
   const i = process.argv.indexOf(name);
@@ -26,13 +26,17 @@ const patch = (s, a, b, all = false) => {
   return v;
 };
 
-// Weights: bank 0 = Compact student.bin, bank 1 = model.bin ++ restore.bin.
-const bank0 = fs.readFileSync(path.join(tpl, "student.bin"));
-const model = fs.readFileSync(path.join(src, "model.bin")), restore = fs.readFileSync(path.join(src, "restore.bin"));
-assert.equal(bank0.length, BANK, "compact student.bin");
-assert.equal(model.length, MODEL, "model.bin");
-assert.equal(restore.length, RESTORE, "restore.bin");
-const bank1 = Buffer.concat([model, restore]);
+function weights(folder) {
+  const model = fs.readFileSync(path.join(folder, "model.bin"));
+  const restore = fs.readFileSync(path.join(folder, "restore.bin"));
+  assert.equal(model.length, MODEL, "model.bin");
+  assert.equal(restore.length, RESTORE, "restore.bin");
+  return Buffer.concat([model, restore]);
+}
+const first = arg("--first", null);
+const bank0 = first ? weights(first) : fs.readFileSync(path.join(tpl, "student.bin"));
+assert.equal(bank0.length, BANK, "first bank");
+const bank1 = weights(arg("--second", src));
 assert(bank0.subarray(0, HEADER).equals(bank1.subarray(0, HEADER)), "shared tables/conditions differ (first 2272 bytes)");
 assert(!bank0.equals(bank1), "bank 1 equals bank 0");
 write("student.bin", Buffer.concat([bank0, bank1]));

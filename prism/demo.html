@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Studio Cats · Prism</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark}body{margin:0;font:14px/1.45 var(--font-sans,system-ui)}
+main{max-width:720px;margin:auto}header,section,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}h2{font-size:18px;margin:0}
+section{margin:12px 0}label{display:grid;gap:4px;flex:auto;font-size:12px}
+select,input,button,a{background:var(--secondary,Canvas);color:inherit;border:1px solid var(--border,#8886);border-radius:8px;padding:8px 11px;font:inherit;cursor:pointer;text-decoration:none}
+select,input,button{font:inherit;font-size:14px}input{width:94px;cursor:text}a{padding:7px 11px}
+button.primary{background:var(--primary,#2776c5);color:var(--primary-foreground,white)}
+footer{justify-content:space-between;margin:10px 0}small{font-size:12px;opacity:.8}
+#gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#gallery button{padding:0;overflow:hidden;border:2px solid transparent}
+#gallery button[aria-pressed=true]{border-color:var(--chart-1,#2776c5)}
+img{display:block;width:100%;height:auto;aspect-ratio:1}
+#hero{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+#hero img{width:min(45%,256px);border-radius:10px}
+#hero div{display:grid;gap:8px}
+#caption{font-size:16px;font-weight:600}
+</style>
+<main>
+<header><h2>Studio Cats · Prism</h2><small>128 × 128 · локальная генерация · минт NFT за /*price*/ TON</small></header>
+<section><label>Сюжет<select id="scene"></select></label><label>Окрас<select id="coat"></select></label>
+<label>Сид<input id="seed" type="number" min="0" max="524287" required></label></section>
+<div id="hero"><img id="heroImg" alt="Результат генерации"><div>
+<span id="caption"></span><small id="meta"></small>
+<button class="primary" id="next">Случайный сид</button>
+<a download="studio-cats.png" id="save">Скачать PNG</a>
+</div></div>
+<footer><b>Примеры из очереди</b><button id="change">Ещё 8</button></footer>
+<div id="gallery"></div>
+<small>Выберите пример или введите сид от 0 до 524287. Очередь разбита на четвёрки, внутри каждой порядок минта случайный. Кошелёк не подключается.</small>
+</main>
+<script>
+/*catalog*/
+/*compact*/
+/*infer*/
+/*palette*/
+/*png*/
+const start=/*start*/,q=/*queue*/,data=Uint8Array.from(atob("/*bytes*/"),c=>c.charCodeAt(0));
+const {scenes,coats,light}=catalog(),$=id=>document.getElementById(id);
+const scene=$('scene'), coat=$('coat'), seed=$('seed');
+scenes.forEach((s,i)=>{if(s)scene.add(new Option(s[0],i))});
+coats.forEach((c,i)=>coat.add(new Option(c,i)));
+scene.value=Math.floor(start.theme/3); coat.value=start.theme%3;
+let offset=0;
+function theme(){return Number(scene.value)*3+Number(coat.value)}
+function deck(){const t=theme();return q[t-(t>=18?3:0)]}
+function frame(s){
+ const t=theme();
+ return 'data:image/png;base64,'+btoa(String.fromCharCode(...indexedPng(infer(data,t,s),palette(t,light(s)))));
+}
+function view(s){
+ seed.value=s;
+ const url=frame(s);
+ $('heroImg').src=url;
+ $('save').href=url;
+ $('save').download='prism-'+theme()+'-'+s+'.png';
+ $('caption').textContent=scenes[scene.value][0]+' · '+coats[coat.value].toLowerCase();
+ $('meta').textContent='Сид '+s+' · вариант '+(1+(s>>>15))+' из 16';
+ for(const el of $('gallery').children)el.setAttribute('aria-pressed',el.value===String(s));
+}
+function refresh(s){
+ $('gallery').replaceChildren();
+ for(const n of deck().slice(offset,offset+8)){
+  const button=document.createElement('button'), img=document.createElement('img');
+  button.value=n;img.alt='Сид '+n;img.src=frame(n);button.append(img);
+  button.onclick=()=>view(n);$('gallery').append(button);
+ }
+ view(s??deck()[offset]);
+}
+scene.onchange=coat.onchange=()=>{offset=0;refresh()};
+$('change').onclick=()=>{offset=(offset+8)%64;refresh()};
+$('next').onclick=()=>view(Math.floor(Math.random()*524288));
+seed.onchange=()=>{if(seed.reportValidity())view(Number(seed.value))};
+refresh(start.seed);
+</script></html>

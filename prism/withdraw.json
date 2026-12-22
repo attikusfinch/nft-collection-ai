@@ -1,0 +1,33 @@
+{
+  "sandbox": true,
+  "price": "10",
+  "steps": 103,
+  "initial": {
+    "before": "0.699963266",
+    "remaining": "0.5",
+    "net": "0.199345928",
+    "fees": "0.000617338"
+  },
+  "generator": {
+    "before": "2",
+    "remaining": "1",
+    "net": "0.999384196",
+    "fees": "0.000615804"
+  },
+  "proceeds": "6.030552402",
+  "sale": {
+    "before": "6.530552402",
+    "remaining": "0.5",
+    "net": "6.029935064",
+    "fees": "0.000617338"
+  },
+  "empty": {
+    "before": "0.5",
+    "remaining": "0.5",
+    "net": "-0.000617338",
+    "fees": "0.000617338"
+  },
+  "nftBalance": "0.097667198",
+  "ownerOnly": true,
+  "buyerStillOwnsNFT": true
+}

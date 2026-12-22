@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio Cats · Два генератора</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 var(--font-sans,system-ui);color-scheme:light dark}main{max-width:760px;margin:auto}select,button,a{font:inherit;color:inherit}button,select{background:transparent;cursor:pointer;border:1px solid var(--border,#8887);padding:6px 10px;border-radius:var(--radius,7px);min-width:0}button:hover,select:hover{border-color:var(--ring,#839bfa)}option{background:var(--background,Canvas)}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.row select{flex:1}#scene{max-width:48%}.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 13px}img{width:100%;aspect-ratio:1;display:block;border-radius:var(--radius,7px)}small,p{font-size:12px;color:var(--muted-foreground,inherit)}p{margin:6px 0 11px}.caption{margin:14px 0 4px}.heading{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}hr{border:0;border-top:1px solid var(--border,#8886);margin:14px 0}.track{display:flex;gap:5px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums;line-height:18px}.chart{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:7px 14px;margin:8px 0}.chart span{font-size:13px}.bar{height:7px;border-radius:6px;background:var(--chart-1,#809bbd);display:inline-block}.second{background:var(--chart-2,#36ac91)}.legend{width:16px;margin-right:4px}a{text-decoration:none}.photos a{min-width:0;position:relative}.photos a[data-nft]::after{content:attr(data-nft);position:absolute;bottom:6px;left:6px;font-size:11px;font-weight:600;color:white;background:#11131ecc;padding:3px 6px;border-radius:5px}#page{font-variant-numeric:tabular-nums;font-size:13px}button:disabled{opacity:.4;cursor:default}@media(max-width:460px){.row{gap:4px}button,select{padding:5px 4px;font-size:13px}.photos{gap:3px}.heading b{font-size:13px}.chart{gap:6px}small{font-size:11px}}
+</style>
+<main>
+<div class="row"><select id="scene" aria-label="Сюжет"></select><select id="coat" aria-label="Окрас"></select><button id="prev" aria-label="Предыдущие">←</button><span id="page"></span><button id="next" aria-label="Следующие">→</button></div>
+<div class="heading caption"><b>Первый генератор · Spectrum</b><small id="q0"></small></div>
+<div id="a" class="photos"></div>
+<div class="heading"><b>Второй генератор · новые веса</b><small id="q1"></small></div>
+<div id="b" class="photos"></div>
+<p>Метки NFT показывают результаты двух минтов в Sandbox. Остальные примеры взяты из очереди. Нажмите на котёнка, чтобы скачать PNG. Детектор проверял все три окраса и может пропускать маленькие мордочки и профили.</p>
+<hr>
+<div class="heading"><b>Различимые композиции</b><small id="where"></small></div>
+<div class="row"><small><i class="bar legend"></i>Один генератор</small><small><i class="bar second legend"></i>Два по очереди</small></div>
+<div id="chart" class="chart"></div><p>Среднее по 12 порядкам выдачи. Сходство оценивается по яркости и направлению контуров. Разные композиции могут показывать похожих котят.</p>
+</main>
+<script>
+/*catalog*/
+/*compact*/
+/*infer*/
+/*palette*/
+/*png*/
+const minted=/*minted*/;
+const banks=/*weights*/.map(s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+const $=id=>document.getElementById(id),cat=catalog(),queues=/*queues*/,report=/*report*/;
+cat.scenes.forEach((r,i)=>{if(r)$("scene").add(new Option(r[0],i))});
+cat.coats.forEach((c,i)=>$("coat").add(new Option(c,i)));
+let page=0;
+function frame(g,k,r){
+ const px=(g?compact:infer)(banks[g],k,r);
+ return "data:image/png;base64,"+btoa(String.fromCharCode(...indexedPng(px,palette(k,cat.light(r)))));
+}
+function render(){
+ const s=+$("scene").value,k=s*3+(+$("coat").value);
+ $("page").textContent=(page*4+1)+"–"+(page*4+4);
+ $("prev").disabled=page===0;$("next").disabled=page===15;
+ for(let g=0;g<2;g++){
+  const el=$(g?"b":"a");el.replaceChildren();
+  const info=report.quality_by_scene[s][g];
+  $("q"+g).textContent="Мордочка найдена на "+info.faces+" из "+info.n;
+  for(const seed of queues[g][k>=18?k-3:k].slice(4*page,4*page+4)){
+   const a=document.createElement("a"),im=document.createElement("img");
+   im.src=frame(g,k,seed);im.alt=cat.scenes[s][0]+", сид "+seed;
+   if(minted.some(n=>n.index===g&&k===n.theme&&seed===n.seed))a.setAttribute("data-nft","NFT №"+g);
+   a.href=im.src;a.download="cat-"+g+"-"+k+"-"+seed+".png";a.title=im.alt+" · PNG";a.append(im);el.append(a);
+  }
+ }
+ $("where").textContent=cat.scenes[s][0]+" · все окрасы";
+ const root=$("chart");root.replaceChildren();
+ const values=report.by_scene[s],limit=Math.max(1,...values.flatMap(rows=>rows.map(row=>row[0])));
+ report.orders.forEach((n,i)=>{
+  const label=document.createElement("span"),box=document.createElement("div");label.textContent=n+" заказов";
+  values[i].forEach(([count],g)=>{box.innerHTML+='<div class="track"><i class="bar '+(g?"second":"")+'" style="width:'+85*count/limit+'%"></i>'+Number(count.toFixed(1)).toLocaleString("ru")+"</div>"});
+  root.append(label,box);
+ });
+}
+$("scene").value="6";$("coat").value="1";
+$("scene").onchange=$("coat").onchange=()=>{page=0;render()};
+$("prev").onclick=()=>{if(page>0){page--;render()}};$("next").onclick=()=>{if(page<15){page++;render()}};
+render();
+</script></html>

@@ -1,0 +1,31 @@
+{
+  "sandbox": true,
+  "reserve": "1",
+  "loading": {
+    "before": "2.999965932",
+    "remaining": "1",
+    "net": "1.999350128",
+    "fees": "0.000615804"
+  },
+  "full": {
+    "before": "41.83831926",
+    "remaining": "1",
+    "net": "40.837703456",
+    "fees": "0.000615804"
+  },
+  "repeat": {
+    "before": "1",
+    "remaining": "1",
+    "net": "-0.000615804",
+    "fees": "0.000615804"
+  },
+  "inFlight": {
+    "steps": 103,
+    "withdrawnAfterStep": 42,
+    "remaining": "1",
+    "refund": "3.343067741",
+    "imageMatches": true
+  },
+  "adminOnly": true,
+  "belowReserveExitCode": 402
+}

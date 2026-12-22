@@ -40,8 +40,8 @@ def classify(x, ids, clip):
     return np.array([m.scenes[j] == i // 3 for j, (i, s) in zip(pred.tolist(), ids)])
 
 
-def probe():
-    raw, c, held, _ = dataset()
+def probe(examples=None):
+    raw, c = dataset()[:2] if examples is None else examples
     t.manual_seed(820)
     x = F.avg_pool2d(raw[:, None], 2)
     layers = []

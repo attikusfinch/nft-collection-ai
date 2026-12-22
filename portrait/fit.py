@@ -54,11 +54,13 @@ def initialize(stable):
     return net
 
 
-def run(branch, steps, tag):
+def run(branch, steps, tag, *, decoder=None):
     t.manual_seed(1727 + branch)
     t.backends.cuda.matmul.allow_tf32 = True
     t.backends.cudnn.allow_tf32 = True
     net = initialize(bool(tag))
+    if decoder is not None:
+        net.layers[4:].load_state_dict(decoder)
     avg = copy.deepcopy(net).requires_grad_(False)
     meta = json.loads((HERE / "references.json").read_text())
     ix = t.tensor(meta["ids"], device=D)[:, branch::2].flatten()

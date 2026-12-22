@@ -10,7 +10,7 @@ import time
 import sys
 
 
-def run(branch, steps):
+def run(branch, steps, *, spread_weight=0.22):
     t.manual_seed(361 + branch)
     t.backends.cuda.matmul.allow_tf32 = True
     t.backends.cudnn.allow_tf32 = True
@@ -108,7 +108,7 @@ def run(branch, steps):
         a, b = coarse(out)[::2], coarse(out)[1::2]
         diff = (a - b).square().sum(1)
         spread = F.relu(0.58 - diff).mean()
-        loss = 2.1 * anchor + 0.088 * guide - 0.73 * match.mean() + 0.22 * spread
+        loss = 2.1 * anchor + 0.088 * guide - 0.73 * match.mean() + spread_weight * spread
         loss += (
             0.85 * periodic(high, 8)
             + 0.2 * periodic(high, 16)

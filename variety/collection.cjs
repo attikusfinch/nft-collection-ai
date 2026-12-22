@@ -52,7 +52,7 @@ function encodeQueue(queue) {
   return dict;
 }
 
-async function collection(owner, gen) {
+async function collection(owner, gen, mintPrice = price) {
   const fields = Dictionary.empty(
     Dictionary.Keys.BigUint(256),
     Dictionary.Values.Cell(),
@@ -74,7 +74,7 @@ async function collection(owner, gen) {
       .storeAddress(owner)
       .storeAddress(gen)
       .storeUint(0, 64)
-      .storeCoins(price)
+      .storeCoins(mintPrice)
       .storeRef(await compile("Item"))
       .storeRef(beginCell().storeRef(meta).storeDict(queue))
       .storeBit(0)

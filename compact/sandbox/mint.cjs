@@ -44,8 +44,10 @@ async function main() {
     .storeUint(3, 64)
     .storeUint(request.request, 8)
     .endCell();
-  for (const [bad, code] of [
-    [body, 402],
+  const quoted = (await bc.runGetMethod(to, "get_mint_price")).stackReader.readBigNumber();
+  assert.equal(quoted, price);
+  for (const [bad, code, value = toNano("0.02")] of [
+    [body, 402, price - 1n],
     [
       beginCell()
         .storeUint(0x4d494e54, 32)
@@ -53,13 +55,14 @@ async function main() {
         .storeUint(15, 8)
         .endCell(),
       404,
+      price,
     ],
     [beginCell().storeUint(0x504e4721, 32).endCell(), 401],
   ]) {
     const r = await user.send({
       to,
       body: bad,
-      value: code === 404 ? price : toNano("0.02"),
+      value,
     });
     assert.equal(r.transactions[1].description.computePhase.exitCode, code);
   }
@@ -170,13 +173,14 @@ async function main() {
       theme,
       seed,
       transactions: t.length,
+      price: fromNano(quoted),
       spent: fromNano(spent),
       collection: fromNano(kept),
       item: fromNano(reserve),
       fees: fromNano(spent - kept - reserve),
     };
     assert(
-      +result.spent < 7.51 &&
+      spent >= price && spent < price + toNano("0.01") &&
         +result.fees < 7.20 &&
         gas.length === 103 &&
         kept > 0n,
