@@ -1,4 +1,5 @@
 sandbox/
+admin-build/
 *.pt
 *.log
 *.err

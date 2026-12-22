@@ -36,6 +36,7 @@ const STORAGE_RESERVE = 1000000000
     ["fun onBouncedMessage(_in: InMessageBounced) {}", `fun onBouncedMessage(_in: InMessageBounced) {}
 
 get fun get_admin(): address { return Store.fromCell(contract.getData()).admin; }
+get fun get_upload_count(): int { return Store.fromCell(contract.getData()).count; }
 `]);
 
   patch("model.cjs",

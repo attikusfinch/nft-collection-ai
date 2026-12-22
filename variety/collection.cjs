@@ -52,18 +52,14 @@ function encodeQueue(queue) {
   return dict;
 }
 
-async function collection(owner, gen, mintPrice = price) {
+async function collection(owner, gen, mintPrice = price, metadata = {name:"Studio Cats | TON Sandbox"}) {
   const fields = Dictionary.empty(
     Dictionary.Keys.BigUint(256),
     Dictionary.Values.Cell(),
   );
-  fields.set(
-    key("name"),
-    beginCell()
-      .storeUint(0, 8)
-      .storeStringTail("Studio Cats | TON Sandbox")
-      .endCell(),
-  );
+  for (const [name, value] of Object.entries(metadata)) {
+    fields.set(key(name), beginCell().storeUint(0, 8).storeStringTail(value).endCell());
+  }
   const meta = beginCell().storeUint(0, 8).storeDict(fields).endCell();
   const queue = encodeQueue(
     JSON.parse(fs.readFileSync(path.join(__dirname, "queue.json"), "utf8")),

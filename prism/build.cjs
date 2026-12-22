@@ -1,7 +1,7 @@
 // Keep the previously published contracts and checkpoints untouched.
 const {execFileSync}=require("node:child_process");
 const path=require("node:path"),fs=require("node:fs"),assert=require("node:assert/strict");
-const dir=path.join(__dirname,"sandbox");
+const dir=path.join(__dirname,process.argv.includes('--admin')?'admin-build':'sandbox');
 const root=path.dirname(__dirname);
 const queue=require("./queue.json");
 assert.equal(queue.length,60);
@@ -14,7 +14,10 @@ execFileSync(process.execPath,[path.join(root,"spectrum/build.cjs"),"--out",dir,
 require("./generator-admin.cjs")(dir);
 fs.copyFileSync(path.join(root,"variety","Collection.tolk"),path.join(dir,"Collection.tolk"));
 fs.copyFileSync(path.join(root,"variety","collection.cjs"),path.join(dir,"variety.cjs"));
-for(const name of ["collection.cjs","queue.json","check.cjs","expected.bin"]) fs.copyFileSync(path.join(__dirname,name),path.join(dir,name));
+for(const name of ["collection.cjs","queue.json","check.cjs"]) fs.copyFileSync(path.join(__dirname,name),path.join(dir,name));
+// The Python reference vectors are only used by the inference tests.
+const reference=path.join(__dirname,"expected.bin");
+if(!process.argv.includes('--admin')) fs.copyFileSync(reference,path.join(dir,"expected.bin"));
 // PLTE remains one precomputed header per (theme, light). No color math in TVM.
 const tables=require("./palettes.json").map(row=>{
   if(row===null) return null;

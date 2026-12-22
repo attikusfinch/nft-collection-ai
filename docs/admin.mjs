@@ -1,0 +1,60 @@
+// The plan comes from the published build only. There are no address overrides in the URL.
+export function isOwner(plan,account){
+  return !!plan && ['-3','-239'].includes(plan.network) && account?.chain===plan.network &&
+    /^0:[0-9a-f]{64}$/.test(plan.owner) && account.address.toLowerCase()===plan.owner;
+}
+
+export async function contractStatus(plan,kind){
+  const address=plan[kind].address;
+  const endpoint=(plan.network==='-3'?'https://testnet.toncenter.com':'https://toncenter.com')+'/api/v2/';
+  async function rpc(method,args){
+    const response=await fetch(endpoint+method,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({address,...args}),cache:'no-store',signal:AbortSignal.timeout(15000)});
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw Error('RPC unavailable');
+    return data.result;
+  }
+  const state=await rpc('getAddressState',{});
+  if(state==='uninitialized')return null;
+  if(state!=='active')throw Error('Unexpected account state');
+  await new Promise(resolve=>setTimeout(resolve,1200));
+  const result=await rpc('runGetMethod',{method:kind==='generator'?'get_upload_count':'get_mint_price',stack:[]});
+  const [type,value]=result.stack[0];
+  if(result.exit_code!==0||type!=='num'||!/^0x[\da-f]+$/i.test(value))throw Error('Getter failed');
+  const n=Number(value);
+  if(kind==='generator'?n>plan.count:n!==10000000000)throw Error('Unexpected contract');
+  return n;
+}
+
+export async function weights(plan){
+  const response=await fetch('./admin-data/weights.boc');
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+  if(!response.ok||Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')!==plan.sha256
+      ||plan.offsets.length!==plan.count+1||plan.offsets[0]!==0||plan.offsets.at(-1)!==bytes.length)
+    throw Error('Invalid model file');
+  return bytes;
+}
+function base64(bytes){
+  let raw='';
+  for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(raw);
+}
+export function request(plan,account,kind,state,bytes,batch=1){
+  if(!isOwner(plan,account)||!['collection','generator'].includes(kind)||plan.count!==457)
+    throw Error('Unavailable');
+  const {address,stateInit}=plan[kind];
+  const tx={from:plan.owner,network:plan.network,validUntil:Math.floor(Date.now()/1000)+300,messages:[]};
+  if(state===null){
+    tx.messages.push({address,stateInit,amount:kind==='collection'?'700000000':'1000000000'});
+  }else{
+    if(kind!=='generator'||!Number.isInteger(state)||state<0||state>=plan.count||![1,2,3,4].includes(batch))
+      throw Error('Invalid upload');
+    for(let i=state;i<Math.min(state+batch,plan.count);i++){
+      const page=bytes.subarray(plan.offsets[i],plan.offsets[i+1]);
+      if(!page.length)throw Error('Empty model page');
+      tx.messages.push({address,amount:'85000000',payload:base64(page)});
+    }
+  }
+  return tx;
+}
