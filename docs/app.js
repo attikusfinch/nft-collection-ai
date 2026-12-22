@@ -1,6 +1,12 @@
-import { deployment, enabled, transaction } from './mint.mjs';
+import { deployment, enabled, transaction } from './mint.mjs?v=edition';
+import {CAP,readSupply,unavailable} from './supply.mjs?v=edition';
 const $=id=>document.getElementById(id);
 const strings={
+  minted:['Minted','Выпущено'],sold:['Sold out','Тираж исчерпан'],
+  taken:['This combination is fully booked. Choose another scene or coat.','Этот вариант закончился. Выбери другой сюжет или окрас.'],
+  unknown:['Checking availability on TON. Please try again shortly.','Проверяем доступность в TON. Попробуй чуть позже.'],
+  q5:['How many kittens are available?','Сколько всего котят?'],
+  a5:['The edition is limited to 3,840 NFTs. Each of the 20 scenes has 64 spots per coat. A spot is taken when your order is accepted. The counter updates when the NFT confirms delivery.','Тираж ограничен 3 840 NFT. Для каждого из 20 сюжетов доступно по 64 места на окрас. Заказ занимает место при приёме, а счётчик обновляется после подтверждения от NFT.'],
   manage:['Collection admin','Управление коллекцией'],
   gallery:['Gallery','Галерея'],how:['How it works','Как это работает'],connect:['Connect Wallet','Подключить кошелёк'],
   choose:['Choose your cat','Выбрать котёнка'],price:['Mint price','Цена минта'],
@@ -32,6 +38,14 @@ const deck=[[50,0],[24,2],[20,2],[9,0],[57,1],[39,0],[52,1],[23,1],[43,1],[45,2]
 let lang=localStorage.getItem('studio-language')==='ru'?1:0, start=0, scene=6, coat=2, sample=2, surprise=0;
 let ui, wallet, resume=false, busy=false, notice;
 const live=enabled(deployment,location.origin);
+// Read-only supply also works on the preview host once a collection is linked.
+let stock=deployment?null:{minted:0,ordered:0,sold:0n},reading;
+function refreshSupply(){
+  if(!deployment)return Promise.resolve();
+  if(!reading)reading=readSupply(deployment).then(value=>{stock=value},()=>{stock=null})
+    .finally(()=>{reading=null;status()});
+  return reading;
+}
 const t=k=>strings[k][lang], sceneName=id=>scenes[id][lang], src=(theme,i)=>'cats/'+theme+'-'+i+'.png';
 const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const marks=[
@@ -68,8 +82,9 @@ function renderSelection(){
   const c=coat===3?surprise:coat;
   $('example').src=src(scene*3+c,sample);$('example').alt=coats[c][lang]+' '+t('alt');
   $('caption').textContent=sceneName(scene);
+  status();
 }
-function openPicker(){renderSelection();status();$('creator').showModal()}
+function openPicker(){renderSelection();$('creator').showModal();refreshSupply()}
 $('choose').onclick=()=>wallet?openPicker():connect(false);
 $('another').onclick=()=>{sample=(sample+1)%4;surprise=(surprise+1)%3;renderSelection()};
 $('scene').onchange=e=>{scene=Number(e.target.value);sample=0;renderSelection()};
@@ -89,7 +104,7 @@ function translate(){
   $('coats').replaceChildren();
   coats.forEach((row,i)=>{const b=document.createElement('button');b.textContent=row[lang];b.onclick=()=>{coat=i;renderSelection()};$('coats').append(b)});
   if(ui)ui.uiOptions={language:lang?'ru':'en'};
-  gallery();renderSelection();status();
+  gallery();renderSelection();
 }
 $('lang').onclick=()=>{lang=1-lang;localStorage.setItem('studio-language',lang?'ru':'en');translate()};
 function notify(key){clearTimeout(notice);$('toast').textContent=t(key);$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,6000)}
@@ -102,9 +117,15 @@ function status(){
   $('choose').querySelector('span').textContent=t(wallet?'choose':'connect');
   $('choose').querySelector('use').setAttribute('href',wallet?'#paw':'#wallet');
   const wrong=wallet&&live&&wallet.account.chain!==deployment.network;
-  $('proceed').disabled=busy||Boolean(wallet&&(!live||wrong));
-  $('proceed').textContent=t(busy?'sign':!wallet?'connect':live?'mint':'wait');
-  $('availability').textContent=t(!live?'unavailable':wrong?'wrong':'fee');
+  const format=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,lang?'\u00a0':',');
+  $('minted').textContent=stock?format(stock.minted):'—';
+  $('cap').textContent=format(CAP);
+  const full=stock?.ordered===CAP,blocked=unavailable(stock,scene,coat);
+  for(const option of $('scene').options)option.disabled=!!stock&&unavailable(stock,Number(option.value),3);
+  [...$('coats').children].forEach((b,i)=>b.disabled=!!stock&&unavailable(stock,scene,i));
+  $('proceed').disabled=busy||full||Boolean(wallet&&(!live||wrong||blocked));
+  $('proceed').textContent=t(busy?'sign':full?'sold':!wallet?'connect':live?'mint':'wait');
+  $('availability').textContent=t(full?'sold':!stock?'unknown':blocked?'taken':!live?'unavailable':wrong?'wrong':'fee');
 }
 function init(){
   if(ui)return;
@@ -129,12 +150,23 @@ $('connect').onclick=()=>connect(false);
 $('disconnect').onclick=async()=>{try{await ui.disconnect();$('account').close()}catch{notify('error')}};
 $('proceed').onclick=async()=>{
   if(!wallet)return connect(true);
-  if(!live||busy)return;
-  busy=true;status();$('creator').close();
+  if(!live||busy||unavailable(stock,scene,coat))return;
+  const account=wallet.account,selected=scene,color=coat;
+  busy=true;status();
   try{
-    const tx=transaction(deployment,location.origin,wallet.account,scene,coat===3?-1:coat);
+    await refreshSupply();
+    if(wallet?.account.address!==account.address||wallet?.account.chain!==account.chain||
+       !$('creator').open||selected!==scene||color!==coat||unavailable(stock,scene,coat))return;
+    const tx=transaction(deployment,location.origin,account,selected,color===3?-1:color);
+    $('creator').close();
     await ui.sendTransaction(tx);notify('sent');
+    setTimeout(refreshSupply,6000);
   }catch{notify('canceled')}finally{busy=false;status()}
 };
 translate();
+if(deployment){
+  refreshSupply();
+  setInterval(()=>{if(!document.hidden)refreshSupply()},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSupply()});
+}
 try{init()}catch{notify('error')}

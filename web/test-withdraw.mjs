@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {Blockchain} from '@ton/sandbox';
-import {Address,Cell,loadStateInit,fromNano} from '@ton/core';
+import {Address,Cell,loadStateInit,fromNano,beginCell} from '@ton/core';
 import {buildPlan} from '../docs/admin-data/init.mjs';
 import {withdrawal,withdrawable} from '../docs/admin.mjs';
 import {withdrawalBody} from '../prism/withdraw-body.cjs';
@@ -12,12 +12,19 @@ const account={chain:'-3',address:owner.address.toRawString()};
 const plan=buildPlan(JSON.parse(readFileSync('docs/admin-data/plan.json')),account);
 const balance=async a=>(await chain.getContract(a)).balance;
 const query=0xfedcba9876543210n;
-for(const source of ['collection','previous','generator']){
-  const kind=source==='previous'?'collection':source;
+for(const source of ['collection','uncapped','previous','generator']){
+  const kind=source==='generator'?'generator':'collection';
   const target={...plan,[kind]:plan[source]};
   const to=Address.parse(target[kind].address);
   const init=loadStateInit(Cell.fromBase64(target[kind].stateInit).beginParse());
   const reserve=kind==='collection'?500000000n:1000000000n;
+  if(source==='collection'){
+    await owner.send({to,init,value:300000000n,body:Cell.EMPTY});
+    const req={to,value:20000000n,body:withdrawalBody(query)};
+    assert.equal((await owner.send(req)).transactions[1].description.computePhase.exitCode,402);
+    const extra=beginCell().storeSlice(req.body.beginParse()).storeBit(0).endCell();
+    assert.equal((await owner.send({...req,body:extra})).transactions[1].description.computePhase.exitCode,9);
+  }
   await owner.send({to,init,value:2000000000n,body:Cell.EMPTY});
   for(const invalid of [reserve,0n,reserve-1n])await assert.rejects(withdrawal(target,account,kind,invalid,query));
   await assert.rejects(withdrawal(target,{...account,chain:'-239'},kind,2000000000n,query));

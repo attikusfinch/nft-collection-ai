@@ -6,6 +6,12 @@ Run `npm ci`, then `node web/assets.cjs` to refresh bundled fonts and TON Connec
 
 ## Collection admin
 
+The current Prism edition allows 64 orders for each of 60 scene and coat combinations (3,840 total). The contract consumes a spot on acceptance. Completion is counted only on the first item acknowledgement. A pending order can be retried without consuming a new spot, even when sold out. There is no per-wallet quota. Run `node web/test-edition.mjs` to check the boundary cases, transfers and duplicate delivery.
+
+The public counter reads `get_supply` on the configured collection at launch and every 30 seconds while visible. The getter returns minted, ordered, maximum and a sold-out mask indexed by the theme IDs. With no collection linked the gallery shows a pre-launch count of zero. If the configured collection cannot be read, the counter shows a dash and checkout waits for a successful read.
+
+Changing collection code changes its address. In **Contract version**, choose **Limited edition** to deploy the new collection even if the same owner has an earlier one. Earlier versions remain manageable, with their original limits. The generator address is unchanged. Auto mode prefers the limited edition and falls back to earlier deployments.
+
 The collection and generator have separate withdrawal buttons. Each shows its current balance and the amount above its storage reserve before fees. The connected owner signs a WITH request with 0.02 GRAM attached. The collection keeps 0.5 GRAM and the generator keeps 1 GRAM. The contracts send the rest to the owner recorded at deployment, even if a separate W5 paid for uploads. Check the balance and wallet receipt after signing. Run `node web/test-withdraw.mjs` to verify both current contracts and the previous collection in Sandbox.
 
 New collections report a fixed 5% resale royalty to the collection owner through the [TEP-66](https://github.com/ton-blockchain/TEPs/blob/master/text/0066-nft-royalty-standard.md) getter and message interface. Payment depends on marketplace support. The mint price stays at 10 GRAM.

@@ -23,6 +23,9 @@ body:has(#adminTools[hidden]) .intro{margin:clamp(50px,14vh,155px) auto 0!import
 .rpcKey p{grid-row:3}
 #admin .contract h2{font:400 20px/1.25 Dela,sans-serif;letter-spacing:-.03em;margin-bottom:14px}
 .contract p{font-size:15px}
+#versions{border:0}
+#versions summary{font-size:14px;color:#194795;padding:0 0 6px}
+#edition{color:#144993;font-weight:900;margin-bottom:8px}
 .contract>.btn,.payout .btn{width:100%;height:auto;padding:12px 16px}
 #admin .contract>.btn:disabled{color:#354b68;background:#e7edf5}
 .footnote{grid-column:1/-1;font-size:15px;color:#33465f;text-align:center}

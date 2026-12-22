@@ -16,7 +16,7 @@ for(const [i,row] of queue.entries()){
 }
 for(const file of ["Item.tolk","Generate.tolk","catalog.cjs","cfg.boc","format.cjs","indexed-png.cjs","infer.cjs","kernels.cjs","mint.cjs","model.cjs","palette.cjs","palettes.json","student.bin","test.cjs"])
   fs.copyFileSync(path.join(source,file),path.join(dest,file));
-for(const file of ["Collection.tolk","collection.cjs","queue.json"])
+for(const file of ["Collection.tolk","Edition.tolk","collection.cjs","queue.json"])
   fs.copyFileSync(path.join(__dirname,file),path.join(dest,file));
 // Make offline draw previews follow the same queue as the deployed collection.
 const file=path.join(dest,"catalog.cjs");

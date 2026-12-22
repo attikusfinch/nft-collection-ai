@@ -1,4 +1,5 @@
-import { isOwner, contractStatus, weights, request, active, base64, manualCount, profileStack, editRequest, readBalance, withdrawable, withdrawal } from './admin.mjs?v=withdraw';
+import { isOwner, contractStatus, weights, request, active, base64, manualCount, profileStack, editRequest, readBalance, withdrawable, withdrawal } from './admin.mjs?v=edition';
+import {readSupply,CAP} from './supply.mjs?v=edition';
 const $=id=>document.getElementById(id);
 const strings={
   manage:['Collection admin','Управление коллекцией'],
@@ -17,7 +18,16 @@ const strings={
   saveProfile:['Save · 0.02 GRAM','Сохранить · 0,02 GRAM'],
   profileInvalid:['Enter a name up to 96 UTF-8 bytes and an HTTPS or IPFS link up to 500 bytes.','Проверь название до 96 байт UTF-8 и ссылку HTTPS или IPFS до 500 байт.'],
   profileError:['Could not read the profile. Close and reopen the editor.','Не удалось прочитать данные. Закрой редактор и открой его снова.'],
-  legacyNote:['This older collection has fixed metadata.','В этой версии коллекции название и обложка зафиксированы при создании.'],
+  legacyNote:['Earlier contract without the 3,840 limit. This version has fixed metadata.','Старый контракт без лимита 3 840. В этой версии название и обложка зафиксированы.'],
+  versions:['Contract version','Версия контракта'],
+  detect:['Auto · prefer limited edition','Авто · приоритет тиражу 3 840'],
+  newVersion:['Limited edition · 3,840','Ограниченная · 3 840'],
+  oldVersion:['Earlier · editable profile','Прежняя · изменяемый профиль'],
+  firstVersion:['Original · fixed profile','Исходная · фиксированный профиль'],
+  missingVersion:['Not deployed','Не развёрнута'],
+  uncappedNote:['Earlier contract without the 3,840 limit.','Старый контракт без лимита 3 840.'],
+  edition:['3,840 NFTs · 64 per scene and coat','3 840 NFT · по 64 на каждый сюжет и окрас'],
+  minted:['Minted','Выпущено'],processing:['In progress','В работе'],
   adminNote:['Connect the wallet that will own both contracts. Deployment sends 1.7 GRAM plus fees. A full automatic upload uses a separate 52 GRAM budget, including a fee allowance.','Подключи кошелёк владельца обоих контрактов. Деплой потребует 1,7 GRAM плюс комиссии. На полную автозагрузку заложено ещё 52 GRAM с запасом на комиссии.'],
   collection:['Studio Cats collection','Коллекция Studio Cats'],generator:['Catoclizm generator','Генератор Catoclizm'],
   royalty:['Supporting marketplaces pay 5% of each resale to the owner wallet above.','Маркетплейсы с поддержкой роялти перечисляют 5% от каждой перепродажи на кошелёк владельца, указанный выше.'],
@@ -65,7 +75,9 @@ function status(){
   if(!autoSession)resetAdmin();
 }
 function updateWallet(next){
-  if(wallet?.account.address!==next?.account.address||wallet?.account.chain!==next?.account.chain)clearKey();
+  if(wallet?.account.address!==next?.account.address||wallet?.account.chain!==next?.account.chain){
+    clearKey();$('version').value='auto';
+  }
   wallet=next;
   status();
 }
@@ -92,6 +104,7 @@ function clearProfile(){
   editor.open=false;
   editor.hidden=true;
   $('legacyNote').hidden=true;
+  $('edition').hidden=true;
   $('profileForm').reset();
   $('profileName').disabled=$('profileImage').disabled=true;
   $('profileStatus').textContent='';
@@ -105,7 +118,7 @@ editor.ontoggle=async()=>{
   $('profileName').disabled=$('profileImage').disabled=$('saveProfile').disabled=true;
   $('profileStatus').textContent=t('checking');
   try{
-    const {readProfile}=await import('./admin-data/init.mjs?v=w5');
+    const {readProfile}=await import('./admin-data/init.mjs?v=edition');
     if(id!==profileRevision)return;
     const profile=readProfile(await profileStack(plan,apiKey()));
     if(id!==profileRevision)return;
@@ -124,7 +137,7 @@ $('profileForm').onsubmit=async e=>{
   e.preventDefault();
   if(busy||!currentProfile||$('saveProfile').disabled||!isOwner(plan,wallet?.account))return;
   const id=profileRevision;
-  const {profileBody}=await import('./admin-data/init.mjs?v=w5');
+  const {profileBody}=await import('./admin-data/init.mjs?v=edition');
   if(id!==profileRevision||busy||!editor.open)return;
   let tx;
   try{
@@ -276,9 +289,11 @@ function renderAdmin(){
   $('openW5').textContent=t(ready?'recoverW5':'openW5');
   $('w5Panel').querySelector('p').hidden=ready;
   $('uploadProgress').hidden=!Number.isInteger(generator)||ready;
-  buttons.collection.disabled=busy||collection!==null||pending('collection');
+  const historical=!!plan&&(plan.collection===plan.previous||plan.collection===plan.uncapped);
+  $('version').disabled=busy;
+  buttons.collection.disabled=busy||historical||collection!==null||pending('collection');
   buttons.generator.disabled=busy||generator===undefined||ready||pending('generator');
-  buttons.collection.textContent=t(collection===undefined?'inspect':collection===null?'newCollection':'activeCollection');
+  buttons.collection.textContent=t(collection===undefined?'inspect':collection===null?(historical?'missingVersion':'newCollection'):'activeCollection');
   if(Number.isInteger(generator)&&!ready){
     $('pages').value=generator;
     $('pageCount').textContent=generator+' / 457';
@@ -301,21 +316,28 @@ async function checkAdmin(){
   $('refresh').disabled=true;
   say('checking');
   try{
-    const [{buildPlan,manualPair},response]=await Promise.all([import('./admin-data/init.mjs?v=w5'),fetch('./admin-data/plan.json?v=w5',{cache:'no-store'})]);
+    const [{buildPlan,manualPair},response]=await Promise.all([import('./admin-data/init.mjs?v=edition'),fetch('./admin-data/plan.json?v=edition',{cache:'no-store'})]);
     const template=await response.json();
     if(id!==revision)return;
     plan=buildPlan(template,wallet.account);
     for(const kind of Object.keys(buttons))$(kind+'Address').textContent=plan[kind].address;
+    const version=$('version').value;
+    const selected=version==='auto'?'collection':version;
+    let old=selected!=='collection';
+    plan.collection=plan[selected];
+    $('collectionAddress').textContent=plan.collection.address;
     let collection=await contractStatus(plan,'collection',apiKey());
     if(id!==revision)return;
-    if(collection===null&&plan.previous){
+    for(const kind of ['uncapped','previous']){
+      if(version!=='auto'||collection!==null||!plan[kind])continue;
       if(!apiKey())await new Promise(resolve=>setTimeout(resolve,1200));
       if(id!==revision)return;
-      const previous=await contractStatus(plan,'previous',apiKey());
+      const previous=await contractStatus(plan,kind,apiKey());
       if(id!==revision)return;
       if(previous!==null){
         collection=previous;
-        plan.collection=plan.previous;
+        old=true;
+        plan.collection=plan[kind];
         $('collectionAddress').textContent=plan.collection.address;
       }
     }
@@ -333,18 +355,27 @@ async function checkAdmin(){
       if(id!==revision)return;
       pair={step,messages};
     }
+    $('edition').hidden=old;
+    $('edition').textContent=t('edition');
     checked={collection,generator};
     if(collection!==null){
       const legacy=plan.collection===plan.previous;
-      $('legacyNote').hidden=!legacy;
+      $('legacyNote').hidden=!old;
+      $('legacyNote').textContent=t(legacy?'legacyNote':'uncappedNote');
       editor.hidden=legacy;
     }
     renderAdmin();
     say(pending('collection')||pending('generator')?'pending':collection&&generator===457?'confirmed':'');
-    loadBalances(id);
+    await loadBalances(id);
+    if(id!==revision||old||collection===null)return;
+    if(!apiKey())await new Promise(resolve=>setTimeout(resolve,1200));
+    if(id!==revision)return;
+    const stock=await readSupply({network:plan.network,address:plan.collection.address},apiKey()).catch(()=>null);
+    if(id===revision&&stock)$('edition').textContent=t('minted')+' '+stock.minted+' / '+CAP+' · '+t('processing')+' '+(stock.ordered-stock.minted);
   }catch{if(id===revision)say('checkFailed')}
   finally{if(id===revision)$('refresh').disabled=false}
 }
+$('version').onchange=()=>{if(!busy)checkAdmin()};
 $('refresh').onclick=checkAdmin;
 $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(plan.collection.address);say('copied')}

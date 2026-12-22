@@ -7,10 +7,10 @@
 <meta name="robots" content="noindex">
 <title>Collection admin · Studio Cats</title>
 <link rel="icon" href="assets/cat.svg">
-<link rel="stylesheet" href="style.css?v=admin5">
-<link rel="stylesheet" href="admin.css?v=admin5">
+<link rel="stylesheet" href="style.css?v=edition">
+<link rel="stylesheet" href="admin.css?v=edition">
 <script defer src="assets/tonconnect.js"></script>
-<script type="module" src="admin-page.mjs?v=admin5"></script>
+<script type="module" src="admin-page.mjs?v=edition"></script>
 </head>
 <body>
 <main>
@@ -39,6 +39,15 @@
 </div>
 <div class="contract">
 <h2 data-t="collection">Studio Cats collection</h2>
+<details id="versions"><summary data-t="versions">Contract version</summary>
+<select id="version" aria-label="Contract version">
+<option value="auto" data-t="detect"></option>
+<option value="collection" data-t="newVersion"></option>
+<option value="uncapped" data-t="oldVersion"></option>
+<option value="previous" data-t="firstVersion"></option>
+</select>
+</details>
+<p id="edition" hidden></p>
 <p data-t="royalty"></p>
 <code id="collectionAddress"></code>
 <button class="btn dark" id="deployCollection" disabled></button>

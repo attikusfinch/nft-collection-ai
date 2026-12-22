@@ -4,7 +4,7 @@ export function isOwner(plan,account){
     /^0:[0-9a-f]{64}$/.test(plan.owner) && account.address.toLowerCase()===plan.owner;
 }
 
-async function rpc(plan,address,method,args,key){
+export async function rpc(plan,address,method,args,key){
   if(key&&!/^[a-zA-Z0-9_.:-]{8,256}$/.test(key))throw Error('Invalid API key');
   const endpoint=(plan.network==='-3'?'https://testnet.toncenter.com':'https://toncenter.com')+'/api/v2/';
   const headers={'Content-Type':'application/json'};

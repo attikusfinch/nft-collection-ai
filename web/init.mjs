@@ -70,12 +70,13 @@ export function buildPlan(template,account){
     .storeAddress(owner).storeBit(0).endCell());
   const collectionFor=(fixed,code='collection')=>deploy(code,beginCell().storeAddress(owner)
     .storeAddress(Address.parse(generator.address)).storeUint(0,64).storeCoins(10000000000n)
-    .storeRef(cell('item')).storeRef(fixed).storeBit(0).storeBit(0).endCell());
+    .storeRef(cell('item')).storeRef(fixed).storeUint(0,code==='collection'?34:2).endCell());
   const fixed=cell('fixed');
   const collection=collectionFor(fixed);
+  const uncapped=template.uncappedCode?collectionFor(fixed,'uncappedCode'):null;
   // Keep collections deployed before the model rename reachable by their original owner.
   const previous=template.previousMetadata?collectionFor(beginCell().storeBits(fixed.bits)
     .storeRef(cell('previousMetadata')).storeRef(fixed.refs[1]).endCell(),'previousCode'):null;
-  return {owner:owner.toRawString(),network:account.chain,generator,collection,previous,joinCode:template.joinCode,
+  return {owner:owner.toRawString(),network:account.chain,generator,collection,uncapped,previous,joinCode:template.joinCode,
     count:template.count,sha256:template.sha256,offsets:template.offsets};
 }

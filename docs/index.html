@@ -10,9 +10,9 @@
 <meta property="og:image" content="https://attikusfinch.github.io/nft-collection-ai/assets/icon.png">
 <link rel="icon" href="assets/cat.svg">
 <link rel="preload" as="font" crossorigin href="assets/dela-gothic-one-latin.woff2">
-<link rel="stylesheet" href="style.css?v=admin5">
+<link rel="stylesheet" href="style.css?v=edition">
 <script defer src="assets/tonconnect.js"></script>
-<script type="module" src="app.js?v=admin5"></script>
+<script type="module" src="app.js?v=edition"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -39,7 +39,10 @@
 </div>
 </div>
 <div class="action"><button class="btn blue" id="choose"><svg><use href="#wallet"/></svg><span>Connect Wallet</span><svg><use href="#arrow"/></svg></button>
-<div class="price"><span data-t="price">Mint price</span> <strong>10</strong><img src="assets/gram.svg" width="24" height="24" alt="GRAM"></div></div>
+<div class="mintStats">
+<div class="price"><span data-t="price">Mint price</span> <strong>10</strong><img src="assets/gram.svg" width="24" height="24" alt="GRAM"></div>
+<div class="price" id="supply" role="status"><span data-t="minted">Minted</span> <strong id="minted">—</strong> / <b id="cap">3,840</b></div>
+</div></div>
 </section>
 <section id="how" class="paper">
 <h2 data-t="how">How it works</h2>
@@ -53,6 +56,7 @@
 <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
 <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
 <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+<details><summary data-t="q5"></summary><p data-t="a5"></p></details>
 <details><summary data-t="q4"></summary><p data-t="a4"></p></details>
 </section>
 </main>

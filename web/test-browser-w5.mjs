@@ -52,8 +52,10 @@ const rpc={
   async send(boc){
     const msg=loadMessage(Cell.fromBoc(Buffer.from(boc))[0].beginParse());
     assert(msg.info.dest.equals(address));
-    check(await chain.sendMessage(msg));
+    const receipt=await chain.sendMessage(msg);
+    check(receipt);
     sent++;
+    return receipt;
   }
 };
 const run=async shouldStop=>api.upload({model,...payer,rpc,shouldStop,start:await rpc.count(),
@@ -70,7 +72,9 @@ const pages=await rpc.count();
 if(full){assert.equal(pages,457);assert.equal(sent,144)}
 const state=await rpc.wallet();
 const before=(await chain.getContract(admin.address)).balance;
-await rpc.send(api.sweep(model,payer,state.seqno));
+const sweep=await rpc.send(api.sweep(model,payer,state.seqno));
+assert.equal(sweep.transactions[0].outMessages.size,1);
+assert(sweep.transactions[0].outMessages.get(0).info.dest.equals(admin.address));
 assert.equal((await rpc.wallet()).balance,0n);
 assert((await chain.getContract(admin.address)).balance-before>state.balance-10000000n);
 payer.secretKey.fill(0);

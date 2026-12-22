@@ -31,6 +31,7 @@ if(require.main===module){
       fsReadCallback:name=>fs.readFileSync(path.join(__dirname,name),'utf8')});
     if(joined.status!=='ok')throw Error(joined.message);
     const plan={count:uploads.length,generator:boc(g.init.code),collection:boc(c.code),joinCode:joined.codeBoc64,
+      uncappedCode:fs.readFileSync(path.join(__dirname,'collection-f79a9ea.boc')).toString('base64'),
       previousMetadata:fs.readFileSync(path.join(__dirname,'metadata-90b8456.boc')).toString('base64'),
       previousCode:fs.readFileSync(path.join(__dirname,'collection-90b8456.boc')).toString('base64'),
       prefix:boc(beginCell().storeBits(g.init.data.beginParse().loadBits(16+256+256)).endCell()),

@@ -73,6 +73,7 @@ async function collection(owner, gen, mintPrice = price, metadata = {name:"Studi
       .storeCoins(mintPrice)
       .storeRef(await compile("Item"))
       .storeRef(beginCell().storeRef(meta).storeDict(queue))
+      .storeUint(0, 32) // acknowledged items
       .storeBit(0)
       .storeBit(0)
       .endCell(),

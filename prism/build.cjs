@@ -14,7 +14,7 @@ execFileSync(process.execPath,[path.join(root,"spectrum/build.cjs"),"--out",dir,
 require("./generator-admin.cjs")(dir);
 fs.copyFileSync(path.join(root,"variety","Collection.tolk"),path.join(dir,"Collection.tolk"));
 fs.copyFileSync(path.join(root,"variety","collection.cjs"),path.join(dir,"variety.cjs"));
-for(const name of ["collection.cjs","queue.json","check.cjs"]) fs.copyFileSync(path.join(__dirname,name),path.join(dir,name));
+for(const name of ["Edition.tolk","collection.cjs","queue.json","check.cjs"]) fs.copyFileSync(path.join(__dirname,name),path.join(dir,name));
 // The Python reference vectors are only used by the inference tests.
 const reference=path.join(__dirname,"expected.bin");
 if(!process.argv.includes('--admin')) fs.copyFileSync(reference,path.join(dir,"expected.bin"));

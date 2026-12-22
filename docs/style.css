@@ -50,6 +50,12 @@ h2,h3{font:400 1em/1.12 Dela,sans-serif;letter-spacing:-.038em;text-wrap:balance
 .blue:hover:not(:disabled){background:#0a50da}
 .btn:disabled{cursor:default;background:#485975;box-shadow:none}
 .blue svg:first-child:has([href="#paw"]){transform:rotate(-15deg)}
+.mintStats{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#supply{position:relative;padding-left:16px}
+#supply:before{content:"";position:absolute;left:0;width:1px;height:18px;background:#17275355}
+#coats button:disabled{opacity:.48;text-decoration:line-through;cursor:default}
+@media(max-width:420px){.mintStats{gap:4px 12px}.mintStats .price{font-size:14px;gap:4px}#supply{padding-left:12px}}
+@media(max-width:354px){.mintStats{flex-direction:column}#supply{padding:0}#supply:before{display:none}}
 .price{gap:6px;font-weight:900}.price span{font-weight:700;margin-right:3px}.price strong{font-weight:900;font-size:1.18em}.price img{margin-left:-3px}
 .paper{width:min(1080px,90%);margin:auto;padding:96px 0}
 h2{font-size:clamp(34px,4vw,58px);text-align:center}

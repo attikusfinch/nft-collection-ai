@@ -45,6 +45,11 @@ for(const kind of ['collection','generator']){
 }
 const info=await getter('collection','get_collection_data');
 assert.equal(info.readNumber(),0);
+async function supply(){
+  const s=await getter('collection','get_supply');
+  return [s.readNumber(),s.readNumber(),s.readNumber(),s.readBigNumber()];
+}
+assert.deepEqual(await supply(),[0,0,3840,0n]);
 const meta=info.readCell().beginParse();
 assert.equal(meta.loadUint(8),0);
 const fields=meta.loadDict(Dictionary.Keys.BigUint(256),Dictionary.Values.Cell());
@@ -133,6 +138,7 @@ for(const tx of buyerTx.transactions)assert(!tx.description.aborted);
 const index=[{type:'int',value:0n}];
 const nft=(await chain.runGetMethod(address('collection'),'get_nft_address_by_index',index)).stackReader.readAddress();
 assert.equal((await chain.runGetMethod(address('collection'),'is_pending',index)).stackReader.readBoolean(),false);
+assert.deepEqual(await supply(),[1,1,3840,0n]);
 const item=(await chain.runGetMethod(nft,'get_nft_data')).stackReader;
 assert.equal(item.readNumber(),-1);
 assert.equal(item.readNumber(),0);

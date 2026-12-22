@@ -1,4 +1,7 @@
 import "@stdlib/strings"
+import "Edition"
+
+const EDITION_SIZE = 60 * THEME_LIMIT
 
 // TEP-66. The collection owner receives 5% on participating marketplaces.
 const ROYALTY_NUMERATOR = 5
@@ -36,6 +39,7 @@ struct Collection {
     price: coins
     itemCode: cell
     fixed: Cell<Fixed>
+    minted: uint32
     pending: map<uint64, Order>
     draws: map<uint8, Draw>
 }
@@ -47,7 +51,7 @@ fun issued(s: Collection, theme: int): int {
 
 // Prefer the least used coat when the user gives only the scene.
 fun chooseCoat(s: Collection, base: int): int {
-    var best = 600000;
+    var best = THEME_LIMIT + 1;
     var chosen = base;
     var ties = 0;
     var i = base;
@@ -101,7 +105,7 @@ fun pickUntaken(taken: int, size: int, left: int): int {
 fun drawSeed(mutate state: Collection, theme: int): int {
     val old = state.draws.get(theme);
     var d: Draw = old.isFound ? old.loadValue() : {issued:0,taken:0};
-    assert(d.issued < 16*32768) throw 406;
+    assert(d.issued < THEME_LIMIT) throw 406;
     val q = queueOf(state, theme);
     var seed = 0;
     if (d.issued < 64) {
@@ -203,15 +207,19 @@ fun onInternalMessage(in: InMessage) {
     if (op == 0x41434b21) {
         val i = s.loadUint(64);
         assert (destination(state.itemCode, i).addressMatches(in.senderAddress)) throw 401;
+        if (!state.pending.exists(i)) { return; }
         state.pending.delete(i);
+        state.minted += 1;
         contract.setData(state.toCell());
         return;
     }
     if (op == 0x57495448) {
         assert (in.senderAddress == state.owner) throw 401;
-        reserveGramsOnBalance(500000000, RESERVE_MODE_EXACT_AMOUNT);
+        s.assertEnd();
+        assert (contract.getOriginalBalance() > 500000000) throw 402;
+        reserveGramsOnBalance(500000000, RESERVE_MODE_EXACT_AMOUNT | RESERVE_MODE_BOUNCE_ON_ACTION_FAIL);
         createMessage({bounce: BounceMode.NoBounce, dest: state.owner, value: 0})
-            .send(SEND_MODE_CARRY_ALL_BALANCE);
+            .send(SEND_MODE_CARRY_ALL_BALANCE | SEND_MODE_BOUNCE_ON_ACTION_FAIL);
         return;
     }
     if (op == 0x504e4721) {
@@ -251,12 +259,23 @@ fun onInternalMessage(in: InMessage) {
     var i = state.next;
     var order: Order;
     if (op == 0x4d494e54) {
+        assert (i < EDITION_SIZE) throw 406;
         var theme = s.loadUint(8);
         s.assertEnd();
         random.initialize();
         if (theme == 255) {
-            theme = random.range(60);
-            if (theme >= 15) { theme += 3; }
+            // Reservoir sampling among themes with remaining capacity.
+            var options = 0;
+            var k = 0;
+            repeat (60) {
+                val candidate = k < 15 ? k : k + 3;
+                if (issued(state, candidate) < THEME_LIMIT) {
+                    options += 1;
+                    if (random.range(options) == 0) { theme = candidate; }
+                }
+                k += 1;
+            }
+            assert (options > 0) throw 406;
         } else if (theme >= 128 && theme <= 148 && theme != 133) {
             theme = chooseCoat(state,(theme-128)*3);
         }
@@ -294,6 +313,22 @@ get fun get_nft_address_by_index(index: int): address {
     return destination(Collection.fromCell(contract.getData()).itemCode, index).calculateAddress();
 }
 get fun get_nft_content(_index: int, individualContent: cell): cell { return individualContent; }
+// Reserved numbers include work in progress. Only an item ACK counts as a mint.
+// The bit mask uses wire theme IDs, skipping 15..17 like the mint request.
+get fun get_supply(): (int, int, int, int) {
+    val state = Collection.fromCell(contract.getData());
+    var sold = 0;
+    var k = 0;
+    repeat (60) {
+        val theme = k < 15 ? k : k + 3;
+        if (issued(state, theme) >= THEME_LIMIT) {
+            sold |= 1 << theme;
+        }
+        k += 1;
+    }
+    return (state.minted, state.next, EDITION_SIZE, sold);
+}
+
 get fun get_mint_price(): int { return Collection.fromCell(contract.getData()).price; }
 get fun royalty_params(): (int, int, address) {
     return (ROYALTY_NUMERATOR, ROYALTY_DENOMINATOR, Collection.fromCell(contract.getData()).owner);
