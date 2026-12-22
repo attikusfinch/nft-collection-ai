@@ -15,19 +15,24 @@ async function prepare(admin){
     const g=await build(admin);
     const c=await collection(admin,g.address,price,{
       name:'Studio Cats',image:'https://attikusfinch.github.io/nft-collection-ai/cats/20-2.png',
-      description:'128 × 128 kitten portraits by Honeyframe AI on TON.'
+      description:'128 × 128 kitten portraits by Catoclizm on TON.'
     });
     return {g,c};
   }finally{process.chdir(cwd)}
 }
 module.exports={prepare};
 if(require.main===module){
-  prepare(new Address(0,Buffer.alloc(32,1))).then(({g,c})=>{
+  prepare(new Address(0,Buffer.alloc(32,1))).then(async ({g,c})=>{
     const dir=path.join(root,'docs/admin-data');
     fs.mkdirSync(dir,{recursive:true});
     const {uploads}=g;
     const boc=cell=>cell.toBoc().toString('base64');
-    const plan={count:uploads.length,generator:boc(g.init.code),collection:boc(c.code),
+    const joined=await require('@ton/tolk-js').runTolkCompiler({entrypointFileName:'JoinPage.tolk',
+      fsReadCallback:name=>fs.readFileSync(path.join(__dirname,name),'utf8')});
+    if(joined.status!=='ok')throw Error(joined.message);
+    const plan={count:uploads.length,generator:boc(g.init.code),collection:boc(c.code),joinCode:joined.codeBoc64,
+      previousMetadata:fs.readFileSync(path.join(__dirname,'metadata-90b8456.boc')).toString('base64'),
+      previousCode:fs.readFileSync(path.join(__dirname,'collection-90b8456.boc')).toString('base64'),
       prefix:boc(beginCell().storeBits(g.init.data.beginParse().loadBits(16+256+256)).endCell()),
       item:boc(c.data.refs[0]),fixed:boc(c.data.refs[1])};
     const parts=uploads.map(cell=>cell.toBoc());

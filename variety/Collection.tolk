@@ -140,12 +140,57 @@ fun destination(code: cell, index: int): AutoDeployAddress {
     return { workchain: 0, stateInit: { code, data } };
 }
 
+fun metadataFields(metadata: cell): map<uint256, cell> {
+    var data = metadata.beginParse();
+    assert (data.loadUint(8) == 0) throw 410;
+    return createMapFromLowLevelDict<uint256, cell>(data.loadDict());
+}
+
+// TEP-64 snake values. Keep the name in a single cell and bound the URI chain.
+fun checkImageUri(image: cell) {
+    var part = image.beginParse();
+    assert (part.loadUint(8) == 0) throw 410;
+    assert (part.preloadUint(64) == 0x68747470733a2f2f || part.preloadUint(56) == 0x697066733a2f2f) throw 410;
+    var size = 0;
+    repeat (4) {
+        val n = part.remainingBitsCount();
+        assert (n > 0 && n % 8 == 0) throw 410;
+        size += n / 8;
+        if (part.remainingRefsCount() == 0) {
+            assert (size > 8 && size <= 500) throw 410;
+            return;
+        }
+        assert (part.remainingRefsCount() == 1) throw 410;
+        part = part.loadRef().beginParse();
+    }
+    throw 410;
+}
+
 fun onInternalMessage(in: InMessage) {
     var s = in.body;
     if (s.isEmpty()) { return; }
     val op = s.loadUint(32);
     val query = op == 0x504e4721 ? 0 : s.loadUint(64);
     var state = Collection.fromCell(contract.getData());
+    if (op == 0x45444954) { // EDIT: only the collection name and image URI
+        assert (in.senderAddress == state.owner) throw 401;
+        val name = s.loadRef();
+        val image = s.loadRef();
+        s.assertEnd();
+        var label = name.beginParse();
+        assert (label.loadUint(8) == 0 && label.remainingRefsCount() == 0) throw 410;
+        val bits = label.remainingBitsCount();
+        assert (bits > 0 && bits <= 768 && bits % 8 == 0) throw 410;
+        checkImageUri(image);
+        var fixed = state.fixed.load();
+        var fields = metadataFields(fixed.metadata);
+        fields.set("name".sha256(), name);
+        fields.set("image".sha256(), image);
+        fixed.metadata = beginCell().storeUint(0,8).storeDict(fields.toLowLevelDict()).endCell();
+        state.fixed = fixed.toCell();
+        contract.setData(state.toCell());
+        return;
+    }
     if (op == 0x693d3950) { // get_royalty_params
         s.assertEnd();
         val report = beginCell().storeUint(0xa8cb00ad, 32).storeUint(query, 64)
@@ -240,6 +285,10 @@ fun onBouncedMessage(_in: InMessageBounced) {}
 get fun get_collection_data(): (int, cell, address) {
     val s = Collection.fromCell(contract.getData());
     return (s.next, s.fixed.load().metadata, s.owner);
+}
+get fun get_collection_profile(): (cell, cell) {
+    val fields = metadataFields(Collection.fromCell(contract.getData()).fixed.load().metadata);
+    return (fields.mustGet("name".sha256()), fields.mustGet("image".sha256()));
 }
 get fun get_nft_address_by_index(index: int): address {
     return destination(Collection.fromCell(contract.getData()).itemCode, index).calculateAddress();

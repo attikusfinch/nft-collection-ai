@@ -1,13 +1,28 @@
 import { deployment, enabled, transaction } from './mint.mjs';
-import { isOwner, contractStatus, weights, request } from './admin.mjs?v=studio3';
+import { isOwner, contractStatus, weights, request, active, base64, manualCount, profileStack, editRequest } from './admin.mjs?v=w5';
 const $=id=>document.getElementById(id);
 const strings={
   manage:['Collection admin','Управление коллекцией'],
+  editProfile:['Edit name and cover','Изменить название и обложку'],
+  profileName:['Collection name','Название коллекции'],
+  profileImage:['Cover image URL','Ссылка на обложку'],
+  profileHint:['Use a public HTTPS or IPFS link. Existing NFTs keep their names and images. Marketplaces may cache the old cover.','Вставь публичную ссылку HTTPS или IPFS. Названия и картинки выпущенных NFT сохранятся. Маркетплейсы могут обновить обложку с задержкой.'],
+  saveProfile:['Save · 0.02 GRAM','Сохранить · 0,02 GRAM'],
+  profileInvalid:['Enter a name up to 96 UTF-8 bytes and an HTTPS or IPFS link up to 500 bytes.','Проверь название до 96 байт UTF-8 и ссылку HTTPS или IPFS до 500 байт.'],
+  profileError:['Could not read the profile. Close and reopen the editor.','Не удалось прочитать данные. Закрой редактор и открой его снова.'],
+  legacyNote:['This older collection has fixed metadata.','В этой версии коллекции название и обложка зафиксированы при создании.'],
   adminNote:['Your wallet will own both contracts. Setup sends 40.545 GRAM in total, plus wallet fees. Unspent funds stay on the contracts.','Оба контракта будут принадлежать твоему кошельку. На запуск уйдёт 40,545 GRAM плюс комиссии кошелька. Неизрасходованные средства останутся на контрактах.'],
-  collection:['Studio Cats collection','Коллекция Studio Cats'],generator:['Honeyframe generator','Генератор Honeyframe'],
+  collection:['Studio Cats collection','Коллекция Studio Cats'],generator:['Catoclizm generator','Генератор Catoclizm'],
   royalty:['Supporting marketplaces pay 5% of each resale to the owner wallet above.','Маркетплейсы с поддержкой роялти перечисляют 5% от каждой перепродажи на кошелёк владельца, указанный выше.'],
   funds:['Upload all 457 pages at 0.085 GRAM each before sharing the collection. Paid minting on the website requires separate setup.','До публикации загрузи 457 частей модели по 0,085 GRAM. Минт на сайте включается отдельно.'],
-  batch:['Send up to 4 pages at once','Отправлять до 4 частей сразу'],
+  keyLabel:['TON Center API key (optional)','API-ключ TON Center (необязательно)'],
+  keyNote:['Used for TON Center requests only. Cleared when you close this window.','Только для запросов к TON Center. При закрытии окна ключ очищается.'],
+  autoTitle:['Automatic upload with W5','Автозагрузка через W5'],
+  autoInfo:['Run this command locally in the project folder. Enter the wallet phrase only in the terminal. Pause manual uploads while it runs.','Запусти команду в папке проекта. Сид-фразу вводи только в локальном терминале. Во время автозагрузки не отправляй части вручную.'],
+  copyCommand:['Copy command','Скопировать команду'],instructions:['Instructions','Инструкция'],
+  commandCopied:['Command copied','Команда скопирована'],
+  batch:['Manual upload, up to 4 pages at once','Вручную, до 4 частей за раз'],
+  half:['Part','Шаг'],
   refresh:['Check on TON','Проверить в TON'],copy:['Copy collection address','Скопировать адрес коллекции'],
   copied:['Collection address copied.','Адрес коллекции скопирован.'],
   checking:['Checking contracts…','Проверяем контракты…'],checkFailed:['Could not verify both contracts. Check your connection and retry.','Не удалось проверить оба контракта. Проверь соединение и повтори проверку.'],
@@ -21,10 +36,10 @@ const strings={
   gallery:['Gallery','Галерея'],how:['How it works','Как это работает'],connect:['Connect Wallet','Подключить кошелёк'],
   choose:['Choose your cat','Выбрать котёнка'],price:['Mint price','Цена минта'],
   one:['Choose the look','Выбери образ'],oneText:['Try 20 scenes and three coats. Tap any photo to start with that kitten’s look.','Есть 20 сюжетов и три окраса. Нажми на снимок, чтобы выбрать образ котёнка.'],
-  two:['Let TON draw','Доверь рисунок TON'],twoText:['At mint, a smart contract picks a seed. Honeyframe, our neural network on TON, draws a 128 × 128 portrait.','При минте смарт-контракт выбирает сид. Нейросеть Honeyframe внутри TON рисует портрет 128 × 128.'],
+  two:['Let TON draw','Доверь рисунок TON'],twoText:['At mint, a smart contract picks a seed. Catoclizm, our neural network on TON, draws a 128 × 128 portrait.','При минте смарт-контракт выбирает сид. Нейросеть Catoclizm внутри TON рисует портрет 128 × 128.'],
   three:['Meet your kitten','Забери котёнка'],threeText:['When generation finishes, your wallet receives a numbered NFT with the image stored inside it.','Когда рисунок готов, на твой кошелёк приходит NFT с номером и самой картинкой внутри.'],
   q1:['Will I get this exact cat?','Мне достанется этот котёнок?'],a1:['The photos are real examples. The seed controls the details, so your result can look different. Some kittens share similar poses.','На снимках реальные примеры. Сид определяет детали, поэтому результат может отличаться. У некоторых котят похожие позы.'],
-  q2:['Can I write a prompt?','Можно ввести промпт?'],a2:['Honeyframe knows 20 scenes and three coats. Choose from the menu or let the contract pick the coat for you.','Honeyframe знает 20 сюжетов и три окраса. Выбери вариант в меню или доверь выбор окраса контракту.'],
+  q2:['Can I write a prompt?','Можно ввести промпт?'],a2:['Catoclizm knows 20 scenes and three coats. Choose from the menu or let the contract pick the coat for you.','Catoclizm знает 20 сюжетов и три окраса. Выбери вариант в меню или доверь выбор окраса контракту.'],
   q3:['How much does it cost?','Сколько это стоит?'],a3:['Exploring the gallery and connecting a wallet are free. Minting costs 10 GRAM plus the wallet’s transaction fee.','Просмотр и подключение кошелька бесплатны. Минт стоит 10 GRAM плюс комиссия кошелька за отправку.'],
   q4:['Can I mint now?','Минт уже открыт?'],a4:['This gallery is open for previews. You can connect your wallet and try the options. Paid minting has not launched here.','Сейчас можно подключить кошелёк и посмотреть варианты. Платный минт здесь пока закрыт.'],
   live:['Connect a wallet on the collection network, choose your settings and confirm the transaction in the wallet.','Подключи кошелёк в сети коллекции, выбери параметры и подтверди транзакцию в кошельке.'],
@@ -153,7 +168,69 @@ $('proceed').onclick=async()=>{
     await ui.sendTransaction(tx);notify('sent');
   }catch{notify('canceled')}finally{busy=false;status()}
 };
-let plan, model, revision=0, checked={};
+let plan, model, pair, revision=0, checked={};
+let currentProfile,profileRevision=0;
+const editor=$('profile');
+function clearProfile(){
+  profileRevision++;
+  currentProfile=null;
+  editor.open=false;
+  editor.hidden=true;
+  $('legacyNote').hidden=true;
+  $('profileForm').reset();
+  $('profileName').disabled=$('profileImage').disabled=true;
+  $('profileStatus').textContent='';
+  $('saveProfile').disabled=true;
+}
+editor.ontoggle=async()=>{
+  const id=++profileRevision;
+  if(!editor.open||editor.hidden||!isOwner(plan,wallet?.account))return;
+  currentProfile=null;
+  $('profileForm').reset();
+  $('profileName').disabled=$('profileImage').disabled=$('saveProfile').disabled=true;
+  $('profileStatus').textContent=t('checking');
+  try{
+    const {readProfile}=await import('./admin-data/init.mjs?v=w5');
+    if(id!==profileRevision)return;
+    const profile=readProfile(await profileStack(plan,apiKey()));
+    if(id!==profileRevision)return;
+    currentProfile=profile;
+    $('profileName').value=profile.name;
+    $('profileImage').value=profile.image;
+    $('profileName').disabled=$('profileImage').disabled=false;
+    $('profileStatus').textContent='';
+  }catch{if(id===profileRevision)$('profileStatus').textContent=t('profileError')}
+};
+$('profileForm').oninput=()=>{
+  $('saveProfile').disabled=!currentProfile||busy||($('profileName').value.trim()===currentProfile.name&&
+    $('profileImage').value.trim()===currentProfile.image);
+};
+$('profileForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(busy||!currentProfile||$('saveProfile').disabled||!isOwner(plan,wallet?.account))return;
+  const id=profileRevision;
+  const {profileBody}=await import('./admin-data/init.mjs?v=w5');
+  if(id!==profileRevision||busy||!editor.open)return;
+  let tx;
+  try{
+    const query=crypto.getRandomValues(new BigUint64Array(1))[0];
+    const body=profileBody($('profileName').value,$('profileImage').value,query);
+    tx=editRequest(plan,wallet.account,body);
+  }catch{$('profileStatus').textContent=t('profileInvalid');return}
+  busy=true;
+  $('admin').close();
+  try{await ui.sendTransaction(tx);notify('pending')}
+  catch{notify('canceled')}
+  finally{busy=false;status()}
+};
+const apiKey=()=>$('centerKey').value.trim();
+function clearKey(){$('centerKey').value=''}
+window.addEventListener('pagehide',clearKey);
+$('centerKey').onkeydown=e=>{if(e.key==='Enter'&&!busy)checkAdmin()};
+$('copyCommand').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('autoCommand').textContent);say('commandCopied')}
+  catch{window.getSelection().selectAllChildren($('autoCommand'))}
+};
 const buttons={collection:$('deployCollection'),generator:$('deployGenerator')};
 const say=key=>$('adminStatus').textContent=key?t(key):'';
 function openAdmin(){
@@ -162,14 +239,17 @@ function openAdmin(){
 }
 $('manage').onclick=openAdmin;
 $('adminConnect').onclick=()=>connect('admin');
-$('admin').addEventListener('close',()=>{revision++});
+$('admin').addEventListener('close',()=>{revision++;clearKey();clearProfile()});
 function resetAdmin(){
   revision++;
+  clearProfile();
   plan=null;
   checked={};
   $('adminConnect').hidden=!!wallet;
   $('adminTools').hidden=!wallet;
   $('owner').textContent=$('address').textContent;
+  $('autoCommand').textContent=wallet?'node web/upload-w5.mjs '+(wallet.account.chain==='-3'?'testnet ':'mainnet ')+$('owner').textContent:'';
+  if(!wallet)clearKey();
   $('network').textContent=wallet?t(wallet.account.chain==='-3'?'testnet':'mainnet'):'';
   $('collectionAddress').textContent=$('generatorAddress').textContent='';
   $('multi').checked=sessionStorage.getItem('studio-batch')==='4';
@@ -179,13 +259,16 @@ function resetAdmin(){
   if(wallet&&!busy)checkAdmin();
 }
 function batchSize(){return $('multi').checked?4:1}
+function progressTag(kind,state){
+  return kind==='generator'&&pair?state+'-'+pair.step:String(state);
+}
 function pending(kind){
   if(!plan)return false;
   const key='sent-'+plan[kind].address;
   const raw=localStorage.getItem(key);
   if(!raw)return false;
   const [from,until]=raw.split('/');
-  if(Date.now()<Number(until)&&String(checked[kind])===from)return true;
+  if(Date.now()<Number(until)&&progressTag(kind,checked[kind])===from)return true;
   if(checked[kind]!==undefined)localStorage.removeItem(key);
   return false;
 }
@@ -200,29 +283,63 @@ function renderAdmin(){
   if(Number.isInteger(generator)&&!ready){
     $('pages').value=generator;
     $('pageCount').textContent=generator+' / 457';
-    const count=Math.min(batchSize(),457-generator);
+    $('multi').parentElement.hidden=!!pair;
+    if(pair){
+      buttons.generator.textContent=t('half')+' '+(pair.step+1)+'/2 · '+Number(pair.messages[pair.step].amount)/1e9+' GRAM';
+      return;
+    }
+    const count=manualCount(plan,generator,batchSize());
     buttons.generator.textContent=t('upload')+' '+(generator+1)+(count>1?'–'+(generator+count):'')+' · '+(count*85/1000)+' GRAM';
   }else buttons.generator.textContent=t(ready?'active':generator===null?'newGenerator':'inspect');
 }
 $('multi').onchange=()=>{sessionStorage.setItem('studio-batch',String(batchSize()));renderAdmin()};
 async function checkAdmin(){
   const id=++revision;
+  clearProfile();
   checked={};
+  pair=null;
   renderAdmin();
   $('refresh').disabled=true;
   say('checking');
   try{
-    const [{buildPlan},response]=await Promise.all([import('./admin-data/init.mjs?v=studio3'),fetch('./admin-data/plan.json',{cache:'no-store'})]);
+    const [{buildPlan,manualPair},response]=await Promise.all([import('./admin-data/init.mjs?v=w5'),fetch('./admin-data/plan.json?v=w5',{cache:'no-store'})]);
     const template=await response.json();
     if(id!==revision)return;
     plan=buildPlan(template,wallet.account);
     for(const kind of Object.keys(buttons))$(kind+'Address').textContent=plan[kind].address;
-    const collection=await contractStatus(plan,'collection');
-    await new Promise(resolve=>setTimeout(resolve,1200));
+    let collection=await contractStatus(plan,'collection',apiKey());
     if(id!==revision)return;
-    const generator=await contractStatus(plan,'generator');
+    if(collection===null&&plan.previous){
+      if(!apiKey())await new Promise(resolve=>setTimeout(resolve,1200));
+      if(id!==revision)return;
+      const previous=await contractStatus(plan,'previous',apiKey());
+      if(id!==revision)return;
+      if(previous!==null){
+        collection=previous;
+        plan.collection=plan.previous;
+        $('collectionAddress').textContent=plan.collection.address;
+      }
+    }
+    if(!apiKey())await new Promise(resolve=>setTimeout(resolve,1200));
     if(id!==revision)return;
+    const generator=await contractStatus(plan,'generator',apiKey());
+    if(id!==revision)return;
+    if(Number.isInteger(generator)&&generator<457&&!manualCount(plan,generator,1)){
+      model??=await weights(plan);
+      if(id!==revision)return;
+      const messages=manualPair(plan,base64(model.subarray(plan.offsets[generator],plan.offsets[generator+1])));
+      if(!apiKey())await new Promise(resolve=>setTimeout(resolve,1200));
+      if(id!==revision)return;
+      const step=Number(await active(plan,messages[0].address,apiKey()));
+      if(id!==revision)return;
+      pair={step,messages};
+    }
     checked={collection,generator};
+    if(collection!==null){
+      const legacy=plan.collection===plan.previous;
+      $('legacyNote').hidden=!legacy;
+      editor.hidden=legacy;
+    }
     renderAdmin();
     say(pending('collection')||pending('generator')?'pending':collection&&generator===457?'confirmed':'');
   }catch{if(id===revision)say('checkFailed')}
@@ -243,13 +360,21 @@ for(const [kind,button] of Object.entries(buttons))button.onclick=async()=>{
   let signing=false;
   try{
     if(state!==null)model??=await weights(current);
-    const latest=await contractStatus(current,kind);
+    const latest=await contractStatus(current,kind,apiKey());
     if(id!==revision||latest!==state||!isOwner(current,wallet?.account))throw Error('Recheck');
-    const tx=request(current,wallet.account,kind,latest,model,batch);
+    const tag=progressTag(kind,state);
+    let tx;
+    if(pair&&kind==='generator'){
+      const {step,messages}=pair;
+      if(!apiKey())await new Promise(resolve=>setTimeout(resolve,1200));
+      if(id!==revision||Number(await active(current,messages[0].address,apiKey()))!==step
+         ||id!==revision||!isOwner(current,wallet?.account))throw Error('Recheck');
+      tx={from:current.owner,network:current.network,validUntil:Math.floor(Date.now()/1000)+300,messages:[messages[step]]};
+    }else tx=request(current,wallet.account,kind,latest,model,batch);
     signing=true;
     $('admin').close();
     await ui.sendTransaction(tx);
-    localStorage.setItem('sent-'+current[kind].address,state+'/'+(tx.validUntil*1000));
+    localStorage.setItem('sent-'+current[kind].address,tag+'/'+(tx.validUntil*1000));
     notify('pending');
   }catch{if(signing)notify('canceled');else if(id===revision)say('checkFailed')}
   finally{

@@ -97,6 +97,22 @@ fieldset,legend{padding:0;margin:0 auto;border:0;min-width:0}
 #availability{font-size:14px;overflow-wrap:anywhere}
 #manage{font-size:15px;min-height:43px}
 #admin{width:min(540px,94vw);text-align:center;font-size:15px}
+.rpcKey,.uploader{padding:14px 16px;background:#eaf3ff;border-radius:14px;text-align:left}
+.rpcKey label,.uploader strong{font-weight:900}
+#centerKey,#profile input{display:block;width:100%;margin:6px 0 8px;font:inherit;padding:9px 12px;border:1px solid #849fc3;border-radius:9px}
+#profile{margin-top:12px;text-align:left;border:0}
+#profile summary{color:#194795;padding:9px 0;font-size:16px}
+#profile label{display:block;margin-top:10px;font-weight:900}
+#profile p,#legacyNote{font-size:14px;margin:10px 0;text-wrap:pretty}
+#profileStatus{color:#194795;text-align:center}
+#profile input:focus-visible{outline:3px solid #164bbf}
+.rpcKey p,.uploader p{font-size:14px;line-height:1.45}
+#admin .rpcKey #refresh{margin:5px 0 -6px;padding:0}
+.uploader{margin:12px 0}
+.uploader p{margin-top:5px}
+#autoCommand{padding:10px;background:white;border-radius:8px;font-size:13px}
+.uploader :is(button,a){display:inline-flex;align-items:center;min-height:42px;margin-right:16px;color:#194795;text-decoration:underline;font-weight:900}
+#admin #centerKey:focus-visible{outline:3px solid #164bbf}
 #admin h2{padding-inline:16px}
 #admin :is(.btn,#copy,#refresh){margin:14px auto 0;min-height:42px;font-weight:900}
 #admin [hidden]{display:none}

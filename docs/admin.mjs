@@ -4,21 +4,40 @@ export function isOwner(plan,account){
     /^0:[0-9a-f]{64}$/.test(plan.owner) && account.address.toLowerCase()===plan.owner;
 }
 
-export async function contractStatus(plan,kind){
-  const address=plan[kind].address;
+async function rpc(plan,address,method,args,key){
+  if(key&&!/^[a-zA-Z0-9_.:-]{8,256}$/.test(key))throw Error('Invalid API key');
   const endpoint=(plan.network==='-3'?'https://testnet.toncenter.com':'https://toncenter.com')+'/api/v2/';
-  async function rpc(method,args){
-    const response=await fetch(endpoint+method,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({address,...args}),cache:'no-store',signal:AbortSignal.timeout(15000)});
-    const data=await response.json();
-    if(!response.ok||!data.ok)throw Error('RPC unavailable');
-    return data.result;
-  }
-  const state=await rpc('getAddressState',{});
+  const headers={'Content-Type':'application/json'};
+  if(key)headers['X-API-Key']=key;
+  const response=await fetch(endpoint+method,{method:'POST',headers,redirect:'error',credentials:'omit',
+    body:JSON.stringify({address,...args}),cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const data=await response.json();
+  if(!response.ok||!data.ok)throw Error('RPC unavailable');
+  return data.result;
+}
+export async function active(plan,address,key){
+  const state=await rpc(plan,address,'getAddressState',{},key);
+  if(!['active','uninitialized'].includes(state))throw Error('Unexpected account state');
+  return state==='active';
+}
+export async function profileStack(plan,key){
+  const data=await rpc(plan,plan.collection.address,'runGetMethod',{method:'get_collection_profile',stack:[]},key);
+  if(data.exit_code!==0||data.stack?.length!==2)throw Error('Profile unavailable');
+  return data.stack;
+}
+export function editRequest(plan,account,payload){
+  if(!isOwner(plan,account)||plan.collection.address===plan.previous?.address)
+    throw Error('Profile unavailable');
+  return {from:plan.owner,network:plan.network,validUntil:Math.floor(Date.now()/1000)+300,
+    messages:[{address:plan.collection.address,amount:'20000000',payload}]};
+}
+export async function contractStatus(plan,kind,key){
+  const address=plan[kind].address;
+  const state=await rpc(plan,address,'getAddressState',{},key);
   if(state==='uninitialized')return null;
   if(state!=='active')throw Error('Unexpected account state');
-  await new Promise(resolve=>setTimeout(resolve,1200));
-  const result=await rpc('runGetMethod',{method:kind==='generator'?'get_upload_count':'get_mint_price',stack:[]});
+  if(!key)await new Promise(resolve=>setTimeout(resolve,1200));
+  const result=await rpc(plan,address,'runGetMethod',{method:kind==='generator'?'get_upload_count':'get_mint_price',stack:[]},key);
   const [type,value]=result.stack[0];
   if(result.exit_code!==0||type!=='num'||!/^0x[\da-f]+$/i.test(value))throw Error('Getter failed');
   const n=Number(value);
@@ -35,10 +54,16 @@ export async function weights(plan){
     throw Error('Invalid model file');
   return bytes;
 }
-function base64(bytes){
+export function base64(bytes){
   let raw='';
   for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
   return btoa(raw);
+}
+// Reserve space for the wallet envelope and any wallet StateInit.
+export function manualCount(plan,start,limit){
+  let n=0;
+  while(n<limit&&start+n<plan.count&&plan.offsets[start+n+1]-plan.offsets[start]<=62000)n++;
+  return n;
 }
 export function request(plan,account,kind,state,bytes,batch=1){
   if(!isOwner(plan,account)||!['collection','generator'].includes(kind)||plan.count!==457)
@@ -50,7 +75,9 @@ export function request(plan,account,kind,state,bytes,batch=1){
   }else{
     if(kind!=='generator'||!Number.isInteger(state)||state<0||state>=plan.count||![1,2,3,4].includes(batch))
       throw Error('Invalid upload');
-    for(let i=state;i<Math.min(state+batch,plan.count);i++){
+    const count=manualCount(plan,state,batch);
+    if(!count)throw Error('Use a two-message upload for this page');
+    for(let i=state;i<state+count;i++){
       const page=bytes.subarray(plan.offsets[i],plan.offsets[i+1]);
       if(!page.length)throw Error('Empty model page');
       tx.messages.push({address,amount:'85000000',payload:base64(page)});
