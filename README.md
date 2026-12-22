@@ -1,6 +1,10 @@
 # Studio Cats · 128 × 128
 
-**Последняя проверенная сборка — [Variety](variety/README.md)** с генератором [Spectrum](spectrum/README.md) и подбором разных композиций. [Сравнение очередей](variety/play.html) можно скачать и открыть локально. Контракты и минты проверены в TON Sandbox. Сборка не публикует контракты в сети.
+[**Studio Cats на GitHub Pages**](https://attikusfinch.github.io/nft-collection-ai/) · [Prism и результаты Sandbox](prism/README.md) · [Сборка сайта](web/README.md)
+
+В Prism цена минта составляет 10 TON. На сайте можно выбрать сюжет, окрас и подключить кошелёк. Платный минт отключён. Контракты протестированы в локальной сети.
+
+Предыдущая сборка [Variety](variety/README.md) с генератором [Spectrum](spectrum/README.md) и подбором разных композиций. [Сравнение очередей](variety/play.html) можно скачать и открыть локально. Контракты и минты проверены в TON Sandbox. Сборка не публикует контракты в сети.
 
 ```sh
 npm ci

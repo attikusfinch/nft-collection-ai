@@ -1,0 +1,2 @@
+# Studio Cats web
+Use an airy summer sky, a curved washing line, wooden clips and five tactile instant prints. The photos carry handwritten names and come directly from Prism. The blue ink and near-black text should stay legible on light paper and pale sky. Use Dela Gothic One for short headlines, Nunito for controls and Caveat for captions. The signature interaction is choosing a hanging photo to open the matching scene and coat, with navigation through the rest of the line on small screens.

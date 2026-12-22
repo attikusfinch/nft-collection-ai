@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b1e7f8">
+<title>Studio Cats · AI kittens on TON</title>
+<meta name="description" content="Pick a scene and a coat. Explore tiny cats generated entirely by a neural network on TON.">
+<meta property="og:title" content="Studio Cats · AI kittens on TON">
+<meta property="og:image" content="https://attikusfinch.github.io/nft-collection-ai/assets/icon.png">
+<link rel="icon" href="assets/cat.svg">
+<link rel="preload" as="font" crossorigin href="assets/dela-gothic-one-latin.woff2">
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/tonconnect.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="paw" viewBox="0 0 32 32"><ellipse cx="5" cy="14" rx="3.4" ry="4.6" transform="rotate(-22 5 14)"/><ellipse cx="12" cy="7" rx="3.4" ry="4.8" transform="rotate(-10 12 7)"/><ellipse cx="21" cy="7" rx="3.4" ry="4.8" transform="rotate(10 21 7)"/><ellipse cx="28" cy="14" rx="3.3" ry="4.6" transform="rotate(22 28 14)"/><path d="M16 14c-5 0-6 4-10 9-3 6 2 9 7 7 3-1 4-1 7 0 6 2 11-1 7-7-4-5-5-9-11-9"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7c0-1.5.6-2.2 2-2.5L16 2.4c1-.2 1.6.2 1.6 1.3V7M3 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M21 11h-4a3 3 0 1 0 0 6h4"/></g><circle cx="17" cy="14" r="1"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="ton" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0098ea"/><path d="M12 19 5.3 7.8Q4.5 6 6.6 6h10.8q2.1 0 1.3 1.8L12 19V6" fill="none" stroke="white" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c7 0 6 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 5-3h2m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol>
+</svg>
+<main>
+<section class="sky" id="gallery">
+<header>
+<a class="logo" href="#gallery"><img src="assets/cat.svg" alt="" width="51" height="47">Studio Cats</a>
+<nav><a href="#gallery" data-t="gallery">Gallery</a><a href="#how" data-t="how">How it works</a><a href="#faq">FAQ</a></nav>
+<div class="tools">
+<button id="lang" aria-label="Switch to Russian"><span>EN</span><svg viewBox="0 0 12 8"><path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<button id="connect" class="btn dark"><svg><use href="#wallet"/></svg><span data-t="connect">Connect wallet</span></button>
+</div>
+</header>
+<div class="intro">
+<h1><span class="rays" aria-hidden="true"></span><span data-t="headline">A cat of your </span><em><span data-t="last">own</span><svg viewBox="0 0 195 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16Q69-2 191 8Q102 6 38 18" stroke="currentColor" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></em><svg class="stars" viewBox="0 0 72 78" aria-hidden="true"><path d="M28 13Q30 40 51 42Q32 44 29 70Q26 44 6 42Q26 39 28 13Z" fill="#ffda54" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M55 1Q56 16 70 17Q56 20 55 35Q53 19 42 17Q54 15 55 1Z"/></svg></h1>
+<p data-t="lead">Pick a scene and a coat. AI draws your kitten on TON.</p>
+</div>
+<div class="rail">
+<svg class="rope" viewBox="0 0 1400 110" preserveAspectRatio="none" aria-hidden="true"><defs><path id="cord" d="M-20 5Q700 181 1420 5"/></defs><use href="#cord" stroke="#875331" stroke-width="5"/><use href="#cord" stroke="#e3ae6d" stroke-width="3"/><use href="#cord" stroke="#97623e" stroke-width="3" stroke-dasharray="2 4"/></svg>
+<div id="photos"></div>
+<div class="controls">
+<button id="prev" class="circle"><svg><use href="#arrow"/></svg></button>
+<button id="next" class="circle"><svg><use href="#arrow"/></svg></button>
+</div>
+</div>
+<div class="action"><button class="btn blue" id="choose"><svg><use href="#paw"/></svg><span data-t="choose">Choose your cat</span><svg><use href="#arrow"/></svg></button>
+<div class="price"><span data-t="price">Mint price</span> <svg><use href="#ton"/></svg>10 TON</div></div>
+</section>
+<section id="how" class="paper">
+<h2 data-t="how">How it works</h2>
+<div class="steps">
+<article><b>01</b><h3 data-t="one">Choose the look</h3><p data-t="oneText"></p></article>
+<article><b>02</b><h3 data-t="two">Let TON draw</h3><p data-t="twoText"></p></article>
+<article><b>03</b><h3 data-t="three">Meet your kitten</h3><p data-t="threeText"></p></article>
+</div>
+</section>
+<section id="faq" class="paper"><h2>FAQ</h2>
+<details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+<details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+<details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+<details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+</section>
+</main>
+<footer><a class="logo" href="#gallery"><img src="assets/cat.svg" width="38" height="36" alt="">Studio Cats</a><a href="https://github.com/attikusfinch/nft-collection-ai" target="_blank" rel="noopener">GitHub ↗</a></footer>
+<dialog id="creator" aria-labelledby="createTitle"><button class="close" data-close>×</button>
+<h2 id="createTitle" data-t="choose">Choose your cat</h2>
+<div class="fields">
+<div class="sample"><figure><img id="example" src="cats/20-2.png" width="184" height="184" alt=""><figcaption id="caption"></figcaption></figure>
+<button id="another"><svg><use href="#shuffle"/></svg><span data-t="another">Another sample</span></button></div>
+<div class="options">
+<label for="scene" data-t="scene">Scene</label><select id="scene"></select>
+<fieldset><legend data-t="coat">Coat</legend><div id="coats"></div></fieldset>
+<p data-t="note"></p>
+<button id="proceed" class="btn blue"></button>
+<p id="availability" role="status"></p>
+</div></div>
+</dialog>
+<dialog id="account" aria-labelledby="walletTitle"><button class="close" data-close>×</button><h2 id="walletTitle" data-t="wallet">Wallet</h2><p id="address"></p><button class="btn dark" id="disconnect" data-t="disconnect">Disconnect</button></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Enable JavaScript to explore the gallery and connect a wallet.</noscript>
+</body></html>

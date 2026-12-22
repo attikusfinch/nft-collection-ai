@@ -7,3 +7,4 @@
 play.html linguist-generated=true -diff
 report.html linguist-generated=true -diff
 palettes.json linguist-generated=true -diff
+docs/assets/tonconnect.js linguist-vendored=true -diff
