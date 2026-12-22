@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b1e7f8">
+<meta name="robots" content="noindex">
+<title>Collection admin · Studio Cats</title>
+<link rel="icon" href="assets/cat.svg">
+<link rel="stylesheet" href="style.css?v=admin5">
+<link rel="stylesheet" href="admin.css?v=admin5">
+<script defer src="assets/tonconnect.js"></script>
+<script type="module" src="admin-page.mjs?v=admin5"></script>
+</head>
+<body>
+<main>
+<header>
+<a class="logo" href="./"><img src="assets/cat.svg" alt="" width="44" height="42">Studio Cats</a>
+<div class="tools">
+<a href="./" data-t="gallery">Gallery</a>
+<button id="lang">EN</button>
+<button id="disconnect" hidden data-t="disconnect"></button>
+</div>
+</header>
+<section id="admin" aria-labelledby="adminTitle">
+<div class="intro">
+<h1 id="adminTitle" data-t="manage">Collection admin</h1>
+<p data-t="adminNote"></p>
+<button class="btn dark" id="adminConnect" data-t="connect">Connect Wallet</button>
+<div class="prints" aria-hidden="true"><img src="cats/20-2.png" alt=""><img src="cats/9-0.png" alt=""></div>
+</div>
+<div id="adminTools" hidden>
+<div class="identity"><div><b data-t="ownerTitle"></b><b id="network"></b></div><span id="owner"></span></div>
+<div class="rpcKey">
+<label for="centerKey" data-t="keyLabel">TON Center API key (optional)</label>
+<input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" id="centerKey" aria-describedby="keyNote" placeholder="X-API-Key">
+<p id="keyNote" data-t="keyNote"></p>
+<button id="refresh" data-t="refresh">Check on TON</button>
+</div>
+<div class="contract">
+<h2 data-t="collection">Studio Cats collection</h2>
+<p data-t="royalty"></p>
+<code id="collectionAddress"></code>
+<button class="btn dark" id="deployCollection" disabled></button>
+<div class="payout" id="collectionPayout" hidden>
+<p><span data-t="balance">Balance</span><strong id="collectionBalance"></strong></p>
+<p><span data-t="excess">Before fees</span><strong id="collectionExcess"></strong></p>
+<button class="btn" id="withdrawCollection" data-t="withdrawCollection" disabled>Withdraw from collection</button>
+<small data-t="keepCollection"></small>
+</div>
+<button id="copy" data-t="copy" hidden></button>
+<p id="legacyNote" data-t="legacyNote" hidden></p>
+<details id="profile" hidden>
+<summary data-t="editProfile">Edit name and cover</summary>
+<form id="profileForm">
+<label for="profileName" data-t="profileName">Collection name</label>
+<input id="profileName" required maxlength="96" autocomplete="off">
+<label for="profileImage" data-t="profileImage">Cover image URL</label>
+<input id="profileImage" type="url" required maxlength="500" spellcheck="false" autocomplete="off" placeholder="https://…">
+<p data-t="profileHint"></p>
+<button type="submit" id="saveProfile" class="btn dark" data-t="saveProfile" disabled></button>
+<p id="profileStatus" role="status"></p>
+</form>
+</details>
+</div>
+<div class="contract">
+<h2 data-t="generator">Catoclizm generator</h2>
+<code id="generatorAddress"></code>
+<div class="uploader" id="w5Panel" hidden>
+<strong data-t="autoTitle">Automatic upload with W5</strong>
+<p data-t="autoInfo"></p>
+<button class="btn dark" id="openW5" data-t="openW5">Open uploader</button>
+</div>
+<div id="uploadProgress" hidden><progress id="pages" max="457"></progress> <span id="pageCount"></span>
+<label><input type="checkbox" id="multi"> <span data-t="batch"></span></label></div>
+<button class="btn dark" id="deployGenerator" disabled></button>
+<div class="payout" id="generatorPayout" hidden>
+<p><span data-t="balance">Balance</span><strong id="generatorBalance"></strong></p>
+<p><span data-t="excess">Before fees</span><strong id="generatorExcess"></strong></p>
+<button class="btn" id="withdrawGenerator" data-t="withdrawGenerator" disabled>Withdraw from generator</button>
+<small data-t="keepGenerator"></small>
+</div>
+</div>
+<p class="footnote" data-t="funds"></p>
+</div>
+<p id="adminStatus" role="status"></p>
+</section>
+<section hidden id="auto" aria-labelledby="wTitle">
+
+<button id="wBack" class="wLink" data-w="back"></button>
+<h2 id="wTitle" data-t="autoTitle"></h2>
+<div class="wLine"><b id="wNet"></b><strong id="wCount"></strong></div>
+<progress id="wProgress" max="457" aria-label="Catoclizm"></progress>
+<details><summary data-w="addresses"></summary>
+<b data-w="owner"></b><code id="wOwner"></code>
+<b data-t="generator"></b><code id="wGenerator"></code>
+</details>
+<section id="wSetup">
+<p data-w="explain"></p>
+<p data-w="save"></p>
+<label for="wPass" data-w="password"></label>
+<input id="wPass" type="password" minlength="12" maxlength="256" autocomplete="off" spellcheck="false">
+<button id="wCreate" class="btn dark" data-w="create"></button>
+<label for="wFile" data-w="choose"></label>
+<input id="wFile" type="file" accept=".w5,application/octet-stream">
+<button id="wUnlock" class="btn dark" data-w="unlock"></button>
+</section>
+<section id="wReady" hidden>
+<b data-w="payer"></b><code id="wAddress"></code>
+<div class="wLine"><span data-t="balance"></span><strong id="wBalance"></strong></div>
+<div id="wEstimate" class="wLine"><span data-w="budget"></span><strong id="wBudget"></strong></div>
+<p id="wHelp"></p>
+<button id="wFund" class="btn dark" hidden></button>
+<button id="wStart" class="btn dark" data-w="start" hidden></button>
+<button id="wStop" class="btn dark" data-w="stop" hidden></button>
+<button id="wRefund" class="wLink" data-w="refund" hidden></button>
+<button id="wCheck" class="wLink" data-t="refresh"></button>
+</section>
+<p id="wStatus" role="status"></p>
+
+</section>
+</main>
+<div id="toast" role="status" hidden></div>
+<noscript>Enable JavaScript to manage your collection.</noscript>
+</body>
+</html>

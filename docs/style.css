@@ -8,9 +8,9 @@
 *{box-sizing:border-box}
 body,h1,h2,h3,figure,p{margin:0}
 body{overflow-x:hidden}
-:where(main,footer,#creator,#account,#admin) :is(button,select,a){font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-:where(main,footer) a{text-decoration:none}:where(main,footer,#creator,#account,#admin) button{padding:0;background:none;border:none}
-:where(main,footer,#creator,#account,#admin) svg{width:1.3em;height:1.3em;fill:currentColor}
+:where(main,footer,#creator,#account) :is(button,select,a){font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:where(main,footer) a{text-decoration:none}:where(main,footer,#creator,#account) button{padding:0;background:none;border:none}
+:where(main,footer,#creator,#account) svg{width:1.3em;height:1.3em;fill:currentColor}
 .defs{position:absolute;width:0;height:0}
 button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #164bbf;outline-offset:5px}
 ::selection{background:#ffe583;color:#101930}
@@ -96,43 +96,6 @@ fieldset,legend{padding:0;margin:0 auto;border:0;min-width:0}
 #proceed{width:100%;margin:20px 0 14px;font-size:17px;min-height:50px}
 #availability{font-size:14px;overflow-wrap:anywhere}
 #manage{font-size:15px;min-height:43px}
-#admin{width:min(540px,94vw);text-align:center;font-size:15px}
-.rpcKey,.uploader{padding:14px 16px;background:#eaf3ff;border-radius:14px;text-align:left}
-.rpcKey label,.uploader strong{font-weight:900}
-#centerKey,#profile input{display:block;width:100%;margin:6px 0 8px;font:inherit;padding:9px 12px;border:1px solid #849fc3;border-radius:9px}
-#profile{margin-top:12px;text-align:left;border:0}
-#profile summary{color:#194795;padding:9px 0;font-size:16px}
-#profile label{display:block;margin-top:10px;font-weight:900}
-#profile p,#legacyNote{font-size:14px;margin:10px 0;text-wrap:pretty}
-#profileStatus{color:#194795;text-align:center}
-#profile input:focus-visible{outline:3px solid #164bbf}
-.rpcKey p,.uploader p{font-size:14px;line-height:1.45}
-#admin .rpcKey #refresh{margin:5px 0 -6px;padding:0}
-.uploader{margin:12px 0}
-.uploader p{margin-top:5px}
-#autoCommand{padding:10px;background:white;border-radius:8px;font-size:13px}
-.uploader :is(button,a){display:inline-flex;align-items:center;min-height:42px;margin-right:16px;color:#194795;text-decoration:underline;font-weight:900}
-#admin #centerKey:focus-visible{outline:3px solid #164bbf}
-#admin h2{padding-inline:16px}
-#admin :is(.btn,#copy,#refresh){margin:14px auto 0;min-height:42px;font-weight:900}
-#admin [hidden]{display:none}
-#admin :is(#copy,#refresh){color:#194795;text-decoration:underline;padding:0 9px}
-#admin :is(#copy,#refresh):disabled{color:#495870;cursor:wait}
-.identity,.contract{margin:18px auto;padding-top:17px;border-top:1px solid #cbd4dd}
-#network{display:block;color:var(--accent)}
-.contract h3{font-size:18px}
-.payout{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#eaf3ff}
-.payout p{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
-.payout strong{font-weight:900;font-variant-numeric:tabular-nums}
-.payout .btn{background:#1359d6;color:white;padding:10px 16px;font-size:15px}
-.payout .btn:hover:not(:disabled){background:#104bb2}
-.payout .btn:disabled{background:#54637b}
-.payout small{display:block;margin-top:9px;font-size:13px;line-height:1.4}
-#owner,.contract code{display:block;overflow-wrap:anywhere;font-size:14px;margin-top:8px}
-#adminStatus{position:sticky;bottom:0;background:var(--paper);color:#163f87;font-weight:800;text-wrap:balance}
-#adminStatus:not(:empty){margin-top:14px}
-#uploadProgress{margin-top:10px}#uploadProgress label{display:block}
-#pages{accent-color:var(--accent);height:12px}
 @media(max-width:680px){footer{flex-wrap:wrap;gap:18px}#manage{order:1;width:100%}}
 #account{text-align:center;max-width:430px}
 #account p{overflow-wrap:anywhere;margin:20px 0}

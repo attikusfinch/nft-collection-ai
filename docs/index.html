@@ -10,9 +10,9 @@
 <meta property="og:image" content="https://attikusfinch.github.io/nft-collection-ai/assets/icon.png">
 <link rel="icon" href="assets/cat.svg">
 <link rel="preload" as="font" crossorigin href="assets/dela-gothic-one-latin.woff2">
-<link rel="stylesheet" href="style.css?v=withdraw">
+<link rel="stylesheet" href="style.css?v=admin5">
 <script defer src="assets/tonconnect.js"></script>
-<script type="module" src="app.js?v=withdraw"></script>
+<script type="module" src="app.js?v=admin5"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -56,7 +56,7 @@
 <details><summary data-t="q4"></summary><p data-t="a4"></p></details>
 </section>
 </main>
-<footer><a class="logo" href="#gallery"><img src="assets/cat.svg" width="38" height="36" alt="">Studio Cats</a><button id="manage" class="btn dark"><svg><use href="#paw"/></svg><span data-t="manage">Collection admin</span></button><a href="https://github.com/attikusfinch/nft-collection-ai" target="_blank" rel="noopener">GitHub ↗</a></footer>
+<footer><a class="logo" href="#gallery"><img src="assets/cat.svg" width="38" height="36" alt="">Studio Cats</a><a href="admin.html" id="manage" class="btn dark"><svg><use href="#paw"/></svg><span data-t="manage">Collection admin</span></a><a href="https://github.com/attikusfinch/nft-collection-ai" target="_blank" rel="noopener">GitHub ↗</a></footer>
 <dialog id="creator" aria-labelledby="createTitle"><button class="close" data-close>×</button>
 <h2 id="createTitle" data-t="choose">Choose your cat</h2>
 <div class="fields">
@@ -69,69 +69,6 @@
 <button id="proceed" class="btn blue"></button>
 <p id="availability" role="status"></p>
 </div></div>
-</dialog>
-<dialog id="admin" aria-labelledby="adminTitle">
-<button class="close" data-close>×</button>
-<h2 id="adminTitle" data-t="manage">Collection admin</h2>
-<p data-t="adminNote"></p>
-<button class="btn dark" id="adminConnect" data-t="connect">Connect Wallet</button>
-<div id="adminTools" hidden>
-<div class="identity"><b id="network"></b><span id="owner"></span></div>
-<div class="rpcKey">
-<label for="centerKey" data-t="keyLabel">TON Center API key (optional)</label>
-<input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" id="centerKey" aria-describedby="keyNote" placeholder="X-API-Key">
-<p id="keyNote" data-t="keyNote"></p>
-<button id="refresh" data-t="refresh">Check on TON</button>
-</div>
-<div class="contract">
-<h3 data-t="collection">Studio Cats collection</h3>
-<p data-t="royalty"></p>
-<code id="collectionAddress"></code>
-<button class="btn dark" id="deployCollection" disabled></button>
-<div class="payout" id="collectionPayout" hidden>
-<p><span data-t="balance">Balance</span><strong id="collectionBalance"></strong></p>
-<p><span data-t="excess">Before fees</span><strong id="collectionExcess"></strong></p>
-<button class="btn" id="withdrawCollection" data-t="withdrawCollection" disabled>Withdraw from collection</button>
-<small data-t="keepCollection"></small>
-</div>
-<p id="legacyNote" data-t="legacyNote" hidden></p>
-<details id="profile" hidden>
-<summary data-t="editProfile">Edit name and cover</summary>
-<form id="profileForm">
-<label for="profileName" data-t="profileName">Collection name</label>
-<input id="profileName" required maxlength="96" autocomplete="off">
-<label for="profileImage" data-t="profileImage">Cover image URL</label>
-<input id="profileImage" type="url" required maxlength="500" spellcheck="false" autocomplete="off" placeholder="https://…">
-<p data-t="profileHint"></p>
-<button type="submit" id="saveProfile" class="btn dark" data-t="saveProfile" disabled></button>
-<p id="profileStatus" role="status"></p>
-</form>
-</details>
-</div>
-<div class="contract">
-<h3 data-t="generator">Catoclizm generator</h3>
-<code id="generatorAddress"></code>
-<div id="uploadProgress" hidden><progress id="pages" max="457"></progress> <span id="pageCount"></span>
-<div class="uploader">
-<strong data-t="autoTitle">Automatic upload with W5</strong>
-<p data-t="autoInfo"></p>
-<code id="autoCommand"></code>
-<button id="copyCommand" data-t="copyCommand">Copy command</button>
-<a href="https://github.com/attikusfinch/nft-collection-ai/tree/main/web#automatic-w5-upload" target="_blank" rel="noopener" data-t="instructions">Instructions</a>
-</div>
-<label><input type="checkbox" id="multi"> <span data-t="batch"></span></label></div>
-<button class="btn dark" id="deployGenerator" disabled></button>
-<div class="payout" id="generatorPayout" hidden>
-<p><span data-t="balance">Balance</span><strong id="generatorBalance"></strong></p>
-<p><span data-t="excess">Before fees</span><strong id="generatorExcess"></strong></p>
-<button class="btn" id="withdrawGenerator" data-t="withdrawGenerator" disabled>Withdraw from generator</button>
-<small data-t="keepGenerator"></small>
-</div>
-</div>
-<p data-t="funds"></p>
-<button id="copy" data-t="copy" hidden></button>
-</div>
-<p id="adminStatus" role="status"></p>
 </dialog>
 <dialog id="account" aria-labelledby="walletTitle"><button class="close" data-close>×</button><h2 id="walletTitle" data-t="wallet">Wallet</h2><p id="address"></p><button class="btn dark" id="disconnect" data-t="disconnect">Disconnect</button></dialog>
 <div id="toast" role="status" hidden></div>

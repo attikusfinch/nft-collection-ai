@@ -1,0 +1,108 @@
+body{min-height:100vh;background:linear-gradient(transparent 180px,#ebf5fa 455px),#ebf5fa url(assets/sky.webp) top center/max(100%,896px) auto no-repeat}
+main{max-width:1120px;margin:auto;padding:0 28px 52px;font-size:16px}
+main [hidden]{display:none!important}
+header{width:100%;padding:22px 0}
+header .tools{font-weight:900}
+header #disconnect{border:1px solid #17275375;border-radius:24px;padding:8px 16px;font-weight:800}
+#admin .intro{position:relative;margin:28px 0 32px;padding-right:30%;text-align:left;min-height:148px}
+#admin h1{font:400 clamp(26px,3.5vw,41px)/1.18 Dela,sans-serif;letter-spacing:-.04em;margin:0 0 12px}
+.intro p{font-size:17px;max-width:610px}
+#admin .intro #adminConnect{margin:22px 0 0;padding:14px 28px}
+body:has(#adminTools[hidden]) .intro{margin:clamp(50px,14vh,155px) auto 0!important}
+.prints{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:flex}
+.prints img{width:133px;aspect-ratio:1;object-fit:cover;border:7px solid white;box-shadow:0 6px 16px #20365433;transform:rotate(-10deg);border-bottom-width:23px;box-sizing:content-box}
+.prints img+img{margin:9px 0 0 -30px;transform:rotate(10deg)}
+#adminTools{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.identity,.rpcKey,.contract,#auto{background:var(--paper);min-width:0;border-radius:22px;padding:24px;box-shadow:0 4px 18px #3659780c,0 1px 0 #2744611a}
+.identity,.rpcKey{align-self:stretch}
+.identity>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+#owner,.contract code,#auto code{padding:10px 12px;background:#eff2f5;border-radius:10px}
+.identity #owner{margin-top:18px;font-family:monospace}
+.rpcKey{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center}
+.rpcKey label,.rpcKey p{grid-column:1/-1}
+.rpcKey p{grid-row:3}
+#admin .contract h2{font:400 20px/1.25 Dela,sans-serif;letter-spacing:-.03em;margin-bottom:14px}
+.contract p{font-size:15px}
+.contract>.btn,.payout .btn{width:100%;height:auto;padding:12px 16px}
+#admin .contract>.btn:disabled{color:#354b68;background:#e7edf5}
+.footnote{grid-column:1/-1;font-size:15px;color:#33465f;text-align:center}
+#admin .contract button:disabled{cursor:default}
+#admin .contract #openW5{background:#1359d6}
+#admin .contract #openW5:disabled{background:#54637b}
+#admin #copy{display:block}
+#auto #wBack{margin:0 0 12px}
+#auto summary{font-size:17px}
+#wFile::file-selector-button{font:inherit;border:1px solid #849fc3;padding:8px 10px;background:white;border-radius:10px;margin-right:8px;cursor:pointer}
+.uploader{padding:14px 16px;background:#eaf3ff;border-radius:14px;text-align:left}
+.rpcKey label,.uploader strong{font-weight:900}
+#centerKey,#profile input{display:block;width:100%;margin:6px 0 8px;font:inherit;padding:9px 12px;border:1px solid #849fc3;border-radius:9px}
+#profile{margin-top:12px;text-align:left;border:0}
+#profile summary{color:#194795;padding:9px 0;font-size:16px}
+#profile label{display:block;margin-top:10px;font-weight:900}
+#profile p,#legacyNote{font-size:14px;margin:10px 0;text-wrap:pretty}
+#profileStatus{color:#194795;text-align:center}
+#profile input:focus-visible{outline:3px solid #164bbf}
+.rpcKey p,.uploader p{font-size:14px;line-height:1.45}
+#admin .rpcKey #refresh{margin:0;padding:0;min-height:34px}
+.uploader{margin:12px 0}
+.uploader p{margin-top:5px}
+#auto{width:min(620px,100%);font-size:16px;margin:0 auto}
+#auto h2{margin-bottom:12px;font-family:Dela;font-size:clamp(21px,4vw,30px)}
+#auto [hidden]{display:none}
+#auto section{margin-top:14px;padding:16px;background:#eaf3ff;border-radius:16px}
+#auto progress{width:100%;height:12px;accent-color:var(--accent)}
+#auto summary{cursor:pointer;color:#194795;font-weight:900;padding-block:6px}
+#auto code{display:block;font-size:13px;overflow-wrap:anywhere;margin:4px 0 10px}
+#auto label{display:block;font-weight:900;margin:14px 0 4px}
+#auto input{display:block;width:100%;min-width:0;font:inherit;font-size:16px}
+#wPass{padding:9px 12px;border:1px solid #849fc3;border-radius:9px}
+#auto p+p,#wHelp{margin-top:8px}
+#auto .btn,#admin .uploader .btn{min-height:44px;margin:12px auto 0;width:100%;padding:10px 14px;font-weight:900}
+#auto .wLink{color:#194795;text-decoration:underline;font-weight:900;min-height:42px;margin:5px 16px 0 0}
+#auto .wLink:disabled{opacity:.55}
+.wLine{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#wStatus:not(:empty){position:sticky;bottom:0;padding-block:10px;color:#163f87;background:var(--paper);font-weight:800}
+#admin #centerKey:focus-visible{outline:3px solid #164bbf}
+
+#admin :is(.btn,#copy,#refresh){margin:14px auto 0;min-height:42px;font-weight:900}
+#admin [hidden]{display:none}
+#admin :is(#copy,#refresh){color:#194795;text-decoration:underline;padding:0 9px}
+#admin :is(#copy,#refresh):disabled{color:#495870;cursor:wait}
+#network{color:#13499b}
+
+.payout{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#eaf3ff}
+.payout p{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+.payout strong{font-weight:900;font-variant-numeric:tabular-nums}
+.payout .btn{background:#1359d6;color:white;padding:10px 16px;font-size:15px}
+.payout .btn:hover:not(:disabled){background:#104bb2}
+.payout .btn:disabled{background:#54637b}
+.payout small{display:block;margin-top:9px;font-size:13px;line-height:1.4}
+#owner,.contract code{display:block;overflow-wrap:anywhere;font-size:14px;margin-top:8px}
+#adminStatus{color:#163f87;font-weight:800;text-wrap:balance;text-align:center}
+#adminStatus:not(:empty){margin:14px auto;padding:10px;background:#eaf3ff;border-radius:12px}
+#uploadProgress{margin-top:10px}#uploadProgress label{display:block}
+#pages{accent-color:var(--accent);height:12px}
+@media(max-width:960px){
+ .prints img{width:100px}
+ #admin .intro{padding-right:34%}
+ .rpcKey{display:block}
+ #adminTools{gap:12px}
+ .identity,.rpcKey,.contract{padding:18px}
+}
+@media(max-width:740px){
+ main{padding:0 16px 36px}
+ header .tools{gap:12px;font-size:14px}
+ header .tools a{display:none}
+ header #disconnect{padding:7px 10px}
+ header{padding:16px 0}
+ #admin .intro{padding:0;margin:18px auto 24px;min-height:0}
+ #admin h1{font-size:clamp(23px,6.3vw,32px)}
+ .intro p{font-size:16px}
+ #adminTools{grid-template-columns:100%}
+ .prints{display:none}
+ body:has(#adminTools[hidden]) .intro{margin-top:215px!important}
+ body:has(#adminTools[hidden]) .prints{display:flex;top:-118px;right:50%;transform:translate(50%,-50%)}
+ #auto{padding:16px}
+ #auto section{padding:14px}
+ #centerKey,#profile input{font-size:16px}
+}

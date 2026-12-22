@@ -44,7 +44,7 @@ if(require.main===module){
     fs.writeFileSync(path.join(dir,'weights.boc'),bytes);
     fs.writeFileSync(path.join(dir,'plan.json'),JSON.stringify(plan)+'\n');
     const {metafile}=require('esbuild').buildSync({metafile:true,absWorkingDir:root,
-      entryPoints:[path.join(__dirname,'init.mjs')],outfile:path.join(dir,'init.mjs'),
+      entryPoints:['web/init.mjs','web/browser-w5.mjs'],outdir:dir,outExtension:{'.js':'.mjs'},
       bundle:true,format:'esm',platform:'browser',minify:true,
       inject:[path.join(__dirname,'buffer.mjs')],legalComments:'eof'
     });
