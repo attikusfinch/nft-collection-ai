@@ -6,6 +6,8 @@ Run `npm ci`, then `node web/assets.cjs` to refresh bundled fonts and TON Connec
 
 ## Collection admin
 
+The collection and generator have separate withdrawal buttons. Each shows its current balance and the amount above its storage reserve before fees. The connected owner signs a WITH request with 0.02 GRAM attached. The collection keeps 0.5 GRAM and the generator keeps 1 GRAM. The contracts send the rest to the owner recorded at deployment, even if a separate W5 paid for uploads. Check the balance and wallet receipt after signing. Run `node web/test-withdraw.mjs` to verify both current contracts and the previous collection in Sandbox.
+
 New collections report a fixed 5% resale royalty to the collection owner through the [TEP-66](https://github.com/ton-blockchain/TEPs/blob/master/text/0066-nft-royalty-standard.md) getter and message interface. Payment depends on marketplace support. The mint price stays at 10 GRAM.
 
 The collection owner can open **Edit name and cover** after deployment. The editor reads the current profile from TON and sends an EDIT message with 0.02 GRAM attached. Use up to 96 UTF-8 bytes for the name and up to 500 bytes for a direct HTTPS or IPFS image URL. Reopen the editor after confirmation to read the updated values. The generator, royalty, issued items and mint sequence remain unchanged. Marketplaces may cache images. The new contract changes the initial collection address. If only the previous release (90b8456) is active, the panel shows that collection with editing disabled. Its original code and metadata are retained as address derivation fixtures.

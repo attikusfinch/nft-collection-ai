@@ -121,6 +121,13 @@ fieldset,legend{padding:0;margin:0 auto;border:0;min-width:0}
 .identity,.contract{margin:18px auto;padding-top:17px;border-top:1px solid #cbd4dd}
 #network{display:block;color:var(--accent)}
 .contract h3{font-size:18px}
+.payout{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#eaf3ff}
+.payout p{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+.payout strong{font-weight:900;font-variant-numeric:tabular-nums}
+.payout .btn{background:#1359d6;color:white;padding:10px 16px;font-size:15px}
+.payout .btn:hover:not(:disabled){background:#104bb2}
+.payout .btn:disabled{background:#54637b}
+.payout small{display:block;margin-top:9px;font-size:13px;line-height:1.4}
 #owner,.contract code{display:block;overflow-wrap:anywhere;font-size:14px;margin-top:8px}
 #adminStatus{position:sticky;bottom:0;background:var(--paper);color:#163f87;font-weight:800;text-wrap:balance}
 #adminStatus:not(:empty){margin-top:14px}

@@ -10,9 +10,9 @@
 <meta property="og:image" content="https://attikusfinch.github.io/nft-collection-ai/assets/icon.png">
 <link rel="icon" href="assets/cat.svg">
 <link rel="preload" as="font" crossorigin href="assets/dela-gothic-one-latin.woff2">
-<link rel="stylesheet" href="style.css?v=w5">
+<link rel="stylesheet" href="style.css?v=withdraw">
 <script defer src="assets/tonconnect.js"></script>
-<script type="module" src="app.js?v=w5"></script>
+<script type="module" src="app.js?v=withdraw"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -88,6 +88,12 @@
 <p data-t="royalty"></p>
 <code id="collectionAddress"></code>
 <button class="btn dark" id="deployCollection" disabled></button>
+<div class="payout" id="collectionPayout" hidden>
+<p><span data-t="balance">Balance</span><strong id="collectionBalance"></strong></p>
+<p><span data-t="excess">Before fees</span><strong id="collectionExcess"></strong></p>
+<button class="btn" id="withdrawCollection" data-t="withdrawCollection" disabled>Withdraw from collection</button>
+<small data-t="keepCollection"></small>
+</div>
 <p id="legacyNote" data-t="legacyNote" hidden></p>
 <details id="profile" hidden>
 <summary data-t="editProfile">Edit name and cover</summary>
@@ -115,6 +121,12 @@
 </div>
 <label><input type="checkbox" id="multi"> <span data-t="batch"></span></label></div>
 <button class="btn dark" id="deployGenerator" disabled></button>
+<div class="payout" id="generatorPayout" hidden>
+<p><span data-t="balance">Balance</span><strong id="generatorBalance"></strong></p>
+<p><span data-t="excess">Before fees</span><strong id="generatorExcess"></strong></p>
+<button class="btn" id="withdrawGenerator" data-t="withdrawGenerator" disabled>Withdraw from generator</button>
+<small data-t="keepGenerator"></small>
+</div>
 </div>
 <p data-t="funds"></p>
 <button id="copy" data-t="copy" hidden></button>

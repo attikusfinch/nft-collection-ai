@@ -4,6 +4,10 @@ import {Address} from '@ton/core/dist/address/Address.js';
 import {contractAddress} from '@ton/core/dist/address/contractAddress.js';
 import {storeStateInit} from '@ton/core/dist/types/StateInit.js';
 
+export function withdrawalBody(query){
+  return beginCell().storeUint(0x57495448,32).storeUint(query,64).endCell().toBoc().toString('base64');
+}
+
 export function splitPage(to,wallet,body,code){
   const page=body.refs[0];
   if(page.refs.length!==2)throw Error('Invalid large page');

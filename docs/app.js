@@ -1,8 +1,16 @@
 import { deployment, enabled, transaction } from './mint.mjs';
-import { isOwner, contractStatus, weights, request, active, base64, manualCount, profileStack, editRequest } from './admin.mjs?v=w5';
+import { isOwner, contractStatus, weights, request, active, base64, manualCount, profileStack, editRequest, readBalance, withdrawable, withdrawal } from './admin.mjs?v=withdraw';
 const $=id=>document.getElementById(id);
 const strings={
   manage:['Collection admin','Управление коллекцией'],
+  balance:['Balance','Баланс'],excess:['Available before fees','Доступно до комиссий'],
+  withdrawCollection:['Withdraw from collection','Вывести с коллекции'],
+  withdrawGenerator:['Withdraw from generator','Вывести с генератора'],
+  keepCollection:['The owner receives the excess above 0.5 GRAM. Attach 0.02 GRAM to request the withdrawal.','Всё сверх 0,5 GRAM получит владелец. К запросу на вывод прикладывается 0,02 GRAM.'],
+  keepGenerator:['The admin receives the excess above 1 GRAM. Attach 0.02 GRAM to request the withdrawal.','Всё сверх 1 GRAM получит администратор. К запросу на вывод прикладывается 0,02 GRAM.'],
+  balanceError:['Balance unavailable','Баланс недоступен'],
+  withdrawPending:['Awaiting confirmation','Ждём подтверждения'],
+  balanceChanged:['Balance changed. Review the new amount.','Баланс изменился. Проверь новую сумму.'],
   editProfile:['Edit name and cover','Изменить название и обложку'],
   profileName:['Collection name','Название коллекции'],
   profileImage:['Cover image URL','Ссылка на обложку'],
@@ -233,6 +241,78 @@ $('copyCommand').onclick=async()=>{
 };
 const buttons={collection:$('deployCollection'),generator:$('deployGenerator')};
 const say=key=>$('adminStatus').textContent=key?t(key):'';
+const payouts={collection:$('withdrawCollection'),generator:$('withdrawGenerator')};
+const balances={},awaitingPayout=new Map();
+function grams(value){
+  const decimals=String(value%1000000000n).padStart(9,'0').replace(/0+$/,'');
+  return String(value/1000000000n)+(decimals?(lang?',':'.')+decimals:'')+' GRAM';
+}
+function renderPayouts(){
+  for(const [kind,button] of Object.entries(payouts)){
+    const shown=Number.isInteger(checked[kind]);
+    $(kind+'Payout').hidden=!shown;
+    button.disabled=true;
+    if(!shown){delete balances[kind];continue}
+    const balance=balances[kind],known=typeof balance==='bigint';
+    const amount=known?withdrawable(kind,balance):0n;
+    const address=plan[kind].address;
+    const sent=awaitingPayout.get(address);
+    if(sent&&(Date.now()>=sent.until||(known&&balance!==sent.balance)))awaitingPayout.delete(address);
+    const waiting=awaitingPayout.has(address);
+    $(kind+'Balance').textContent=known?grams(balance):balance===null?t('balanceError'):'…';
+    $(kind+'Excess').textContent=known?grams(amount):'—';
+    button.textContent=t(waiting?'withdrawPending':button.dataset.t);
+    button.disabled=busy||waiting||!amount||!isOwner(plan,wallet?.account);
+  }
+}
+async function loadBalances(id){
+  for(const kind of Object.keys(payouts)){
+    if(!Number.isInteger(checked[kind]))continue;
+    if(!apiKey())await new Promise(resolve=>setTimeout(resolve,1200));
+    if(id!==revision)return;
+    const balance=await readBalance(plan,kind,apiKey()).catch(()=>null);
+    if(id!==revision)return;
+    balances[kind]=balance;
+    renderPayouts();
+  }
+}
+for(const [kind,button] of Object.entries(payouts))button.onclick=async()=>{
+  if(busy||button.disabled||!isOwner(plan,wallet?.account))return;
+  const id=revision,current=plan;
+  busy=true;
+  $('refresh').disabled=true;
+  renderAdmin();
+  say('checking');
+  let signing=false,closed;
+  try{
+    if(!apiKey())await new Promise(resolve=>setTimeout(resolve,1200));
+    if(id!==revision)return;
+    const balance=await readBalance(current,kind,apiKey());
+    if(id!==revision||!isOwner(current,wallet?.account))return;
+    if(balance!==balances[kind]){
+      balances[kind]=balance;
+      say('balanceChanged');
+      return;
+    }
+    const tx=await withdrawal(current,wallet.account,kind,balance,crypto.getRandomValues(new BigUint64Array(1))[0]);
+    if(id!==revision||!isOwner(current,wallet?.account))return;
+    signing=true;
+    closed=new Promise(resolve=>$('admin').addEventListener('close',resolve,{once:true}));
+    $('admin').close();
+    await ui.sendTransaction(tx);
+    awaitingPayout.set(current[kind].address,{balance,until:tx.validUntil*1000});
+    notify('pending');
+  }catch{
+    if(signing)notify('canceled');
+    else if(id===revision){balances[kind]=null;say('checkFailed')}
+  }finally{
+    if(closed)await closed;
+    busy=false;
+    $('refresh').disabled=false;
+    if(id===revision)renderAdmin();
+    if(signing&&wallet&&!document.querySelector('dialog[open]'))openAdmin();
+  }
+};
 function openAdmin(){
   $('admin').showModal();
   resetAdmin();
@@ -273,6 +353,7 @@ function pending(kind){
   return false;
 }
 function renderAdmin(){
+  renderPayouts();
   const {collection,generator}=checked;
   const ready=generator===457;
   $('copy').hidden=collection!==10000000000;
@@ -342,6 +423,7 @@ async function checkAdmin(){
     }
     renderAdmin();
     say(pending('collection')||pending('generator')?'pending':collection&&generator===457?'confirmed':'');
+    loadBalances(id);
   }catch{if(id===revision)say('checkFailed')}
   finally{if(id===revision)$('refresh').disabled=false}
 }

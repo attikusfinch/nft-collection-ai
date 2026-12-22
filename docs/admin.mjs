@@ -20,6 +20,24 @@ export async function active(plan,address,key){
   if(!['active','uninitialized'].includes(state))throw Error('Unexpected account state');
   return state==='active';
 }
+export function withdrawable(kind,balance){
+  if(!['collection','generator'].includes(kind)||typeof balance!=='bigint'||balance<0n)
+    throw Error('Invalid withdrawal');
+  const reserve=kind==='collection'?500000000n:1000000000n;
+  return balance>reserve?balance-reserve:0n;
+}
+export async function readBalance(plan,kind,key){
+  if(!['collection','generator'].includes(kind))throw Error('Invalid target');
+  const value=await rpc(plan,plan[kind].address,'getAddressBalance',{},key);
+  if(typeof value!=='string'||!/^\d+$/.test(value))throw Error('Invalid balance');
+  return BigInt(value);
+}
+export async function withdrawal(plan,account,kind,balance,query){
+  if(!isOwner(plan,account)||!withdrawable(kind,balance))throw Error('Withdrawal unavailable');
+  const {withdrawalBody}=await import('./admin-data/init.mjs?v=withdraw');
+  return {from:plan.owner,network:plan.network,validUntil:Math.floor(Date.now()/1000)+300,
+    messages:[{address:plan[kind].address,amount:'20000000',payload:withdrawalBody(query)}]};
+}
 export async function profileStack(plan,key){
   const data=await rpc(plan,plan.collection.address,'runGetMethod',{method:'get_collection_profile',stack:[]},key);
   if(data.exit_code!==0||data.stack?.length!==2)throw Error('Profile unavailable');
