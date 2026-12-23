@@ -1,0 +1,168 @@
+{
+  "layers": [
+    {
+      "name": "stem",
+      "input": 24,
+      "rows": 96,
+      "side": 4,
+      "words": true,
+      "shift": 0,
+      "shuffle": false,
+      "levels": 63
+    },
+    {
+      "name": "block0",
+      "input": 96,
+      "rows": 224,
+      "side": 4,
+      "words": true,
+      "shift": 0,
+      "shuffle": true,
+      "levels": 63
+    },
+    {
+      "name": "block1",
+      "input": 56,
+      "rows": 160,
+      "side": 8,
+      "words": true,
+      "shift": 8,
+      "shuffle": true,
+      "levels": 63
+    },
+    {
+      "name": "block2",
+      "input": 40,
+      "rows": 96,
+      "side": 16,
+      "words": false,
+      "shift": 8,
+      "shuffle": true,
+      "levels": 63
+    },
+    {
+      "name": "block3",
+      "input": 24,
+      "rows": 12,
+      "side": 32,
+      "words": false,
+      "shift": 8,
+      "shuffle": true,
+      "levels": 255
+    }
+  ],
+  "certificate": [
+    {
+      "low": -31148,
+      "high": 31294,
+      "minDot": -31059,
+      "maxDot": 29673,
+      "minK": 7,
+      "maxK": 9,
+      "zeroWeights": 2958,
+      "weights": 36864
+    },
+    {
+      "low": -30485,
+      "high": 31153,
+      "minDot": -27027,
+      "maxDot": 28161,
+      "minK": 6,
+      "maxK": 7,
+      "zeroWeights": 8738,
+      "weights": 21504
+    },
+    {
+      "low": -31152,
+      "high": 29565,
+      "minDot": -26460,
+      "maxDot": 26775,
+      "minK": 5,
+      "maxK": 7,
+      "zeroWeights": 3127,
+      "weights": 8960
+    },
+    {
+      "low": -30041,
+      "high": 31420,
+      "minDot": -31311,
+      "maxDot": 32634,
+      "minK": 5,
+      "maxK": 7,
+      "zeroWeights": 1146,
+      "weights": 3840
+    },
+    {
+      "low": -21407,
+      "high": 31261,
+      "minDot": -25515,
+      "maxDot": 27153,
+      "minK": 4,
+      "maxK": 5,
+      "zeroWeights": 40,
+      "weights": 288
+    }
+  ],
+  "sha256": "f5dc8c21daf183f397c2ef8f5211c426d4ba2d2e28da3bb6175a608d12744794",
+  "raw": 841021,
+  "bytes": 646737,
+  "log": {
+    "cost": 5,
+    "mae": 4.10778284072876,
+    "p99": 19.855133056640625,
+    "worst": 5.768945217132568
+  },
+  "runtime": {
+    "batch": [
+      1,
+      1,
+      1
+    ],
+    "bands": 1,
+    "firstSlices": 2,
+    "cuts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      12,
+      16,
+      20,
+      23,
+      26,
+      29,
+      31
+    ]
+  },
+  "policy": {
+    "gas": 10075000,
+    "item": "0.03",
+    "price": "0.713",
+    "bound": "0.712760075"
+  },
+  "calibration": {
+    "config": "3a31d9bbacd43dd121e0af8d68120df83744f5c1dea90b2c255b2ad973ac6b5d",
+    "gas": 9523810,
+    "trace": [
+      401354,
+      470445,
+      476456,
+      525641,
+      527167,
+      527242,
+      756236,
+      884954,
+      885026,
+      886202,
+      671325,
+      892805,
+      892193,
+      726764
+    ],
+    "steps": 14,
+    "paddedPeak": 911805
+  }
+}

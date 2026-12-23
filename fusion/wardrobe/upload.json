@@ -1,0 +1,89 @@
+{
+  "tariffs": "3a31d9bbacd43dd121e0af8d68120df83744f5c1dea90b2c255b2ad973ac6b5d",
+  "code": "4690bd0a1e12cfcef187f2de8a740022631936c754eeffe54048632ab1e92c90",
+  "itemCode": "f606c421ad6c65a689f6072513791d81de8e0a79db878a88689a1beb8b9e6aa6",
+  "model": "ee93a4b6eab20e374aa9c5f1cc62ebbe3b6dd7c401840c14ed9e3911518ed123",
+  "ready": "0d095c926ead5f5ab7e4acdce3f6193ce5c98a5a4f5b44225598f0bad4a86b86",
+  "state": {
+    "cells": 41788,
+    "bits": 34680960
+  },
+  "after": {
+    "cells": 41788,
+    "bits": 34680960
+  },
+  "nft": {
+    "cells": 550,
+    "bits": 401600
+  },
+  "deployment": {
+    "pages": 229,
+    "signatures": 86,
+    "largest": 64069,
+    "peak": 7811,
+    "spent": "7.362241494",
+    "deployFees": "0.044832807",
+    "uploadFees": "5.291277508",
+    "fees": "5.336110315",
+    "funding": "2.026131179"
+  },
+  "mint": {
+    "wallet": "W5R1",
+    "text": "Рыжий кот в цилиндре с жемчугом среди роз анфас, рисунок",
+    "labels": [
+      2,
+      10,
+      2,
+      0,
+      4,
+      0
+    ],
+    "seed": "622797530514022400",
+    "transactions": 17,
+    "generatorSteps": 14,
+    "gas": 10489922,
+    "peak": 923744,
+    "profile": [
+      731253,
+      923744,
+      824131,
+      852217,
+      855151,
+      863640,
+      678337,
+      674708,
+      674708,
+      674783,
+      674783,
+      674708,
+      674708,
+      713051
+    ],
+    "bound": "0.79504088",
+    "price": "0.796",
+    "spent": "0.796647936",
+    "walletFees": "0.000647936",
+    "fees": "0.732321286",
+    "collection": "0.021659452",
+    "item": "0.042667198",
+    "imageBytes": 49200,
+    "format": "WebP",
+    "size": 128,
+    "transport": {
+      "cells": 552,
+      "bits": 402308,
+      "depth": 140
+    },
+    "sha256": "8af2bac07e0219aed5bd0ad5fb47bf84793827556085414a60da36cf1af07739",
+    "depth": 138,
+    "itemRead": 707,
+    "collectionRead": 709
+  },
+  "storage": {
+    "payout": "1.047098227",
+    "rent30": "0.223120987",
+    "itemRent30": "0.002936646",
+    "collectionDays": 134,
+    "itemDays": 435
+  }
+}

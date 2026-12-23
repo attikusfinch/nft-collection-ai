@@ -1,0 +1,60 @@
+{
+  "model": "ee93a4b6eab20e374aa9c5f1cc62ebbe3b6dd7c401840c14ed9e3911518ed123",
+  "code": "4690bd0a1e12cfcef187f2de8a740022631936c754eeffe54048632ab1e92c90",
+  "outputs": [
+    {
+      "text": "A A A A A A A A A A A A A A A A A                                                                          CROWN",
+      "bytes": 112,
+      "words": 18,
+      "labels": [
+        3,
+        1,
+        1,
+        3,
+        0,
+        0
+      ],
+      "gas": 10496845,
+      "peak": 923744,
+      "first": 737997,
+      "spent": "0.796658604",
+      "fees": "0.732792954"
+    },
+    {
+      "text": "ginger headphones sunflowers tilted bandana illustration",
+      "bytes": 112,
+      "words": 6,
+      "labels": [
+        2,
+        6,
+        5,
+        3,
+        5,
+        0
+      ],
+      "gas": 10468159,
+      "peak": 923894,
+      "first": 709086,
+      "spent": "0.796658604",
+      "fees": "0.73089282"
+    },
+    {
+      "text": "белый обычный библиотека с наклоном колокольчик иллюстрация",
+      "bytes": 112,
+      "words": 7,
+      "labels": [
+        0,
+        0,
+        3,
+        3,
+        3,
+        0
+      ],
+      "gas": 10494299,
+      "peak": 923744,
+      "first": 735451,
+      "spent": "0.796658604",
+      "fees": "0.73262322"
+    }
+  ]
+}

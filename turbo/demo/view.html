@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Studio Cats · Сравнение моделей</title>
+<style>
+/*FONTS*/
+:root{--ink:#19243c;--soft:#525d70;--line:#d7d5cb;--sheet:#faf7ee;--blue:#1855c7;--press:#0f3c94;
+  --paper:#fffffc;--space:1.4rem;font:16px/1.45 nunito,sans-serif;color:var(--ink);background:var(--sheet)}
+*{box-sizing:border-box}
+body,figure,h1,p,fieldset{margin:0}
+body{max-width:1180px;margin:auto;padding:28px 36px 56px}
+::selection{color:#fff;background:var(--press)}
+h1,h2{font-family:dela-gothic-one,sans-serif;font-weight:400;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+h1{font-size:1.8rem}
+h2{font-size:1.3rem;margin:0 0 8px}
+header{display:flex;align-items:center;gap:12px;padding-block-end:20px;border-bottom:1px solid var(--line)}
+header svg{width:50px;flex:none}
+header p{margin-left:auto;max-width:32ch;text-align:right}
+p,small{color:var(--soft);font-weight:650}
+header p,small{font-size:.92rem}
+main{margin-top:24px}
+fieldset{display:flex;align-items:end;gap:12px;flex-wrap:wrap;border:0;padding:0;min-width:0}
+label,legend{font-weight:825;font-size:.93rem}
+label{display:grid;gap:5px}
+.scene{flex:2 1 190px}
+.coat{flex:1 1 128px}
+.stepper{display:flex;align-items:end;gap:4px}
+select,input,button{border:1px solid #abaea9;border-radius:9px;color:inherit;font:700 1rem nunito,sans-serif;
+  background:var(--paper);padding:0 12px;min-height:44px;min-width:0;caret-color:var(--blue)}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button,select{transition:background-color 160ms ease,color 160ms ease}
+button:hover,select:hover{background:#eaeffa;color:var(--press)}
+button:active{background:#dce6fc}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+:disabled{opacity:.6;cursor:wait}
+input:invalid{border-color:#9a2524}
+input[type=number]{width:7.6rem}
+.stepper button{width:44px;padding:0;display:grid;place-items:center}
+.stepper select{width:6.3rem}
+.primary{color:white;background:var(--blue);border-color:var(--blue)}
+.primary:hover{background:var(--press);color:white}
+.primary:active{background:#0c3176}
+button svg{width:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.notice{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:12px 0 17px}
+#status{font-weight:760;color:var(--ink)}
+#error{color:#972616;text-wrap:pretty;font-weight:800}
+#prints{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+figure{padding:10px 10px 5px;background:var(--paper);box-shadow:0 3px 12px #1d253013,0 1px 3px #1d25300f}
+figure button{display:block;padding:0;border:0;border-radius:0;width:100%;cursor:zoom-in;background:#e8e5dc}
+figure button:hover{outline:3px solid var(--blue);outline-offset:2px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+figcaption{display:flex;justify-content:space-between;align-items:baseline;padding:5px 3px 0;gap:4px}
+figcaption b{font:700 1.9rem/1.35 caveat,cursive}
+figcaption small{font-size:.81rem}
+section{border-top:1px solid var(--line);margin-top:30px;padding-top:22px}
+section p,details p{max-width:75ch;text-wrap:pretty}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:9px 0 9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:830}
+thead th{font-size:.88rem;color:var(--soft)}
+tr>:first-child{text-align:left;padding-left:0}
+td:nth-child(2){font-weight:880}
+details{margin-top:14px}
+summary{width:fit-content;color:var(--blue);font-weight:820;padding:6px 0}
+summary:hover{text-decoration:underline;text-underline-offset:3px}
+details p{margin:6px 0 10px}
+pre{font-size:.83rem;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft)}
+dialog{padding:20px;border:0;border-radius:14px;background:var(--sheet);color:var(--ink);width:min(546px,95%);max-height:calc(100% - 32px)}
+dialog::backdrop{background:#08132ac9}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.dialog-head h2{margin:0}
+#compare{position:relative}
+#compare canvas+canvas{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut,50%))}
+#compare::after{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;content:"";background:white;box-shadow:1px 0 4px #18203580}
+#slider{width:100%;margin:0;accent-color:var(--blue);cursor:ew-resize}
+.names{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+#zoom select{width:9rem}
+@media(max-width:950px){
+  body{padding:24px}
+  fieldset{display:grid;grid-template-columns:1fr 1fr 1fr}
+  .scene{grid-column:span 2}
+  #prints{gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  figure{padding:7px}
+  figcaption{padding:4px 0 0}
+}
+@media(max-width:760px){
+  body{padding:20px 16px 44px}
+  h1{font-size:1.45rem}
+  h2{font-size:1.12rem}
+  header{gap:9px;flex-wrap:wrap;padding-bottom:14px}
+  header svg{width:38px}
+  header p{margin-left:0;text-align:left;max-width:none;flex-basis:100%}
+  main{margin-top:17px}
+  fieldset{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:10px}
+  .scene{grid-column:auto}
+  .stepper{justify-content:space-between;gap:3px}
+  .stepper label{min-width:0;flex:1}
+  .stepper select,input[type=number]{width:100%}
+  select,input{padding:0 7px}
+  .primary{grid-column:span 2}
+  .notice{gap:4px;margin:10px 0 13px}
+  #prints{grid-template-columns:1fr 1fr}
+  figcaption b{font-size:1.62rem}
+  figcaption small{font-size:.74rem}
+  section{margin-top:22px}
+  td,th{font-size:.92rem;padding:9px 0 9px 4px}
+  thead th{font-size:.83rem}
+  thead th:nth-child(n+4),tbody td:nth-child(n+4){display:none}
+  .wide{display:none}
+  #breakdown{display:block}
+}
+@media(min-width:761px){#breakdown{display:none}}
+@media(max-width:380px){
+  body{padding-inline:11px}
+  h1{font-size:1.25rem}
+  #prints{gap:9px}
+  .stepper button{width:39px}
+  figcaption b{font-size:1.42rem}
+  figcaption small{font-size:.7rem}
+  td,th{font-size:.82rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<!--CAT-->
+<h1>Studio Cats</h1>
+<p>Сравнение моделей 128 × 128<br>Работает локально без кошелька</p>
+</header>
+<main>
+<noscript>Включите JavaScript и откройте файл заново в современном браузере.</noscript>
+<fieldset id="controls" aria-label="Параметры генерации" disabled>
+<label class="scene">Сюжет<select id="scene"></select></label>
+<label class="coat">Окрас<select id="coat"><option value="0">Белый</option><option value="1">Чёрный</option><option value="2" selected>Рыжий</option></select></label>
+<div class="stepper">
+<button id="back" type="button" aria-label="Предыдущий кадр"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+<label>Кадр<select id="sample"></select></label>
+<button id="next" type="button" aria-label="Следующий кадр"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+<label>Число (seed)<input id="seed" type="number" inputmode="numeric" min="0" max="524287" step="1" required></label>
+<button type="button" class="primary" id="random">Случайный вариант</button>
+</fieldset>
+<div class="notice"><small role="status" id="status">Распаковываю модели…</small><small>Нажмите на снимок, чтобы рассмотреть детали.</small></div>
+<p role="alert" id="error"></p>
+<div id="prints" aria-busy="true"></div>
+<section>
+<h2>Сколько стоит один выпуск</h2>
+<p>Контрольные покупки в TON Sandbox с кошельком W5. Все суммы указаны в TON. В списание входят комиссии, запас на хранение NFT и остаток в коллекции.</p>
+<table aria-label="Расходы покупателя в TON">
+<thead><tr><th scope="col">Модель</th><th scope="col">Списание</th><th scope="col">Комиссии</th><th scope="col">В NFT</th><th scope="col">В коллекции</th><th scope="col">Шаги TVM</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<details id="breakdown"><summary>Остатки и шаги генерации</summary></details>
+<details><summary>Как сравнивать результаты</summary>
+<p>Для одного сюжета и окраса есть 64 контрольных кадра. Можно также ввести число от 0 до 524287. Оно задаёт вариант для всех пяти моделей. Близкие варианты иногда почти неотличимы.</p>
+<p>Prism даёт исходную картинку. Compact, Delta, JPEG и JPEG32 учились приближать её. Сдвиньте границу на увеличенном снимке, чтобы сравнить глаза, шерсть и фон.</p>
+<p>Этот файл выполняет эталонный расчёт на JavaScript. На скриншотах и в браузерах оттенки JPEG могут слегка отличаться. Выбор числа доступен только для сравнения. При покупке вариант определяет контракт.</p>
+<p>Таблица показывает замеры для каждой сборки на одном тарифном снимке. Они не меняются при переключении кадров. Цена загрузки модели и дальнейшее хранение коллекции считаются отдельно.</p>
+<div id="observations"></div>
+</details>
+<details><summary>Лицензии шрифтов</summary><!--LICENSES--></details>
+</section>
+</main>
+<dialog id="zoom" aria-labelledby="zoom-title">
+<div class="dialog-head"><h2 id="zoom-title">Сравнение</h2><form method="dialog"><button>Закрыть</button></form></div>
+<div id="compare"><canvas width="128" height="128" id="left"></canvas><canvas width="128" height="128" id="right"></canvas></div>
+<div class="names"><strong>Prism</strong><select id="target" aria-label="Модель справа"></select></div>
+<input type="range" min="0" max="100" value="50" id="slider" aria-label="Доля исходной картинки слева">
+</dialog>
+<script id="pack" type="application/json">/*DATA*/</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

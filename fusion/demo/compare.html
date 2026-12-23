@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Cats · Проверка мордочек</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--edge:var(--border,light-dark(#dededb,#3c3d43));--quiet:var(--muted-foreground,light-dark(#60626b,#babfc9));--curve:var(--radius,9px)}
+body{margin:0;font:14px/1.4 var(--font-sans,system-ui,sans-serif);color:var(--foreground,CanvasText)}
+.shell{max-width:670px;margin:0 auto}
+nav,header,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px}
+header{margin-bottom:11px}
+button,select,a{font:inherit;color:inherit;cursor:pointer}
+select{border:1px solid var(--edge);border-radius:var(--curve);background:var(--secondary,ButtonFace);padding:6px 9px;max-width:100%}
+button{border:0;padding:0;background:none}
+nav{flex-wrap:nowrap;gap:13px}
+nav button{color:var(--quiet);border-bottom:2px solid transparent;padding:5px 0}
+nav button[aria-pressed="true"]{border-color:currentColor;color:inherit;font-weight:600}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:3px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:570px;margin:auto}
+figure{margin:0;min-width:0}
+.crop,img{display:block;width:100%;aspect-ratio:1}
+.crop{overflow:hidden;position:relative;border-radius:var(--curve)}
+.crop img{position:absolute;max-width:none;inset:0 auto auto 0}
+#after{border-radius:var(--curve)}
+figcaption,footer,small{color:var(--quiet);font-size:12px}
+figcaption{text-align:center;margin-top:5px}
+a{text-underline-offset:2px}
+#strip{display:grid;margin:14px auto 12px;grid-template-columns:repeat(6,1fr);gap:7px;max-width:570px}
+#strip.orders{grid-template-columns:repeat(8,1fr)}
+#strip button,#strip img{border-radius:var(--curve)}
+#strip button[aria-pressed=true]{outline:2px solid var(--ring,Highlight);outline-offset:2px}
+#strip img{pointer-events:none}
+#description{text-align:center;margin:10px 0 0;font-weight:500;text-wrap:balance}
+#seed{display:block;text-align:center;margin:1px auto 11px;font-variant-numeric:tabular-nums}
+section{border-top:1px solid var(--edge);padding-top:11px}
+.chart{display:grid;grid-template-columns:87px 1fr 54px;align-items:center;gap:9px;font-variant-numeric:tabular-nums;margin:8px 0;font-size:13px}
+.track{border-radius:8px;background:var(--secondary,light-dark(#efefef,#303138));height:10px;overflow:hidden}
+.track>div{height:100%;border-radius:8px;background:var(--chart-2,#189a81)}
+#oldBar{background:var(--chart-1,#627eee)}
+.value{text-align:right}
+footer{margin-top:9px;text-wrap:pretty}
+[hidden]{display:none!important}
+@media (max-width:470px){nav{width:100%;justify-content:flex-start}header{gap:6px}select{width:100%}main{gap:5px}#strip{gap:6px}#strip.orders{grid-template-columns:repeat(4,1fr);max-width:300px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<nav aria-label="Источник изображений">
+<button id="fixed" aria-pressed="true">6 исходных сидов</button>
+<button id="signed" aria-pressed="false">16 покупок W5</button>
+</nav>
+<select id="source" aria-label="С чем сравнить TVM">
+<option>Снимок · слева сверху</option><option selected>Снимок · справа сверху</option>
+<option>Снимок · слева снизу</option><option>Снимок · справа снизу</option>
+<option>Те же веса до сжатия</option>
+</select>
+</header>
+<main>
+<figure><div class="crop"><img id="before" alt=""></div><figcaption id="left"></figcaption></figure>
+<figure><img id="after" alt=""><figcaption><a id="save" download>TVM</a></figcaption></figure>
+</main>
+<div id="strip" aria-label="Выбор изображения"></div>
+<div id="description" aria-live="polite"></div>
+<small id="seed"></small>
+<section>
+<div>Среднее боковое смещение носа на 672 портретах анфас</div>
+<div class="chart"><span id="oldLabel">Раньше</span><div class="track"><div id="oldBar"></div></div><span class="value" id="oldValue"></span></div>
+<div class="chart"><span>Сейчас</span><div class="track"><div id="newBar"></div></div><span class="value" id="newValue"></span></div>
+<footer>Смещение измерено от середины линии глаз в долях расстояния между ними. Поворот этой линии учтён. Точки определяет сеть, которая помогала при обучении. График относится ко всей выборке анфас.</footer>
+<footer id="note"></footer>
+</section>
+</div>
+<script id="data" type="application/json">/*COMPARISON*/</script>
+<script>
+const get=id=>document.getElementById(id), data=JSON.parse(get('data').textContent);
+let signed=false;
+const index=[5,0];
+const percent=x=>(x*100).toFixed(2).replace('.',',')+' %';
+const max=Math.max(.03,...data.before,data.now,data.fp);
+function draw() {
+  const i=index[Number(signed)], row=(signed?data.orders:data.pairs)[i];
+  const pos=signed?4:get('source').selectedIndex, original=pos===4;
+  const a=get('before'), b=get('after');
+  a.alt=row.text;
+  b.alt=row.text;
+  b.src=row.tvm;
+  get('save').href=row.tvm;
+  get('save').download=row.filename;
+  get('save').textContent='TVM · '+data.size+' px ↓';
+  if(original){
+    a.style.cssText='';
+    a.src=row.float;
+    get('left').textContent='Локально · FP32 · '+data.size+' px';
+  } else {
+    a.src=data.sheet;
+    const [x,y]=data.panels[pos];
+    a.style.cssText='width:600%;aspect-ratio:3/2;left:-'+(100*(x/128+i%3))+'%;top:-'+(100*(y/128+Math.floor(i/3)))+'%';
+    get('left').textContent=pos===3?'Пробная версия · 256 px':'Пробная версия · 128 px';
+  }
+  get('description').textContent=row.text;
+  get('seed').textContent=(signed?'NFT №'+i+' · ':'')+'Сид '+row.seed;
+  Array.from(get('strip').children).forEach((v,n)=>v.setAttribute('aria-pressed',String(n===i)));
+  get('oldLabel').textContent=original?'До сжатия':'Раньше';
+  const past=original?data.fp:data.before[pos];
+  for(const [key,value] of [['old',past],['new',data.now]]){
+    get(key+'Bar').style.width=(value/max*100)+'%';
+    get(key+'Value').textContent=percent(value);
+  }
+  get('note').textContent=(signed?'В TON Sandbox контракт сам выбрал сид для каждой покупки. Справа файл из NFT. ':'В TVM повторены исходные описания и сиды через геттер. ')+
+    (original?'После сжатия весов средняя разница каналов RGB для этой пары равна '+row.mae.toFixed(2).replace('.',',')+' из 255. Локальный целочисленный расчёт и TVM совпали побайтно.':'Слева другой вариант модели из предыдущего сравнения. Для проверки сжатия выберите «Те же веса до сжатия».');
+}
+function group(isSigned){
+  signed=isSigned;
+  get('fixed').setAttribute('aria-pressed',String(!signed));
+  get('signed').setAttribute('aria-pressed',String(signed));
+  get('source').hidden=signed;
+  const strip=get('strip');
+  strip.classList.toggle('orders',signed);
+  strip.replaceChildren(...(signed?data.orders:data.pairs).map((row,i)=>{
+    const btn=document.createElement('button');
+    const t=new Image();
+    t.alt=row.text;t.src=row.tvm;btn.title=row.text;btn.append(t);
+    btn.onclick=()=>{index[Number(signed)]=i;draw()};
+    return btn;
+  }));
+  draw();
+}
+get('fixed').onclick=()=>group(false);
+get('signed').onclick=()=>group(true);
+get('source').onchange=draw;
+group(false);
+</script>
+</body></html>

@@ -1,9 +1,15 @@
 * text=auto eol=lf
 *.bin binary
 *.boc binary
+*.rgb binary
+*.dct binary
+*.webp binary
 *.pt binary
 *.npz binary
 *.png binary
+*.jpg binary
+fusion/edition.jsonl text eol=lf linguist-generated=true -diff
+docs/fusion.html linguist-generated=true -diff
 play.html linguist-generated=true -diff
 report.html linguist-generated=true -diff
 palettes.json linguist-generated=true -diff

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Studio Cats · Fusion</title>
+<style>
+/*FONTS*/
+:root{font:16px/1.45 nunito,sans-serif;color:#19243c;background:#faf7ee;--ink:#19243c;--soft:#4a586e;--line:#d8d3c7;--paper:#fffffc;--blue:#1855c7;--press:#0f3c94;--warn:#9c2817;--print:0 4px 12px #1b29431a,0 1px 3px #1b294311;scrollbar-color:#868d96 #faf7ee}
+*{box-sizing:border-box}
+html,body,figure,h1,h2,p,fieldset{margin:0}
+body{max-width:1160px;margin:auto;padding:26px 34px 54px}
+::selection{background:var(--press);color:white}
+[hidden]{display:none!important}
+h1,h2{font:400 1.82rem/1.2 dela-gothic-one,sans-serif;letter-spacing:-.024em;text-wrap:balance}
+h2{font-size:1.35rem}
+header,.line,figcaption,.variants,.seed,.submit,.choices{display:flex;align-items:center;gap:12px}
+header{padding-bottom:17px;border-bottom:1px solid var(--line)}
+header>svg{flex:none;width:49px}
+h1 span{color:var(--blue)}
+header p{margin-left:auto}
+#language{margin-left:10px;padding:0 14px}
+main{margin-top:26px}
+p,small{color:var(--soft);font-weight:650;text-wrap:pretty}
+small,header p,.line{font-size:.9rem}
+.edit{display:grid;grid-template-columns:minmax(280px,375px) minmax(0,1fr);gap:clamp(24px,4vw,54px);align-items:center}
+figure,.sample{background:var(--paper);box-shadow:var(--print)}
+figure{padding:13px 13px 6px}
+img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#ece7dc}
+img:not([src]){visibility:hidden}
+figcaption{padding:6px 3px 1px;justify-content:space-between}
+#caption,.sample b{font:700 1.82rem/1.35 caveat,cursive}
+figcaption small{white-space:nowrap;font-variant-numeric:tabular-nums}
+a,summary{font-weight:820;color:var(--blue);text-underline-offset:3px}
+button,select,input,textarea{font:730 1rem/1.35 nunito,sans-serif;min-width:0;min-height:44px;border:1px solid #a6abae;background:var(--paper);color:inherit;border-radius:9px;padding:6px 12px;caret-color:var(--blue)}
+button,select,a,summary{cursor:pointer;touch-action:manipulation}
+button,select{transition:background-color .16s ease-out,color .16s ease-out}
+button:hover,select:hover{background:#e8efff;color:var(--press)}
+button:active{background:#dbe6fc}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+:disabled{cursor:wait;opacity:.64}
+fieldset{padding:0;border:0;min-width:0}
+label{font-weight:830;font-size:.95rem}
+textarea{resize:vertical;padding:11px 13px;min-height:70px;font-size:1.08rem;width:100%;display:block}
+.submit{align-items:stretch;margin-top:6px;gap:10px}
+.submit button{padding:0 22px;flex:none;white-space:nowrap}
+.primary{color:#fff;background:var(--blue);border-color:var(--blue)}
+.primary:hover{color:white;background:var(--press)}
+.primary:active{background:#0e387d}
+.line{justify-content:space-between;flex-wrap:wrap;gap:6px}
+#length,.num,#seed{font-variant-numeric:tabular-nums}
+#error{font-size:.96rem;color:var(--warn);font-weight:790}
+#hint,#error{margin-top:7px}
+[aria-invalid=true]{border-color:var(--warn)}
+#fields{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+#fields label,.seed label{display:grid;gap:5px}
+#fields select{width:100%}
+.seed{align-items:flex-end;margin-top:15px;flex-wrap:wrap}
+.seed label{flex:1 0 185px;min-width:0}
+#seed{width:100%}
+#save{display:flex;flex:none;align-items:center;gap:6px;min-height:44px;padding:5px 3px}
+#save svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.choices{justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.choices button{min-height:40px;font-size:.92rem}
+#split{font-size:.94rem;color:var(--ink);font-weight:800}
+section,footer{margin-top:30px;border-top:1px solid var(--line);padding-top:20px}
+.variants{justify-content:space-between;flex-wrap:wrap;gap:10px}
+.variants label{display:flex;align-items:center;gap:10px}
+#strip{display:grid;gap:14px;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));margin-top:16px;align-items:start}
+#strip[data-n="2"]{max-width:510px}
+#strip[data-n="3"]{max-width:810px}
+#strip[data-n="12"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+#strip[data-n="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sample{display:grid;text-align:center;padding:8px 8px 4px;border:0;border-radius:0;position:relative;transition:transform .18s cubic-bezier(.16,1,.3,1)}
+.sample:hover{transform:translateY(-3px);background:var(--paper)}
+.sample b{font-size:clamp(1.19rem,2vw,1.62rem);overflow-wrap:anywhere;line-height:1.25;margin-top:5px}
+.sample small{font-size:.82rem;font-weight:800;line-height:1.5;margin:5px 1px;overflow-wrap:anywhere}
+.sample[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:2px}
+.sample[aria-pressed=true]:focus-visible{outline-width:4px;outline-offset:4px}
+#compareHint{font-size:.93rem;margin-top:5px}
+footer p,details p{max-width:80ch;margin:7px 0}
+footer .line{justify-content:flex-start;gap:12px 20px}
+footer .line strong{font-weight:900}
+details{margin-top:13px}
+summary{width:fit-content;padding:5px 0}
+summary:hover{color:var(--press);text-decoration:underline}
+pre,code{overflow-wrap:anywhere;white-space:pre-wrap;color:var(--soft);font-size:.83rem}
+#status{color:var(--ink);padding:15px 0;font-weight:800}
+@media(max-width:960px){
+  body{padding:20px}
+  .edit{grid-template-columns:minmax(235px,34%) minmax(0,1fr);gap:25px}
+  figure{padding:9px 9px 4px}
+  figcaption{flex-wrap:wrap;gap:2px 8px}
+  #caption{font-size:1.55rem}
+  figcaption small{font-size:.8rem}
+  .submit button{padding:0 14px}
+  #fields{gap:10px}
+  select,input{padding-inline:7px}
+  .seed{gap:8px;flex-wrap:wrap}
+  .seed label{flex:1 0 190px}
+  #save{padding-inline:0}
+  #strip{gap:10px}
+  .sample{padding:6px 6px 3px}
+  .sample b{font-size:1.16rem}
+  #strip[data-n="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  body{padding:16px 16px 42px}
+  header{gap:8px;padding-bottom:12px}
+  h1{font-size:1.42rem}
+  h2{font-size:1.12rem}
+  header>svg{width:36px}
+  #language{margin-left:auto}
+  header p{display:none}
+  main{margin-top:17px}
+  .edit{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+  figure{width:min(77%,310px);align-self:center}
+  #caption{font-size:1.58rem}
+  .variants{gap:12px}
+  .variants label{flex:1 0 100%}
+  #axis{flex:1}
+  #fields{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:13px}
+  .seed label{flex:1 0 170px}
+  .seed{gap:5px 10px}
+  section,footer{margin-top:22px;padding-top:16px}
+  #strip,#strip[data-n="8"],#strip[data-n="12"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #strip[data-n="12"],#strip[data-n="8"],#strip[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #strip[data-n="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sample b{font-size:clamp(1.08rem,4.6vw,1.58rem)}
+  .sample small{font-size:.78rem}
+  textarea{font-size:1rem;padding:9px}
+  .choices{margin-top:7px}
+}
+@media(max-width:400px){
+  body{padding-inline:12px}
+  h1{font-size:1.15rem}
+  header>svg{width:30px}
+  #language{padding-inline:10px}
+  .submit{display:grid;gap:7px}
+  .submit button{min-height:44px}
+  #fields{gap:8px}
+  #strip{gap:9px}
+  .sample{padding:5px}
+  .sample b{font-size:1rem}
+  .seed button{padding-inline:9px}
+  #save{min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.sample:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+<!--CAT-->
+<h1>Studio Cats <span>Fusion</span></h1>
+<p id="localStatus" data-t="local">Без сети и кошелька</p>
+<button type="button" id="language" lang="en" disabled>EN</button>
+</header>
+<noscript>Для локального запуска модели включите JavaScript. Enable JavaScript to run this model offline.</noscript>
+<p id="status" role="status">Загружаю модель из файла…</p>
+<main id="lab" hidden>
+<div class="edit">
+<figure>
+<img id="picture" alt="">
+<figcaption><span id="caption"></span><small id="size"></small></figcaption>
+</figure>
+<fieldset id="studio">
+<div class="line">
+<label for="request" data-t="request"></label>
+<small id="length"></small>
+</div>
+<div class="submit">
+<textarea id="request" rows="2" aria-describedby="hint error" spellcheck="false" autocapitalize="sentences"></textarea>
+<button type="button" id="apply" class="primary" data-t="apply"></button>
+</div>
+<p id="hint"><small data-t="hint"></small></p>
+<p id="error" role="alert" hidden></p>
+<div id="fields"></div>
+<div class="seed">
+<label><span data-t="seed"></span>
+<input id="seed" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="21" aria-describedby="error"></label>
+<button type="button" id="shuffle" data-t="shuffle"></button>
+<a id="save" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-t="save"></span></a>
+</div>
+<div class="choices">
+<p id="split" role="status"></p>
+<button type="button" id="other" data-t="other"></button>
+</div>
+</fieldset>
+</div>
+<section>
+<div class="variants">
+<h2 data-t="heading"></h2>
+<label><span data-t="compare"></span><select id="axis"></select></label>
+</div>
+<p id="compareHint"></p>
+<div id="strip"></div>
+</section>
+<footer>
+<div class="line">
+<h2>TON Sandbox</h2>
+<button type="button" id="replay" data-t="replay"></button>
+</div>
+<p id="bill" class="num"></p>
+<p data-t="simulation"></p>
+<details>
+<summary data-t="how"></summary>
+<p data-t="explain"></p>
+<p data-t="limit"></p>
+<p data-t="seedNote"></p>
+<p id="scope"></p>
+<p><strong data-t="weights"></strong><br><code id="modelHash"></code></p>
+<p><strong data-t="image"></strong><br><code id="imageHash"></code></p>
+</details>
+<details>
+<summary data-t="licenses"></summary>
+<!--LICENSES-->
+</details>
+</footer>
+</main>
+<script type="application/json" id="data">/*WEIGHTS*/</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

@@ -52,7 +52,8 @@ function encodeQueue(queue) {
   return dict;
 }
 
-async function collection(owner, gen, mintPrice = price, metadata = {name:"Studio Cats | TON Sandbox"}) {
+async function collection(owner, gen, mintPrice = price, metadata = {name:"Studio Cats | TON Sandbox"}, source = {}) {
+  const compileFile = source.compile ?? compile;
   const fields = Dictionary.empty(
     Dictionary.Keys.BigUint(256),
     Dictionary.Values.Cell(),
@@ -62,16 +63,16 @@ async function collection(owner, gen, mintPrice = price, metadata = {name:"Studi
   }
   const meta = beginCell().storeUint(0, 8).storeDict(fields).endCell();
   const queue = encodeQueue(
-    JSON.parse(fs.readFileSync(path.join(__dirname, "queue.json"), "utf8")),
+    source.queue ?? JSON.parse(fs.readFileSync(path.join(__dirname, "queue.json"), "utf8")),
   );
   return {
-    code: await compile("Collection"),
+    code: await compileFile("Collection"),
     data: beginCell()
       .storeAddress(owner)
       .storeAddress(gen)
       .storeUint(0, 64)
       .storeCoins(mintPrice)
-      .storeRef(await compile("Item"))
+      .storeRef(await compileFile("Item"))
       .storeRef(beginCell().storeRef(meta).storeDict(queue))
       .storeUint(0, 32) // acknowledged items
       .storeBit(0)

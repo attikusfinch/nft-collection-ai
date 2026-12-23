@@ -1,0 +1,13 @@
+{
+  "model": "ee93a4b6eab20e374aa9c5f1cc62ebbe3b6dd7c401840c14ed9e3911518ed123",
+  "code": "4690bd0a1e12cfcef187f2de8a740022631936c754eeffe54048632ab1e92c90",
+  "denied": 32,
+  "refunded": 20,
+  "normal": "0.79504088",
+  "raised": "1.511700935",
+  "retryAt": 1200,
+  "limit": 3840,
+  "transfer": true,
+  "lateDelivery": true,
+  "standalone": true
+}
