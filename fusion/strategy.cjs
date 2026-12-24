@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {beginCell}=require('@ton/core');
 const {tree,stats}=require('../turbo/model.cjs');
-const {certify,compile:compileMatrix,seq,embedding}=require('./kernel.cjs');
+const {wardrobeGroups,certify,compile:compileMatrix,seq,embedding}=require('./kernel.cjs');
 const {grid,packGroup,stitch,biasLoader,storeBias,fitFour}=require('./grid.cjs');
 const {raster}=require('./raster.cjs');
 const {combine:combineTables}=require('./combine.cjs');
@@ -30,6 +30,12 @@ ${model.viewCodes===4?`
 fun viewCode(seed:int):int {
     val x=digest(beginCell().storeUint(seed,64).endCell().beginParse());
     return ((x>>248)>=${cut}?1:0)+(((x>>240)&255)>=${cut}?2:0);
+}` : ''}
+${model.coatCodes===4?`
+// Bytes 2 and 3 choose one of the four cats of the ordered coat.
+fun coatCode(seed:int):int {
+    val x=digest(beginCell().storeUint(seed,64).endCell().beginParse());
+    return (((x>>232)&255)>=${cut}?1:0)+(((x>>224)&255)>=${cut}?2:0);
 }` : ''}
 fun latent(seed:int):array<int> {
     val low=${half(0)};
@@ -116,6 +122,7 @@ function plan(model,options={}) {
     fields[5]='(job.attrs>>14)&1';
   }
   const codes=model.viewCodes??1;
+  if(model.coatCodes>1)fields[0]='(((job.attrs>>6)&3)*4+coatCode(job.seed))';
   if(codes>1)fields[3]='(((job.attrs>>8)&7)*4+viewCode(job.seed))';
   const routed=new Map();
   function program(p) {
@@ -149,7 +156,7 @@ function plan(model,options={}) {
     // another input once at compile time. The whole sum is a certified
     // unsigned 16-bit value, so this never borrows or carries across sites.
     const n=p.selected.length;
-    const layout=l.wardrobe?[[0,4],[4,12],[16,8],[24,20],[44,8],[52,2]].map((g,i)=>[...g,fields[i]]):
+    const layout=l.wardrobe?wardrobeGroups(l).map((g,i)=>[...g,fields[i]]):
       [[0,4,fields[0]],[4,8,fields[1]],[12,8,fields[2]]];
     if(!l.wardrobe&&l.views)layout.push([20,5*codes,fields[3]]);
     if(!l.wardrobe&&l.extra)layout.push([20+5*codes,4,fields[4]],[24+5*codes,3,fields[5]]);

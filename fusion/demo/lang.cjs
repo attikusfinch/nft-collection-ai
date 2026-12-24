@@ -1,5 +1,5 @@
 const ru={
-  caption:'Кто попадётся?',issue:'Выпустить NFT',again:'Ещё котёнок',busy:'Рисуем…',
+  caption:'Кто внутри?',wish:year=>['С Новым',year+' годом!'],issue:'Выпустить NFT',again:'Ещё котёнок',busy:'Распаковываем…',
   notice:'Бесплатное демо. Картинку можно скачать. NFT в сети не выпускается.',
   customize:'Настроить',hide:'Скрыть настройки',reset:'Сбросить всё',random:'Случайно',
   names:['Окрас','На голове','Фон','Ракурс','На шее','Стиль'],
@@ -15,7 +15,7 @@ const ru={
   drawError:'Не удалось нарисовать котёнка. Попробуйте ещё раз.',loading:'Загрузка…'
 };
 const en={
-  caption:'Who’s in there?',issue:'Mint NFT',again:'Another kitten',busy:'Drawing…',
+  caption:'Who’s inside?',wish:year=>['Happy New','Year '+year+'!'],issue:'Mint NFT',again:'Another kitten',busy:'Unwrapping…',
   notice:'Free demo. You get an image. No NFT is minted on TON.',
   customize:'Customize',hide:'Hide settings',reset:'Reset all',random:'Random',
   names:['Coat','Headwear','Setting','View','Neckwear','Style'],

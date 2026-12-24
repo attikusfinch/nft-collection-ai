@@ -82,7 +82,8 @@ async function mint(ctx,text,index=0) {
   assert.equal(supply.readNumber(),index+1);
   assert.equal(supply.readNumber(),3840);
   const after=(await bc.getContract(addr)).accountState.state.data;
-  assert.equal(after.refs.length,2);
+  // Settings, weights and, from SCF6 on, the ledger of taken combinations.
+  assert.equal(after.refs.length,model.model.wardrobe?3:2);
   assert(after.refs[0].equals(model.cfg));
   assert(after.refs[1].equals(model.ready.refs[1]));
   const trace=transactions.slice(1,-2);

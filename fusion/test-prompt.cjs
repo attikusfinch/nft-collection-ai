@@ -5,10 +5,10 @@ const wardrobe=process.argv.includes('--wardrobe');
 const {words,parse,resolve,describe,factors,russian}=require('./words.cjs').catalog(wardrobe);
 const {lexicon}=require('./lexicon.cjs');
 const src=`import "Prompt"
-get fun sample(txt:cell,dict:cell):int {return parsePrompt(txt.beginParse(),dict,true);}
+get fun sample(txt:cell,dict:cell):int {return parsePrompt(txt.beginParse(),dict,true,${wardrobe});}
 get fun complete(prompt:int,seed:int,angle:int):int {
     val view=(prompt>>12)&15;
-    return completePrompt(prompt,seed,${wardrobe})|((view==5?angle:view)<<8);
+    return completePrompt(prompt,seed)|((view==5?angle:view)<<8);
 }
 fun onInternalMessage() {}
 `;
@@ -22,7 +22,7 @@ async function main(){
     if (!raw) {
       try {
         const [a,b,c,d,e,f]=parse(t,true);
-        expected=(f<<20)|(e<<16)|((d<0?5:d)<<12)|((a<0?4:a)<<8)|(b<<4)|(c<0?8:c);
+        expected=((f<0?3:f)<<20)|((e<0?15:e)<<16)|((d<0?5:d)<<12)|((a<0?4:a)<<8)|((b<0?15:b)<<4)|(c<0?8:c);
       } catch {}
     }
     const input=raw??beginCell().storeBuffer(Buffer.from(t)).endCell();
@@ -51,10 +51,18 @@ async function main(){
     ['A '.repeat(17)+' '.repeat(73)+'CROWN', [-1,1,-1,-1,0,0]],
   ];
   if(wardrobe) {
-    for(const [,ids] of positive)ids[5]=Number(ids[5]===2);
+    // Traits which the text leaves out stay open here.
+    for(const [t,ids] of positive) {
+      const named=re=>re.test(t.toLowerCase());
+      if(ids[1]===0&&!named(/без аксессуаров/))ids[1]=-1;
+      if(ids[4]===0&&!named(/без аксессуаров/))ids[4]=-1;
+      ids[5]=named(/фото/)?1:named(/3d|3д/)?0:-1;
+    }
+    for(const t of ['','кот','a cute kitten'])positive.push([t,[-1,-1,-1,-1,-1,-1]]);
+    positive.push(['открытая шея',[-1,-1,-1,-1,0,-1]],['none crown',[-1,1,-1,-1,0,-1]]);
     positive.push(['Рыжий кот в венке с жемчугом, рисунок мультфильм',[2,9,-1,-1,4,0]],
       ['кот в цилиндре с сердечком фото',[-1,10,-1,-1,7,1]],
-      ['black cat in a green beanie with a bandana',[1,11,-1,-1,5,0]],
+      ['black cat in a green beanie with a bandana',[1,11,-1,-1,5,-1]],
       ['silver santa with lei cartoon',[3,8,-1,-1,6,0]]);
     for(const t of ['heart scarf','wreath headphones','photo cartoon','без аксессуаров бандана']) {
       assert.throws(()=>parse(t,true));
@@ -65,11 +73,11 @@ async function main(){
     assert.deepEqual(parse(t,true),labels,t);
     await test(t);
     const req=(await run('sample',[beginCell().storeBuffer(Buffer.from(t)).endCell(),vocab])).reader.readNumber();
-    for(const seed of [0n,17179893760n,(1n<<64n)-1n]){
+    if(!wardrobe)for(const seed of [0n,17179893760n,(1n<<64n)-1n]){
       const angle=Number(seed%5n);
       const [a,b,c,d,e,f]=resolve(labels,seed,angle);
       const {reader}=await run('complete',[req,seed,angle]);
-      assert.equal(reader.readNumber(),(f<<(wardrobe?14:13))|(e<<11)|(d<<8)|(a<<6)|((b&7)<<3)|((b&8)<<12)|c);
+      assert.equal(reader.readNumber(),(f<<13)|(e<<11)|(d<<8)|(a<<6)|(b<<3)|c);
     }
   }
   for (const t of ['blacK cat','кот в пальто','стиль','кот в городе','кот в белой короне',

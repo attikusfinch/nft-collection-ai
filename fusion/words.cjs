@@ -24,6 +24,8 @@ if(wardrobe) {
   russian[4].push('жемчуг','бандана','леи','сердце');
   factors[5]=['illustration','photo'];
   russian[5]=['иллюстрация','фото'];
+  // Every trait left out is drawn by the contract, so "nothing" needs a name.
+  russian[4][0]='открытая шея';
 }
 const aliases = [
   'белый белая белое белого белую белоснежный белоснежная беленький беленькая white',
@@ -94,6 +96,7 @@ const additions = wardrobe ? [
   'сердце сердечко сердцем сердечком кулон кулоном кулоне heart pendant',
 ] : [];
 if(wardrobe) {
+  more[0]+=' открытая открытой';
   more[4]+=' '+more[5];
   more[5]=more[6];
   more[6]='';
@@ -108,10 +111,11 @@ for (const [i,group] of [...aliases, filler, ...roles, 'без without', 'акс
 // Match TVM case folding exactly. Unicode case mapping outside the
 // accepted alphabet (e.g. U+212A Kelvin sign) can turn invalid bytes into words.
 const clean=s=>s.replace(/[A-ZА-ЯЁ]/g,c=>c.toLowerCase()).replaceAll('ё','е');
+// In the wardrobe edition -1 marks every trait the contract will draw.
 function parse(s,extra=false) {
   if (typeof s!=='string' || new TextEncoder().encode(s).length>112) throw Error('Длина запроса до 112 байт');
   const tokens=clean(s).split(/[\x09\x0a\x0d ,.!?:;\-]+/).filter(Boolean);
-  if (!tokens.length || tokens.length>18) throw Error('В запросе должно быть от 1 до 18 слов');
+  if (!tokens.length && !wardrobe || tokens.length>18) throw Error('В запросе должно быть от 1 до 18 слов');
   const out=extra?[-1,-1,-1,-1,-1,-1]:[-1,-1,-1,-1];
   let flags=0, any=false, modifier=0;
   for (const t of tokens) {
@@ -140,17 +144,20 @@ function parse(s,extra=false) {
     if ((flags&192)!==192 || out[1]>0 || out[4]>0) throw Error('Неоднозначное отрицание');
     any=true;
     out[1]=0;
+    if (wardrobe) out[4]=0;
   }
-  if (!any) throw Error('Нужен хотя бы один известный признак');
+  if (!any && !wardrobe) throw Error('Нужен хотя бы один известный признак');
   if ((flags&2) && ![3,4,5,7,8,10,11].includes(out[1])) throw Error('Уточните вид шляпы');
   const places=[7,4,5,2];
   for (let i=0;i<4;i++) if ((flags&(4<<i)) && out[2]!==places[i]) throw Error('Уточните окружение');
+  if (wardrobe) return out;
   if (out[1]<0) out[1]=0;
   if (extra && out[4]<0) out[4]=0;
   if (extra && out[5]<0) out[5]=0;
   return out;
 }
 function resolve(parsed,seed,angle) {
+  if (wardrobe) throw Error('The edition ledger picks open traits');
   const out=parsed.slice();
   const bits=BigInt(seed);
   if (bits<0n||bits>0xffffffffffffffffn) throw Error('seed');
@@ -170,8 +177,8 @@ function describe(labels,lang='ru') {
   const parts=labels.map((id,i)=>names[i][id]);
   if (lang==='ru' && parts[5]==='иллюстрация' && new TextEncoder().encode(parts.join(' ')).length>112) parts[5]='рисунок';
   if (lang==='ru' && parts[5]==='мультфильм') parts[5]='мультик';
-  if (lang==='ru' && wardrobe && parts[5]==='рисунок' && new TextEncoder().encode(parts.join(' ')).length>112) parts[5]='';
-  if (lang!=='ru' && parts[4]==='none') parts[4]='';
+  if (lang==='ru' && wardrobe && parts[5]==='рисунок' && new TextEncoder().encode(parts.join(' ')).length>112) parts[3]=parts[3].replace('с наклоном','наклон');
+  if (lang!=='ru' && !wardrobe && parts[4]==='none') parts[4]='';
   return parts.filter(Boolean).join(' ');
 }
 return {words,parse,resolve,describe,factors,russian};

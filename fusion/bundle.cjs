@@ -34,13 +34,13 @@ function pack(compiled,network=fixture) {
     code:root(init.code),itemCode:root(item),ready:root(ready),config:root(config),metadata,
     model:model.meta.sha256,price:fromNano(budget.price),itemFunding:fromNano(budget.item),
     gas:budget.gas,steps:budget.steps,deploy:fromNano(DEPLOY_VALUE),perPage:fromNano(PAGE_VALUE),
-    size,count:segments.length,batches:batches(uploads).map(xs=>xs.length),
+    size,unique:!!model.wardrobe,count:segments.length,batches:batches(uploads).map(xs=>xs.length),
     offsets,sha256:digest(bytes)};
   return {manifest,bytes};
 }
 
 function decode(manifest,bytes) {
-  const {network,stateInit,offsets,count}=manifest;
+  const {network,stateInit,offsets,count,unique}=manifest;
   assert.equal(manifest.format,'studio-cats-fusion-v1');
   assert(['-3','-239',fixture].includes(network));
   assert.equal(manifest.config,root(config));
@@ -62,7 +62,7 @@ function decode(manifest,bytes) {
   const s=init.data.beginParse();
   assert.equal(s.loadUint(16),0);
   const first=s.loadUintBig(256);
-  assert(initial(cfg,[],first,0).equals(init.data));
+  assert(initial(cfg,[],first,0,{unique}).equals(init.data));
   let expected=first;
   const pages=[],uploads=[];
   for(let i=0;i<count;i++) {
@@ -80,7 +80,7 @@ function decode(manifest,bytes) {
     uploads.push(body);
   }
   assert.equal(expected,0n);
-  assert.equal(root(initial(cfg,pages,0n,count)),manifest.ready);
+  assert.equal(root(initial(cfg,pages,0n,count,{unique})),manifest.ready);
   const groups=batches(uploads);
   assert.deepEqual(groups.map(group=>group.length),manifest.batches);
   return {to,init,owner,groups};

@@ -1,7 +1,9 @@
 // UTF-8, Latin and Cyrillic. Word keys are literal, bounded, nonzero bytes.
 // Return -1 for a malformed, unknown or conflicting request. Indices 4 and
 // 8 in the coat and backdrop slots represent an unspecified factor.
-fun parsePrompt(input:slice,vocab:cell,extra:bool):int {
+// With "open" set, headwear, neckwear and style may also stay unspecified
+// (15, 15 and 3), and a request without any trait is a fully random draw.
+fun parsePrompt(input:slice,vocab:cell,extra:bool,open:bool=false):int {
     var s=input;
     if (s.remainingBitsCount()>896 || (s.remainingBitsCount()&7)!=0 || s.remainingRefsCount()!=0) {
         return -1;
@@ -92,24 +94,24 @@ fun parsePrompt(input:slice,vocab:cell,extra:bool):int {
     if ((flags&192)!=0) {
         if ((flags&192)!=192 || (gear!=15 && gear!=0) || (neck!=15 && neck!=0)) {return -1;}
         gear=0;
+        if (open) {neck=0;}
     }
-    if (coat==4 && gear==15 && world==8 && view==5 && neck==15 && style==3) {return -1;}
-    if (gear==15) {gear=0;}
+    if (!open && coat==4 && gear==15 && world==8 && view==5 && neck==15 && style==3) {return -1;}
+    if (gear==15 && !open) {gear=0;}
     if ((flags&2)!=0 && gear!=3 && gear!=4 && gear!=5 && gear!=7 && gear!=8 && gear!=10 && gear!=11) {return -1;}
     if ((flags&4)!=0 && world!=7) {return -1;}
     if ((flags&8)!=0 && world!=4) {return -1;}
     if ((flags&16)!=0 && world!=5) {return -1;}
     if ((flags&32)!=0 && world!=2) {return -1;}
-    if (neck==15) {neck=0;}
-    if (style==3) {style=0;}
+    if (neck==15 && !open) {neck=0;}
+    if (style==3 && !open) {style=0;}
     return (style<<20)|(neck<<16)|(view<<12)|(coat<<8)|(gear<<4)|world;
 }
 
-fun completePrompt(request:int,seed:int,wardrobe:bool=false):int {
+fun completePrompt(request:int,seed:int):int {
     val coat=(request>>8)&15;
     val world=request&15;
-    val high=wardrobe ? (((request>>20)<<14)|(((request>>16)&7)<<11)|(((request>>7)&1)<<15))
-                       : (((request>>20)<<13)|(((request>>16)&3)<<11));
+    val high=((request>>20)<<13)|(((request>>16)&3)<<11);
     return high|((coat==4 ? (seed>>12)&3 : coat)<<6) | (((request>>4)&7)<<3) |
         (world==8 ? (seed>>14)&7 : world);
 }

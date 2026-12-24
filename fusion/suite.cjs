@@ -22,6 +22,7 @@ run('model');
 run('model',wardrobe);
 run('test-base');
 run('test-wardrobe',...(quick?[]:['--full']));
+run('test-unique');
 run('test-prompt','--wardrobe',quick?'--quick':'--all');
 run('test-bundle',wardrobe);
 run('test-clamp',...(quick?[]:['--full']));

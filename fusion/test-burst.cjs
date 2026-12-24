@@ -98,7 +98,7 @@ async function burst(src) {
   }
   assert.deepEqual(await supply(),[capacity,capacity,3840]);
   const after=(await bc.getContract(addr)).accountState.state.data;
-  assert(after.refs.length===2 && after.refs[0].equals(model.cfg));
+  assert(after.refs.length===(model.model.wardrobe?3:2) && after.refs[0].equals(model.cfg));
   assert(after.refs[1].equals(model.ready.refs[1]));
   let paid=0n,items=0n,excess=0n;
   const seen=new Set(),outputs=[];

@@ -10,6 +10,11 @@ const {split}=require('./coupled.cjs');
 const seq = (n, fn) => Array.from({length:n}, (_,i) => fn(i));
 const min = xs => Math.min(...xs), max = xs => Math.max(...xs);
 const signs = 32768n*R16;
+// Word columns of the six traits as [offset, count].
+function wardrobeGroups(l) {
+  let start=0;
+  return [4*(l.coatCodes??1),12,8,20,8,2].map(n=>[(start+=n)-n,n]);
+}
 function certify(l, intervals) {
   if(l.bank) {
     assert(!intervals,'choose a matrix before requesting per-row bounds');
@@ -18,7 +23,7 @@ function certify(l, intervals) {
       minDot:min(proofs.map(p=>p.minDot)),maxDot:max(proofs.map(p=>p.maxDot))};
   }
   const stem = l.name === 'stem', n = l.rows, p = l.side*l.side;
-  const groups=l.wardrobe?[[0,4],[4,12],[16,8],[24,20],[44,8],[52,2]]:[[0,4],[4,8],[12,8]];
+  const groups=l.wardrobe?wardrobeGroups(l):[[0,4],[4,8],[12,8]];
   const width=5*(l.viewCodes??1);
   if(!l.wardrobe&&l.views)groups.push([20,width]);
   if(!l.wardrobe&&l.extra)groups.push([20+width,4],[24+width,3]);
@@ -300,4 +305,4 @@ function embedding(l, rows, phase, token) {
   const s=l.side,sites=locations(s,phase,l.laneOrder);
   return rows.map(j=>pack(sites.map(r=>l.b[(token*l.rows+j)*s*s+r])));
 }
-module.exports={tile,certify,compile,plane,embedding,order,seq,normalize,constants,clampFlags};
+module.exports={wardrobeGroups,tile,certify,compile,plane,embedding,order,seq,normalize,constants,clampFlags};

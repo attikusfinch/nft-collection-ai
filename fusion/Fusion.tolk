@@ -2,6 +2,7 @@ import "network"
 import "Parameters"
 import "Metadata"
 import "Prompt"
+import "Ledger"
 import "@stdlib/gas-payments"
 import "Fees"
 
@@ -26,6 +27,7 @@ struct Collection {
     cfg: Cell<Config>
     pages: Pages
     orders: map<uint12,Order>
+    taken: Taken
 }
 
 fun state():Collection {return Collection.fromCell(contract.getData());}
@@ -146,7 +148,7 @@ fun onInternalMessage(in:InMessage) {
     if (op==0x4d494e54) {
         if(i>=EDITION_SIZE){decline(in.senderAddress,406);return;}
         if(outstanding>=MAX_JOBS){reply(in.senderAddress,beginCell().endCell());return;}
-        val parsed=parsePrompt(s,cfg.lexicon,HAS_EXTRA);
+        val parsed=parsePrompt(s,cfg.lexicon,HAS_EXTRA,HAS_WARDROBE);
         if(parsed<0){decline(in.senderAddress,404);return;}
         random.initialize();
         // Index bits prevent seed reuse in the entire edition. The buyer
@@ -154,8 +156,10 @@ fun onInternalMessage(in:InMessage) {
         val seed=(random.range(1<<52)<<12)|i;
         val view=(parsed>>12)&15;
         if (!HAS_VIEW && view!=5) {decline(in.senderAddress,404);return;}
-        val angle=HAS_VIEW ? (view==5 ? random.range(5) : view) : 0;
-        val attrs=completePrompt(parsed,seed,HAS_WARDROBE)|(angle<<8);
+        val angle=HAS_VIEW && !HAS_WARDROBE ? (view==5 ? random.range(5) : view) : 0;
+        val attrs=HAS_WARDROBE ? claim(mutate root.taken,parsed) : completePrompt(parsed,seed)|(angle<<8);
+        // Nothing has been stored yet. A sold combination costs only fees.
+        if(attrs<0){decline(in.senderAddress,411);return;}
         order={buyer:in.senderAddress,attrs,seed,updated:0,job:null};
         root.next+=1;
     } else {
@@ -205,4 +209,5 @@ get fun royalty_params():(int,int,address) {return (5,100,state().cfg.load().own
 get fun is_pending(index:int):bool {
     return index>=0 && index<EDITION_SIZE && state().orders.exists(index as uint12);
 }
-get fun get_prompt(txt:cell):int {return parsePrompt(txt.beginParse(),state().cfg.load().lexicon,HAS_EXTRA);}
+get fun get_prompt(txt:cell):int {return parsePrompt(txt.beginParse(),state().cfg.load().lexicon,HAS_EXTRA,HAS_WARDROBE);}
+get fun is_taken(attrs:int):bool {return isTaken(state().taken,attrs);}

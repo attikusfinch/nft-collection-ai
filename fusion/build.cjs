@@ -8,11 +8,13 @@ const {plan}=require('./strategy.cjs');
 const {lexicon}=require('./lexicon.cjs');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const {expression,pricing,params}=require('./fees.cjs');
-function initial(cfg,pages,expected,n,next=0,minted=0) {
+function initial(cfg,pages,expected,n,{next=0,minted=0,unique=false}={}) {
   assert(minted<=next && next<=3840);
-  return beginCell().storeUint(n,16).storeUint(expected,256)
+  const data=beginCell().storeUint(n,16).storeUint(expected,256)
     .storeUint(next,12).storeUint(minted,12).storeRef(cfg)
-    .storeDict(dictionary(pages)).storeBit(0).endCell();
+    .storeDict(dictionary(pages)).storeBit(0);
+  if(unique)data.storeBit(0); // No combination has been taken
+  return data.endCell();
 }
 async function build(owner=LOCAL_ADMIN,src,options={}) {
   assert(Address.isAddress(owner) && owner.workChain===0 && owner.hash.some(Boolean));
@@ -21,6 +23,7 @@ async function build(owner=LOCAL_ADMIN,src,options={}) {
   const spec=plan(model,options);
   const files={...spec.files,
     'Metadata.tolk':read('Metadata.tolk'),'Prompt.tolk':read('Prompt.tolk'),
+    'Ledger.tolk':read(model.wardrobe?'Unique.tolk':'Open.tolk'),
     'Parameters.tolk':params(budget),
     'Fees.tolk':'import "@stdlib/gas-payments"\nimport "network"\nimport "Parameters"\n'+expression
   };
@@ -35,8 +38,9 @@ async function build(owner=LOCAL_ADMIN,src,options={}) {
   const cfg=beginCell().storeAddress(owner).storeRef(item).storeRef(profile).storeRef(lexicon(model.wardrobe)).endCell();
   const {pages,steps,stages}=spec;
   const {hash,uploads}=uploadsFor(pages);
-  const init={code,data:initial(cfg,[],hash,0)};
-  const ready=initial(cfg,pages,0n,pages.length);
+  const unique=model.wardrobe;
+  const init={code,data:initial(cfg,[],hash,0,{unique})};
+  const ready=initial(cfg,pages,0n,pages.length,{unique});
   const address=contractAddress(0,init), size=stats(ready,code);
   assert(size.cells<65536 && size.depth<512 && pages.length<1024);
   assert(uploads.every(u=>u.toBoc().length<=63000 && u.depth()<500));

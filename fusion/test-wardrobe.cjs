@@ -1,43 +1,26 @@
-// Check the new embedding layout independently of TVM and the prompt UI.
+// Check the released SCF7 model independently of TVM and the prompt UI.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {createHash}=require('node:crypto');
-const {load,hash,render}=require('./model.cjs');
+const {load,hash,render,noise}=require('./model.cjs');
 const {requests}=require('./check-images.cjs');
 const {catalog}=require('./words.cjs');
+const {coatCode}=require('./infer.cjs');
 const {certify}=require('./kernel.cjs');
 const {reference}=require('./receipts.cjs');
 const src=path.join(__dirname,'wardrobe','model.bin');
 const result=path.join(__dirname,'wardrobe','census.json');
-const old=load(),m=load(src);
+const m=load(src);
 const {parse,describe,factors}=catalog(true);
-assert(m.wardrobe && old.meta.sha256===m.meta.source);
-assert.deepEqual(m.lut,old.lut);
+assert(m.wardrobe && m.coatCodes===4 && m.viewCodes===4);
 assert.deepEqual(factors.map(a=>a.length),[4,12,8,5,8,2]);
-for(const [i,l] of m.layers.entries()) {
-  const base=old.layers[i];
-  assert.deepEqual(l.w,base.w);
-  assert.deepEqual(l.k,base.k);
-  assert.deepEqual(certify(l),m.meta.certificate[i]);
-  if(!l.words) {assert.deepEqual(l.b,base.b);continue;}
-  const n=l.rows*l.side*l.side;
-  const row=(layer,j)=>layer.b.subarray(j*n,(j+1)*n);
-  // Every original photo uses exactly the previous columns and arithmetic.
-  for(let j=0;j<44;j++)assert.deepEqual(row(l,j<12?j:j+4),row(base,j));
-  assert.deepEqual(row(l,53),row(base,46));
-  const illustration=row(l,52);
-  for(let j=0;j<n;j++) {
-    const u=base.narrow.anchor===5?1:base.narrow.units[Math.floor(j/(l.side*l.side))];
-    const mean=(row(base,44)[j]+row(base,45)[j])/2;
-    assert(illustration[j]%u===0 && Math.abs(illustration[j]-mean)<=u/2);
-  }
-}
+m.layers.forEach((l,i)=>assert.deepEqual(certify(l),m.meta.certificate[i]));
 assert.deepEqual(parse('кот в венке рисунок',true),parse('мультфильм кот в венке',true));
 assert.deepEqual(parse('cartoon cat with pearls',true),parse('kitten pearls illustration',true));
-for(let j=0;j<80;j++){
-  const a=[j%4,j%8,(j*3)%8,j%5,(j>>2)%4,2];
-  assert(render(old,a,j).equals(render(m,[...a.slice(0,5),1],j)));
-}
+// The seed picks breeds evenly, so a coat has no rare hidden variants.
+const breeds=[0,0,0,0];
+for(let i=0;i<4096;i++)breeds[coatCode(m,noise(m,i))]++;
+assert(breeds.every(n=>n>850&&n<1200),breeds.join());
 function census(){
   const seen=new Set(),digest=createHash('sha256');
   let pairs=0,count=0,longest=0;
@@ -83,6 +66,6 @@ async function main(){
       assert(Number(t.spent)<1 && t.peak<1000000);
     }
   }
-  console.log('Wardrobe verified, original photo columns and decoder preserved');
+  console.log('Wardrobe verified, breeds per 4096 seeds '+breeds.join(' '));
 }
 main().catch(e=>{console.error(e.stack.slice(0,1200));process.exitCode=1;});

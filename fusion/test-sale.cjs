@@ -32,6 +32,9 @@ async function permissions(src) {
     assert.deepEqual([r.readNumber(),r.readNumber(),r.readNumber(),r.readBigNumber()],[minted,ordered,3840,0n]);
   };
   let denied=0,refunded=0;
+  const unique=model.model.wardrobe;
+  // Open traits (-1) may take any value. The others are exact.
+  const matches=labels=>parse(sample,model.model.extra).forEach((v,i)=>assert(v===-1||v===labels[i]));
   async function reject(who,body,exit,value=amount,to=addr){
     const state=await data(to);
     const txs=await submit(who,body,value,to);
@@ -91,14 +94,14 @@ async function permissions(src) {
     await refund(user,mintBody('black white kitten'));
     await refund(user,retry(0));
     for (const request of ['unknown','кот без очков','чёрный белый','chef pirate','up left',
-        'wizard beach books','кот в шляпе','кот в городе','а','']) {
+        'wizard beach books','кот в шляпе','кот в городе',...(unique?[]:['а',''])]) {
       await reject(other,mintBody(request),404,price);
       await refund(other,mintBody(request));
     }
     await reject(other,retry(4096),405,price);
     await reject(other,tagged(0x4d494e54).storeStringTail('crown').storeRef(Cell.EMPTY).endCell(),404,price);
     const valid=await get('get_prompt',[{type:'cell',cell:beginCell().storeStringTail(sample).endCell()}]);
-    assert.equal(valid.readNumber(),0x1342);
+    assert.equal(valid.readNumber(),unique?0x3f1342:0x1342);
     check(await submit(owner,change));
     const profile=await get('get_collection_profile');
     assert(profile.readCell().equals(text('Studio test')));
@@ -138,7 +141,7 @@ async function permissions(src) {
     bc.setConfig(config);
     await expectCount(1,1);
     const nft=await readItem(ctx,0,user.address);
-    assert.deepEqual(nft.labels,parse(sample,model.model.extra));
+    matches(nft.labels);
     const transfer=tagged(0x5fcc3d14).storeAddress(other.address).storeAddress(user.address)
       .storeBit(0).storeCoins(0).storeBit(0).endCell();
     await reject(other,transfer,401,amount,nft.item);
@@ -150,13 +153,13 @@ async function permissions(src) {
     await refund(user,retry(0));
     assert((await data()).refs[1].equals(model.ready.refs[1]));
     // Prove that the limit is applied before accepting payment for #3840.
-    const edge=initial(model.cfg,model.pages,0n,model.pages.length,3839,3839);
+    const edge=initial(model.cfg,model.pages,0n,model.pages.length,{next:3839,minted:3839,unique:model.model.wardrobe});
     await bc.setShardAccount(addr,createShardAccount({address:addr,code:model.init.code,
       data:edge,balance:toNano('2')}));
     check(await submit(user,mintBody(sample),price));
     await expectCount(3840,3840);
     const last=await readItem(ctx,3839,user.address);
-    assert.deepEqual(last.labels,parse(sample,model.model.extra));
+    matches(last.labels);
     await reject(user,mintBody(sample),406,price);
     await refund(user,mintBody(sample));
     await expectCount(3840,3840);

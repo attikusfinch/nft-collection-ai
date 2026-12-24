@@ -1,8 +1,11 @@
 const {open,draw}=require('./core.cjs');
 const {ru,en}=require('./lang.cjs');
+const {snow,watch,calm}=require('./scene.cjs');
 const $=id=>document.getElementById(id);
 let words=ru,net,busy=false,url=null,traits=null;
 let selected=[];
+// From July on, greet with the year ahead.
+const today=new Date(),year=today.getFullYear()+(today.getMonth()>5?1:0);
 const issue=$('issue'),customize=$('customize'),panel=$('settings');
 function label(i,v){
   if(v<0)return words.random;
@@ -19,7 +22,9 @@ function controls(){
     words.customize+(count?' ('+count+')':'');
   $('reset').disabled=!count;
   $('reset').textContent=words.reset;
-  $('caption').hidden=!!url;
+  $('scene').classList.toggle('busy',busy&&!url);
+  $('scene').classList.toggle('open',!!url);
+  $('print').hidden=!url;
   $('save').hidden=!url;
   $('picture').hidden=!url;
   if(url){
@@ -30,7 +35,6 @@ function controls(){
 function clear(){
   if(url)URL.revokeObjectURL(url);
   url=traits=null;
-  $('print').classList.remove('ready');
   $('save').removeAttribute('href');
   $('picture').removeAttribute('src');
   $('result').textContent='';
@@ -44,6 +48,7 @@ function translate(){
   $('language').textContent=russian?'EN':'RU';
   $('language').setAttribute('aria-label',russian?'Switch to English':'Переключить на русский');
   for(const key of ['notice','caption','licenses'])$(key).textContent=words[key];
+  words.wish(year).forEach((text,i)=>{$('wish').children[i].textContent=text;});
   $('save').querySelector('span').textContent=words.save;
   panel.setAttribute('aria-label',words.customize);
   $('fields').replaceChildren();
@@ -85,6 +90,8 @@ issue.onclick=async()=>{
   panel.hidden=true;
   clear();
   try{
+    // Let the box rustle before the synchronous inference takes the thread.
+    await new Promise(done=>setTimeout(done,calm()?0:620));
     const {y,seed}=draw(net.factors.slice(0,net.n),selected);
     const {file}=await net.run(y,seed);
     url=URL.createObjectURL(new Blob([file],{type:net.mime}));
@@ -93,8 +100,8 @@ issue.onclick=async()=>{
     await $('picture').decode();
     $('save').href=url;
     $('save').download='studio-cat-'+seed+'.'+net.suffix;
-    $('print').classList.add('ready');
-    $('print').scrollIntoView({block:'nearest'});
+    controls();
+    $('scene').scrollIntoView({block:'nearest'});
   }catch{
     clear();
     showError('drawError');
@@ -103,6 +110,9 @@ issue.onclick=async()=>{
     controls();
   }
 };
+$('gift').onclick=()=>issue.click();
+snow($('snow'));
+watch($('gift'),$('pupils'));
 async function boot(){
   translate();
   // The receipt is checked during build and tests. Leave all inference

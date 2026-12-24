@@ -3,7 +3,7 @@ const {beginCell,Cell}=require('@ton/core');
 const {probe}=require('../turbo/vm.cjs');
 const {dictionary,stats}=require('../turbo/model.cjs');
 const {load,render,noise,hash}=require('./model.cjs');
-const {viewCode}=require('./infer.cjs');
+const {coatCode,viewCode}=require('./infer.cjs');
 const {plan}=require('./strategy.cjs');
 const {snake,imageData,layout}=require('./content.cjs');
 const src=`import "network"
@@ -122,6 +122,20 @@ async function verifyViews(model) {
     for(const seed of seeds.values())await run(y,seed);
   }
   console.log('All 20 split view predictions match TVM byte for byte');
+  if(model.coatCodes!==4)return;
+  // The seed also picks one of four breeds inside each requested coat.
+  const breeds=new Map();
+  for(let i=0n;breeds.size<4;i++) {
+    assert(i<4096n);
+    const code=coatCode(model,noise(model,i));
+    if(!breeds.has(code))breeds.set(code,i);
+  }
+  for(let coat=0;coat<4;coat++) {
+    const y=preferred(model);
+    y[0]=coat;
+    for(const seed of breeds.values())await run(y,seed);
+  }
+  console.log('All 16 breeds match TVM byte for byte');
 }
 async function envelope(model, options) {
   const run=await runner(model,{compact:true,...options});
