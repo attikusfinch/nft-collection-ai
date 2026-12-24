@@ -18,7 +18,11 @@ assert.throws(()=>transaction(config,origin,{...account,chain:'-239'},6,1));
 assert.throws(()=>transaction(config,origin,account,5,1));
 assert.throws(()=>transaction(config,origin,account,1,3));
 const query=new Uint8Array([1,2,3,4,5,6,7,8]);
-let n=0;
+const random=beginCell().storeUint(0x4d494e54,32).storeBuffer(Buffer.from(query)).storeUint(255,8).endCell();
+assert.equal(order(-1,-1,query),random.toBoc({idx:false,crc32:false}).toString('base64'));
+assert.throws(()=>order(-1,1,query));
+assert.throws(()=>order(-2,-1,query));
+let n=1;
 for(let scene=0;scene<=20;scene++){
  if(scene===5) continue;
  for(let coat=-1;coat<3;coat++) {

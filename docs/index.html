@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#532d35">
 <title>Studio Cats · AI kittens on TON</title>
-<meta name="description" content="Discover Studio Cats, kitten portraits drawn on TON by Catoclizm. Choose from 20 scenes and three coats.">
+<meta name="description" content="Discover Studio Cats, kitten portraits drawn on TON by Catoclizm. Get a surprise or pick a scene and coat.">
 <meta property="og:title" content="Studio Cats · AI kittens on TON">
 <meta property="og:image" content="https://attikusfinch.github.io/nft-collection-ai/assets/icon.png">
 <link rel="icon" href="assets/cat.svg">
 <link rel="preload" as="font" crossorigin href="assets/dela-gothic-one-latin.woff2">
-<link rel="stylesheet" href="style.css?v=lights">
+<link rel="stylesheet" href="style.css?v=surprise">
 <script defer src="assets/tonconnect.js"></script>
-<script type="module" src="app.js?v=lights"></script>
+<script type="module" src="app.js?v=surprise"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -31,7 +31,6 @@
 <path d="M18 14h9m-7 44h7" stroke="#d28850" stroke-width="2.3" stroke-linecap="round"/>
 </symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-<symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c7 0 6 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 5-3h2m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol>
 </svg>
 <main>
 <section class="sky" id="gallery">
@@ -55,15 +54,23 @@
 </div>
 </div>
 <div class="action"><button class="btn blue" id="choose"><span>Connect Wallet</span></button>
+<button type="button" id="customize" aria-controls="creator" aria-expanded="false">Customize</button>
+<fieldset id="creator" hidden>
+<label><span data-t="scene">Scene</span><select id="scene"></select></label>
+<label><span data-t="coat">Coat</span><select id="coats"></select></label>
+<button type="button" id="reset" data-t="reset">Reset</button>
+</fieldset>
 <div class="mintStats">
 <div class="price"><span data-t="price">Mint price</span> <strong>10</strong><img src="assets/gram.svg" width="24" height="24" alt="GRAM"></div>
 <div class="price" id="supply" role="status"><span data-t="minted">Minted</span> <strong id="minted">—</strong> / <b id="cap">3,840</b></div>
-</div></div>
+</div>
+<p id="availability" role="status" hidden></p>
+</div>
 </section>
 <section id="how" class="paper">
 <h2 data-t="how">How it works</h2>
 <div class="steps">
-<article><b>01</b><h3 data-t="one">Choose the look</h3><p data-t="oneText"></p></article>
+<article><b>01</b><h3 data-t="one">Get a surprise</h3><p data-t="oneText"></p></article>
 <article><b>02</b><h3 data-t="two">Let TON draw</h3><p data-t="twoText"></p></article>
 <article><b>03</b><h3 data-t="three">Meet your kitten</h3><p data-t="threeText"></p></article>
 </div>
@@ -73,23 +80,10 @@
 <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
 <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
 <details><summary data-t="q5"></summary><p data-t="a5"></p></details>
-<details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+<details><summary data-t="q4"></summary><p data-t="a4"></p><a id="demo" href="fusion.html" data-t="demo">Try Fusion for free</a></details>
 </section>
 </main>
 <footer><a class="logo" href="#gallery"><img src="assets/cat.svg" width="38" height="36" alt="">Studio Cats</a><a href="admin.html" id="manage" class="btn dark"><svg><use href="#paw"/></svg><span data-t="manage">Collection admin</span></a><a href="https://github.com/attikusfinch/nft-collection-ai" target="_blank" rel="noopener">GitHub ↗</a></footer>
-<dialog id="creator" aria-labelledby="createTitle"><button class="close" data-close>×</button>
-<h2 id="createTitle" data-t="choose">Choose your cat</h2>
-<div class="fields">
-<div class="sample"><figure><img id="example" src="cats/20-2.png" width="184" height="184" alt=""><figcaption id="caption"></figcaption></figure>
-<button id="another"><svg><use href="#shuffle"/></svg><span data-t="another">Another sample</span></button></div>
-<div class="options">
-<label for="scene" data-t="scene">Scene</label><select id="scene"></select>
-<fieldset><legend data-t="coat">Coat</legend><div id="coats"></div></fieldset>
-<p data-t="note"></p>
-<button id="proceed" class="btn blue"></button>
-<p id="availability" role="status"></p>
-</div></div>
-</dialog>
 <dialog id="account" aria-labelledby="walletTitle"><button class="close" data-close>×</button><h2 id="walletTitle" data-t="wallet">Wallet</h2><p id="address"></p><button class="btn dark" id="disconnect" data-t="disconnect">Disconnect</button></dialog>
 <div id="toast" role="status" hidden></div>
 <noscript>Enable JavaScript to explore the gallery and connect a wallet.</noscript>

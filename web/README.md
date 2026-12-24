@@ -1,8 +1,10 @@
 # Studio Cats gallery
 
-GitHub Pages serves only the docs directory on main. The frontend defaults to English and supports Russian. The gallery uses 240 real samples from the trained Prism model. Four examples per theme are listed in [the seed map](../docs/cats/seeds.json). The visitor chooses a scene and optionally a coat. The contract chooses the seed.
+GitHub Pages serves only the docs directory on main. The frontend defaults to English and supports Russian. The gallery uses 240 real samples from the trained Prism model. Four examples per theme are listed in [the seed map](../docs/cats/seeds.json). The gallery photos are examples only. The default order requests a random available kitten using code 255. Customize opens a row of optional scene and coat settings without a preview. If only a coat is set, the page picks a scene from those with remaining inventory for that coat. The contract chooses the seed and handles random coats for fixed scenes.
 
-Run `npm ci`, then `node web/assets.cjs` to refresh bundled fonts and TON Connect UI. To replace the photos, build Prism first according to [its instructions](../prism/README.md) and run `node web/photos.cjs`. Run `node web/test.mjs` to check the gallery, network guard and serialization of the 80 choices against @ton/core. The landing page itself does not require a Python or Node backend.
+[The Fusion demo](../docs/fusion.html) runs independently of the wallet. It displays a mystery print until the visitor requests a local draw. Six optional traits are available under Customize. Rebuild this page with `npm run pages:fusion`.
+
+Run `npm ci`, then `node web/assets.cjs` to refresh bundled fonts and TON Connect UI. To replace the photos, build Prism first according to [its instructions](../prism/README.md) and run `node web/photos.cjs`. Run `node web/test.mjs` to check the gallery, network guard and serialization of the 81 request codes against @ton/core. The landing page itself does not require a Python or Node backend.
 
 ## Collection admin
 

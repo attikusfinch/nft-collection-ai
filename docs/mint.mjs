@@ -8,11 +8,12 @@ export function enabled(config, origin) {
 }
 
 export function order(scene, coat, query) {
-  if (!Number.isInteger(scene) || scene < 0 || scene > 20 || scene === 5 ||
+  const any=scene===-1 && coat===-1;
+  if (!Number.isInteger(scene) || (!any && scene < 0) || scene > 20 || scene === 5 ||
       !Number.isInteger(coat) || coat < -1 || coat > 2 || !(query instanceof Uint8Array) || query.length !== 8)
     throw Error('Invalid selection');
   // One ordinary TON cell, no index or CRC. Body is MINT:uint32, query:uint64, request:uint8.
-  const request = coat === -1 ? 128 + scene : scene * 3 + coat;
+  const request = any ? 255 : coat === -1 ? 128 + scene : scene * 3 + coat;
   const bytes = [0xb5,0xee,0x9c,0x72,1,1,1,1,0,15,0,0,26,0x4d,0x49,0x4e,0x54,...query,request];
   return btoa(String.fromCharCode(...bytes));
 }

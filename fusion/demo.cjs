@@ -1,4 +1,4 @@
-// Standalone comparison page. No web server, RPC, remote fonts or wallet.
+// Standalone surprise draw. No web server, RPC, remote fonts or wallet.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {buildSync}=require('esbuild');
 const {load,render,hash}=require('./model.cjs');
@@ -24,10 +24,19 @@ function page(src) {
     legalComments:'none',charset:'utf8',target:'es2021',write:false}).outputFiles[0].text;
   const embedded=JSON.stringify(payload(src));
   assert(!/<\/script/i.test(embedded+code));
+  const cat=read('../docs/assets/cat.svg');
+  const lights=read('../docs/index.html').match(/<radialGradient id="globe"[\s\S]*?<\/symbol>/)[0];
+  const lamps=[.055,.2,.345,.5,.655,.8,.945].map(x=>
+    '<i class="lamp'+(x===.5?' center':'')+'" style="--x:'+x*100+'%;--y:'+4*x*(1-x)+'" aria-hidden="true">'+
+    '<svg viewBox="0 0 50 88"><use href="#lantern"/></svg></i>').join('');
   return read('demo/lab.html')
     .replace('/*FONTS*/',()=>css)
     .replace('<!--LICENSES-->',()=>'<pre>'+licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre>')
-    .replace('<!--CAT-->',()=>read('../docs/assets/cat.svg'))
+    .replace('<!--CAT-->',()=>cat)
+    .replace('<!--SILHOUETTE-->',()=>cat.match(/<path fill="#171e2d"[^>]+>/)[0].replace('#171e2d','#15254f'))
+    .replace('<!--LIGHT-->',()=>lights)
+    .replace('<!--LAMPS-->',()=>lamps)
+    .replace('/*WALL*/',()=> 'data:image/svg+xml;base64,'+fs.readFileSync(at('../docs/assets/wall.svg')).toString('base64'))
     .replace('/*WEIGHTS*/',()=>embedded)
     .replace('/*SCRIPT*/',()=>code);
 }

@@ -16,6 +16,25 @@ export async function readSupply(config,key=''){
 }
 export function unavailable(stock,scene,coat){
   if(!stock||stock.ordered>=CAP)return true;
+  if(scene===-1)return remainingScenes(stock,coat).length===0;
   const mask=(coat===3?7n:1n<<BigInt(coat))<<BigInt(scene*3);
   return (stock.sold&mask)===mask;
+}
+
+function remainingScenes(stock,coat){
+  const available=[];
+  for(let i=0;i<=20;i++)if(i!==5&&!unavailable(stock,i,coat))available.push(i);
+  return available;
+}
+
+// Prism accepts 255 for a fully random order and 128+scene for a
+// random coat. Only a fixed coat without a scene needs a local draw.
+export function resolveOrder(stock,scene,coat){
+  if(unavailable(stock,scene,coat))throw Error('Sold out');
+  if(scene!==-1||coat===3)return [scene,coat===3?-1:coat];
+  const options=remainingScenes(stock,coat);
+  const limit=256-256%options.length;
+  let i;
+  do{i=crypto.getRandomValues(new Uint8Array(1))[0]}while(i>=limit);
+  return [options[i%options.length],coat];
 }

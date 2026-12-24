@@ -32,7 +32,23 @@ function seedNumber(s) {
   return BigInt(s);
 }
 const held = y => y[2] === (3*y[1]+2)%8;
-async function open(payload) {
+// Independent draws, including the optional "none" entries. Reject an
+// incomplete final bucket so even 5 and 12 choices are equiprobable.
+function draw(factors,selected,random=crypto) {
+  if(selected.length!==factors.length)throw Error('selection');
+  const y=selected.map((v,i)=>{
+    const n=factors[i].length;
+    if(!Number.isInteger(v)||v < -1||v>=n)throw Error('selection');
+    if(v!==-1)return v;
+    let x;
+    do{x=random.getRandomValues(new Uint32Array(1))[0];}
+    while(x>=Math.floor(2**32/n)*n);
+    return x%n;
+  });
+  const [hi,lo]=random.getRandomValues(new Uint32Array(2));
+  return {y,seed:(BigInt(hi)<<32n)|BigInt(lo)};
+}
+async function open(payload,{verify=true}={}) {
   const stream=new Blob([b64(payload.weights)]).stream().pipeThrough(new DecompressionStream('deflate'));
   const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
   if(hex(await hash(bytes))!==payload.sha256)throw Error('model checksum');
@@ -49,7 +65,7 @@ async function open(payload) {
     const file=m.spectrum?jpeg(raw,m.spectrum):webp(raw,header);
     return {file,sha256:hex(await hash(file)),y,seed:n};
   }
-  if(payload.receipt){
+  if(verify&&payload.receipt){
     const r=payload.receipt;
     const sample=await run(r.labels,r.seed);
     if(sample.sha256!==r.sha256)throw Error('W5 receipt mismatch');
@@ -69,4 +85,4 @@ function options(factors,axis,base,count=6) {
     return {y,seed};
   });
 }
-module.exports={open,held,seedNumber,MAX};
+module.exports={open,draw,held,seedNumber,MAX};

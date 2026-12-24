@@ -24,6 +24,30 @@ async function check(src,full=false) {
   const core=browser('core.cjs',globals);
   const {seedNumber,held}=core;
   const app=await core.open(packed);
+  const factors=app.factors.slice(0,app.n);
+  const any=factors.map(()=>-1);
+  const last=factors.map(group=>group.length-1);
+  let calls=0;
+  const rng={getRandomValues(a){
+    if(a.length===2)return a.fill(0xffffffff);
+    a[0]=last[calls++];
+    return a;
+  }};
+  assert.deepEqual(core.draw(factors,any,rng).y,last);
+  assert.equal(calls,app.n);
+  assert.equal(core.draw(factors,last,rng).seed,core.MAX);
+  assert.equal(calls,app.n);
+  for(let i=0;i<app.n;i++){
+    const choice=any.slice();
+    choice[i]=last[i];
+    const result=core.draw(factors,choice,{getRandomValues:a=>a.fill(0)});
+    assert.equal(result.seed,0n);
+    assert.deepEqual(result.y,choice.map(v=>Math.max(0,v)));
+  }
+  assert.throws(()=>core.draw(factors,[]));
+  assert.throws(()=>core.draw(factors,last.map(v=>v+1)));
+  assert(!standalone.includes('id="request"')&&!standalone.includes('id="seed"'));
+  assert(standalone.includes('id="settings" hidden')&&standalone.includes('id="picture" alt="" hidden'));
   const {parse,describe,options}=app;
   await assert.rejects(core.open({...packed,sha256:'0'.repeat(64)}),/model checksum/);
   await assert.rejects(core.open({...packed,receipt:{...packed.receipt,sha256:'not-matching'}}),/receipt/);

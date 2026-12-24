@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {Address,Cell,Dictionary,beginCell,contractAddress,loadStateInit} from '@ton/core';
 import {Blockchain} from '@ton/sandbox';
 import {buildPlan} from '../docs/admin-data/init.mjs';
-import {CAP,readSupply,unavailable} from '../docs/supply.mjs';
+import {CAP,readSupply,unavailable,resolveOrder} from '../docs/supply.mjs';
 
 const chain=await Blockchain.create({config:Cell.fromBoc(readFileSync('cfg.boc'))[0]});
 const owner=await chain.treasury('edition-owner'),sink=await chain.treasury('generation-sink');
@@ -85,6 +85,13 @@ const before=await supply(last);
 assert.equal(before.ordered,CAP-1);
 assert(!unavailable(before,20,2));
 assert(!unavailable(before,20,3));
+assert.deepEqual(resolveOrder(before,-1,3),[-1,-1]);
+assert.deepEqual(resolveOrder(before,-1,2),[20,2]);
+assert.deepEqual(resolveOrder(before,20,3),[20,-1]);
+assert.deepEqual(resolveOrder(before,20,2),[20,2]);
+assert(unavailable(before,-1,1));
+assert.throws(()=>resolveOrder(before,-1,0));
+assert.throws(()=>resolveOrder(null,-1,3));
 const order=await send(last,255);
 assert.equal(order.theme,62);
 assert.equal(order.index,CAP-1);
@@ -95,6 +102,7 @@ assert.equal(after.ordered,CAP);
 assert.equal(after.minted,CAP-1);
 assert.equal(after.sold,((1n<<63n)-1n)^(7n<<15n));
 assert(unavailable(after,20,3));
+assert.throws(()=>resolveOrder(after,-1,3));
 console.log('Edition OK: unique first 64, 65th denied, coat fallback, full scene, last random spot, 3841st denied, retry and pending counts');
 
 // Complete the pending final order via the test generator. Redeliver the same
