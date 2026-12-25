@@ -1,31 +1,31 @@
 {
   "tariffs": "3a31d9bbacd43dd121e0af8d68120df83744f5c1dea90b2c255b2ad973ac6b5d",
-  "code": "4690bd0a1e12cfcef187f2de8a740022631936c754eeffe54048632ab1e92c90",
+  "code": "fb9616ba063d72de7c354125a422e667a0236654dd3a20523d00eced56e3d6c8",
   "itemCode": "f606c421ad6c65a689f6072513791d81de8e0a79db878a88689a1beb8b9e6aa6",
-  "model": "ee93a4b6eab20e374aa9c5f1cc62ebbe3b6dd7c401840c14ed9e3911518ed123",
-  "ready": "0d095c926ead5f5ab7e4acdce3f6193ce5c98a5a4f5b44225598f0bad4a86b86",
+  "model": "c38e087616b274d8a85dd8cd93418f3dfd47759d057452e53951cab030c37380",
+  "ready": "24d8f7fcd9c8b73593a79eefd1db39528011b60f4e9d9cde0b1c1b9c2ba3760e",
   "state": {
-    "cells": 41788,
-    "bits": 34680960
+    "cells": 50307,
+    "bits": 42329027
   },
   "after": {
-    "cells": 41788,
-    "bits": 34680960
+    "cells": 50308,
+    "bits": 42329279
   },
   "nft": {
     "cells": 550,
-    "bits": 401600
+    "bits": 401592
   },
   "deployment": {
-    "pages": 229,
-    "signatures": 86,
-    "largest": 64069,
-    "peak": 7811,
-    "spent": "7.362241494",
-    "deployFees": "0.044832807",
-    "uploadFees": "5.291277508",
-    "fees": "5.336110315",
-    "funding": "2.026131179"
+    "pages": 268,
+    "signatures": 105,
+    "largest": 63229,
+    "peak": 8481,
+    "spent": "8.664132522",
+    "deployFees": "0.051856407",
+    "uploadFees": "6.448304318",
+    "fees": "6.500160725",
+    "funding": "2.163971797"
   },
   "mint": {
     "wallet": "W5R1",
@@ -38,52 +38,54 @@
       4,
       0
     ],
-    "seed": "622797530514022400",
-    "transactions": 17,
-    "generatorSteps": 14,
-    "gas": 10489922,
-    "peak": 923744,
+    "seed": "90947270034423808",
+    "transactions": 19,
+    "generatorSteps": 16,
+    "gas": 11668366,
+    "peak": 876396,
     "profile": [
-      731253,
-      923744,
-      824131,
-      852217,
-      855151,
-      863640,
-      678337,
-      674708,
-      674708,
-      674783,
-      674783,
-      674708,
-      674708,
-      713051
+      473701,
+      680440,
+      800000,
+      802348,
+      865948,
+      868971,
+      870654,
+      876396,
+      677143,
+      673514,
+      673514,
+      673589,
+      673589,
+      673514,
+      673514,
+      711531
     ],
-    "bound": "0.79504088",
-    "price": "0.796",
-    "spent": "0.796647936",
+    "bound": "0.873684089",
+    "price": "0.874",
+    "spent": "0.874647936",
     "walletFees": "0.000647936",
-    "fees": "0.732321286",
-    "collection": "0.021659452",
+    "fees": "0.811075693",
+    "collection": "0.020905045",
     "item": "0.042667198",
     "imageBytes": 49200,
     "format": "WebP",
     "size": 128,
     "transport": {
       "cells": 552,
-      "bits": 402308,
+      "bits": 402300,
       "depth": 140
     },
-    "sha256": "8af2bac07e0219aed5bd0ad5fb47bf84793827556085414a60da36cf1af07739",
+    "sha256": "b410da3d3bd26c9ea51957b8a8fd8839808104aadea9748ec1149b189fcd45c8",
     "depth": 138,
     "itemRead": 707,
     "collectionRead": 709
   },
   "storage": {
-    "payout": "1.047098227",
-    "rent30": "0.223120987",
+    "payout": "1.184181504",
+    "rent30": "0.268612295",
     "itemRent30": "0.002936646",
-    "collectionDays": 134,
+    "collectionDays": 111,
     "itemDays": 435
   }
 }

@@ -4,6 +4,8 @@ const {buildSync}=require('esbuild');
 const {load,render,hash}=require('./model.cjs');
 const {header}=require('./codec.cjs');
 const {fonts}=require('../turbo/demo.cjs');
+const zlib=require('node:zlib');
+const packing=require('./demo/pack.cjs');
 const festive=require('./demo/festive.cjs');
 const at=(...parts)=>path.join(__dirname,...parts);
 const read=file=>fs.readFileSync(at(file),'utf8');
@@ -16,7 +18,9 @@ function payload(src) {
     JSON.parse(read('wardrobe/upload.json')).mint;
   assert.equal(hash(render(m,receipt.labels,receipt.seed)).toString('hex'),receipt.sha256);
   assert.equal(receipt.price,m.meta.policy.price);
-  return {weights:fs.readFileSync(file).toString('base64'),sha256:m.meta.sha256,
+  const packed=packing.supported(m.raw);
+  const weights=packed?zlib.deflateSync(packing.pack(m.raw),{level:9}):fs.readFileSync(file);
+  return {weights:weights.toString('base64'),packed,sha256:m.meta.sha256,
     header:m.spectrum?'':header(m.size).toString('base64'),receipt,trial:!!src&&!m.wardrobe};
 }
 function page(src) {

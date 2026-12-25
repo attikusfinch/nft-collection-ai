@@ -24,6 +24,7 @@ from torch.nn.utils import spectral_norm as sn
 
 from breeds_data import ROOT as DATA
 from contours import contour_loss
+from coupled import expand, groups as blocks
 from detail import DetailCritic, lattice, local_edges
 from eye_loss import centers, windows
 from face_loss import PortraitCritic, portrait_pairs, proportions
@@ -33,11 +34,23 @@ from train import seams
 from vision import Vision
 from vocabulary import CACHE, HERE
 
-GROUPS = (16, 12, 8, 20, 8, 2)
+GROUPS = (16, 12, 32, 20, 8, 10)
 LABELS = (16, 12, 8, 5, 8, 2)
 OFFSETS = tuple(sum(GROUPS[:i]) for i in range(6))
 VALIDATION = 768
 MARGIN = .02
+
+
+def factored(w):
+    """Least-squares split of 48 RGB filters into 16 details and 12 colors.
+
+    The contract evaluates the 28 shared filters once, see coupled.cjs.
+    """
+    ids = blocks(w.device)
+    cube = w.view(3, 16, *w.shape[1:])
+    color = torch.stack([cube[:, ids == g].mean(1) for g in range(4)], 1)
+    detail = cube.mean(0) - color.mean(0)[ids]
+    return torch.cat((detail, color.flatten(0, 1)))
 
 
 def ste(x, y):
@@ -60,7 +73,17 @@ class Layer(nn.Module):
         self.levels = desc["levels"]
         self.top = 15 - int(math.log2(self.levels + 1))
         scale = 2. ** k
-        self.w = nn.Parameter(w.view(self.r, -1, self.d) / scale[:, None, None])
+        w = w.view(self.r, -1, self.d) / scale[:, None, None]
+        self.coupled = desc.get("growth") == 4
+        if self.coupled:
+            # Rows sharing a color filter also share the power of two, which
+            # keeps the expanded integers exactly separable.
+            ids = blocks(torch.device("cpu"))
+            lead = torch.stack([(ids == g).nonzero()[0, 0] for g in range(4)])
+            self.register_buffer("source", torch.cat((lead[ids], lead.repeat(3))))
+            self.register_buffer("block", ids.repeat(3))
+            w = factored(w)
+        self.w = nn.Parameter(w)
         self.register_buffer("mask", torch.ones_like(self.w))
         self.register_buffer("k", k)
         self.register_buffer("unit", torch.ones_like(k))
@@ -69,8 +92,12 @@ class Layer(nn.Module):
         if self.words:
             groups = list(b.split([4, 12, 8, 20, 8, 2]))
             groups[self.anchor] = groups[self.anchor] - 32768
-            # Four equal copies of each coat. Labelled data separates them.
+            # Four equal copies of each coat and world. Breed labels separate
+            # the cats, matching with the nearest seed separates the scenes.
             groups[0] = groups[0].repeat_interleave(4, 0)
+            groups[2] = groups[2].repeat_interleave(4, 0)
+            # One style column per view. Drawn eyes turn together with the head.
+            groups[5] = groups[5].repeat_interleave(5, 0)
             b = torch.cat(groups)
         else:
             b = b - 32768
@@ -79,7 +106,10 @@ class Layer(nn.Module):
     def integer(self, k=None):
         k = self.k if k is None else k
         s = 2. ** k
-        w = rounded(self.w * self.mask * s[:, None, None])
+        if self.coupled:
+            w = expand(rounded(self.w * self.mask * s[self.source, None, None]))
+        else:
+            w = rounded(self.w * self.mask * s[:, None, None])
         b = self.b * s[None, :, None]
         if not self.words:
             return w, rounded(b)
@@ -124,6 +154,8 @@ class Layer(nn.Module):
             best[take] = k
             units[take] = self.unit[take]
         assert (best > 0).all(), self.desc["name"]
+        if self.coupled:
+            best = torch.stack([best[self.block == g].min() for g in range(4)])[self.block]
         self.k, self.unit = best, units
 
     def forward(self, x, ids):
@@ -147,7 +179,7 @@ class Layer(nn.Module):
         return bounded
 
 
-def load_wardrobe(path=HERE / "wardrobe/model.bin"):
+def load_wardrobe(path=HERE / "scf6.bin"):
     buf = zlib.decompress(path.read_bytes())
     assert buf[:4] == b"SCF6"
     pos = 8 + int.from_bytes(buf[4:8], "little")
@@ -190,10 +222,12 @@ class Generator(nn.Module):
 
     @staticmethod
     def tags(y, z):
-        bit = (z[:, :4] >= 32).long()
+        bit = (z[:, :6] >= 32).long()
         ids = y + torch.tensor(OFFSETS, device=y.device)
         ids[:, 0] = 4*y[:, 0] + bit[:, 2] + 2*bit[:, 3]
+        ids[:, 2] += 3*y[:, 2] + bit[:, 4] + 2*bit[:, 5]
         ids[:, 3] += 3*y[:, 3] + bit[:, 0] + 2*bit[:, 1]
+        ids[:, 5] += 4*y[:, 5] + y[:, 3]
         return ids
 
     def forward(self, z, y):
@@ -207,7 +241,7 @@ class Generator(nn.Module):
             l.certify(margin)
 
     def density(self):
-        return [round(float((l.integer()[0] != 0).float().mean()), 3) for l in self.layers]
+        return [round(float(((l.w * l.mask).abs() * 2. ** l.k.max() >= .5).float().mean()), 3) for l in self.layers]
 
 
 @torch.no_grad()
@@ -296,11 +330,22 @@ def corpus(device, locator, strength=.7):
 def batch(data, n, low=0):
     x, y, k = data
     i = torch.randint(low, len(x), (n,), device=x.device)
+    # Mirroring splits the side pose into two views. Draw it more often to
+    # keep left and right as well trained as the other three.
+    more = torch.randint(low, len(x), (n, 4), device=x.device)
+    side = (y[more, 3] == 1).float()
+    first = more.gather(1, side.argmax(1, keepdim=True))[:, 0]
+    swap = (torch.rand(n, device=x.device) < .2) & (side.sum(1) > 0) & (y[i, 3] != 1)
+    i = torch.where(swap, first, i)
     flip = torch.rand(n, device=x.device) < .5
     a = x[i].float() / 127.5 - 1
     a = torch.where(flip[:, None, None, None], a.flip(3), a)
     t = y[i].clone()
     t[:, 3] = torch.where((t[:, 3] == 1) & flip, 2, t[:, 3])
+    # The last layer draws color at half resolution, like most video formats.
+    # The critics must not learn to spot that.
+    fine = a - F.interpolate(F.avg_pool2d(a, 2), scale_factor=2)
+    a = (a - fine + (fine * a.new_tensor([.299, .587, .114])[:, None, None]).sum(1, True)).clamp(-1, 1)
     return a.contiguous(memory_format=torch.channels_last), t, k[i]
 
 
@@ -381,13 +426,61 @@ def similar(real, fake):
     return torch.stack(terms).mean()
 
 
-def prune(net, targets, rate):
-    """Keep the strongest connections. rate runs from 0 (dense) to 1."""
-    for l, goal in zip(net.layers, targets):
+class Usage:
+    """How often each hidden pose and scene was trained lately."""
+
+    def __init__(self, device):
+        self.pose = torch.full((10, 4), .25, device=device)
+        self.scene = torch.full((8, 4), .25, device=device)
+
+    @staticmethod
+    def codes(z):
+        bit = (z >= 32).long()
+        return bit[:, 0] + 2*bit[:, 1], bit[:, 4] + 2*bit[:, 5]
+
+    def price(self, y, z):
+        a, b = self.codes(z)
+        return ((4*self.pose[5*y[:, 5] + y[:, 3], a]).clamp(.1, 4)
+                * (4*self.scene[y[:, 2], b]).clamp(.1, 4)).sqrt()
+
+    def update(self, y, z, rate=.02):
+        for table, row, code in zip((self.pose, self.scene), (5*y[:, 5] + y[:, 3], y[:, 2]), self.codes(z)):
+            seen = torch.zeros_like(table).index_put_((row, code), torch.ones_like(row, dtype=table.dtype), True)
+            table.lerp_(seen / seen.sum(1, keepdim=True).clamp(min=1),
+                        (rate*seen.sum(1, keepdim=True)).clamp(max=.5))
+
+
+def nearest(net, real, y, variant, choices, usage):
+    """Match every drawing with the closest of several seeds.
+
+    A random pairing teaches the network to average its seeds away. Here a seed
+    is only pulled toward drawings it already resembles, so layouts of one
+    request stay spread over the seeds. The breed bits are never exchanged.
+    Rarely matched variants become cheaper, and a quarter of the drawings keep
+    a random seed, so that no seed a buyer may get is left untrained.
+    """
+    n = len(y)
+    if choices == 1:
+        return net.noise(n, variant)
+    z = net.noise(n*choices, variant.repeat(choices))
+    with torch.no_grad():
+        small = F.avg_pool2d(net(z, y.repeat(choices, 1)) / 127.5 - 1, 8)
+        goal = F.avg_pool2d(real, 8).repeat(choices, 1, 1, 1)
+        far = (small - goal).square().mean((1, 2, 3)) * usage.price(y.repeat(choices, 1), z)
+        best = far.view(choices, n).argmin(0)
+        best[torch.rand(n, device=y.device) < .25] = 0
+        z = z.view(choices, n, -1)[best, torch.arange(n, device=y.device)]
+        usage.update(y, z)
+    return z
+
+
+def prune(net, targets, rate, starts=None):
+    """Keep the strongest connections. rate runs from 0 (as started) to 1."""
+    for l, goal, begin in zip(net.layers, targets, starts or [1.]*len(targets)):
         if goal >= 1:
             continue
-        keep = 1 - (1 - goal) * rate
-        score = l.w.detach().abs()
+        keep = begin - max(0., begin - goal) * rate
+        score = (l.w.detach() * l.mask).abs()
         n = max(1, int(score.numel() * keep))
         l.mask = (score >= score.flatten().kthvalue(score.numel() - n + 1).values).float()
 
@@ -428,8 +521,10 @@ def train(args):
             a.load_state_dict(saved[key])
         begin = saved["step"]
     targets = [1., *args.density]
+    starts = [float(l.mask.mean()) for l in net.layers]
     assert len(targets) == len(net.layers)
     logs, start = [], time.monotonic()
+    usage = Usage(device)
     n = args.batch
     for step in range(begin + 1, args.steps + 1):
         scale = min(1., step/200) * (.08 + .92*.5*(1 + math.cos(math.pi*step/args.steps)))
@@ -438,7 +533,7 @@ def train(args):
         real, y, variant = batch(data, n, VALIDATION)
         t = y.clone()
         t[:, 0] = 4*y[:, 0] + variant
-        z = net.noise(n, variant)
+        z = nearest(net, real, y, variant, args.choices, usage)
         fake = net(z, y).contiguous(memory_format=torch.channels_last) / 127.5 - 1
         frame = vision.frame(n, .3)
         with torch.no_grad():
@@ -480,7 +575,7 @@ def train(args):
             if step % 50 == 0:
                 a, b = args.regrow, args.pruned
                 if step >= a and args.regrow:
-                    prune(net, targets, min(1., (step - a) / max(1, b - a)))
+                    prune(net, targets, min(1., (step - a) / max(1, b - a)), starts)
                 net.certify()
                 for e, l in zip(ema.layers, net.layers):
                     e.k, e.unit, e.mask = l.k.clone(), l.unit.clone(), l.mask.clone()
@@ -523,9 +618,10 @@ if __name__ == "__main__":
     ap.add_argument("--detail", type=float, default=.4)
     ap.add_argument("--face", type=float, default=.4)
     ap.add_argument("--grid", type=float, default=6.)
+    ap.add_argument("--choices", type=int, default=6, help="Seeds tried per drawing")
     ap.add_argument("--regrow", type=int, default=3000, help="Steps with every connection allowed")
     ap.add_argument("--pruned", type=int, default=9000)
-    ap.add_argument("--density", type=float, nargs=4, default=[.34, .30, .33, 1.])
+    ap.add_argument("--density", type=float, nargs=4, default=[.34, .30, .33, .5])
     ap.add_argument("--log", type=int, default=100)
     ap.add_argument("--every", type=int, default=2000)
     train(ap.parse_args())

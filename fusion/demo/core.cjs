@@ -3,6 +3,7 @@
 const {readModel, infer, quantiles} = require('../infer.cjs');
 const {jpeg} = require('../spectral.cjs');
 const {catalog} = require('../words.cjs');
+const {unpack} = require('./pack.cjs');
 const hash = async bytes => new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
 const hex = a => Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
 function b64(s) {
@@ -50,7 +51,8 @@ function draw(factors,selected,random=crypto) {
 }
 async function open(payload,{verify=true}={}) {
   const stream=new Blob([b64(payload.weights)]).stream().pipeThrough(new DecompressionStream('deflate'));
-  const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  let bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  if(payload.packed)bytes=unpack(bytes);
   if(hex(await hash(bytes))!==payload.sha256)throw Error('model checksum');
   const m=readModel(bytes);
   if(!m.views)throw Error('Expected a model with selectable views');

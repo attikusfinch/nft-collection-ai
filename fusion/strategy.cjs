@@ -36,6 +36,11 @@ ${model.coatCodes===4?`
 fun coatCode(seed:int):int {
     val x=digest(beginCell().storeUint(seed,64).endCell().beginParse());
     return (((x>>232)&255)>=${cut}?1:0)+(((x>>224)&255)>=${cut}?2:0);
+}
+// Bytes 4 and 5 choose one of the four variants of the ordered background.
+fun worldCode(seed:int):int {
+    val x=digest(beginCell().storeUint(seed,64).endCell().beginParse());
+    return (((x>>216)&255)>=${cut}?1:0)+(((x>>208)&255)>=${cut}?2:0);
 }` : ''}
 fun latent(seed:int):array<int> {
     val low=${half(0)};
@@ -123,6 +128,10 @@ function plan(model,options={}) {
   }
   const codes=model.viewCodes??1;
   if(model.coatCodes>1)fields[0]='(((job.attrs>>6)&3)*4+coatCode(job.seed))';
+  if(model.worldCodes>1) {
+    fields[2]='((job.attrs&7)*4+worldCode(job.seed))';
+    fields[5]='(((job.attrs>>14)&1)*5+((job.attrs>>8)&7))';
+  }
   if(codes>1)fields[3]='(((job.attrs>>8)&7)*4+viewCode(job.seed))';
   const routed=new Map();
   function program(p) {
@@ -187,16 +196,21 @@ function plan(model,options={}) {
       // Pad with references to an existing column to keep the same
       // two-level load on every index, including the final partial page.
       const ids=[];
-      for(let j=0;j<group.length;j+=8) {
-        const chunk=group.slice(j,j+8);
-        while(chunk.length<8)chunk.push(chunk[0]);
-        ids.push(page(tree(chunk)));
-      }
-      const idx='(('+key+')>>3)';
+      const split=per=>seq(Math.ceil(group.length/per),i=>{
+        const chunk=group.slice(i*per,i*per+per);
+        while(chunk.length<per)chunk.push(chunk[0]);
+        return tree(chunk);
+      });
+      // Wide anchor columns may exceed one W5 message in groups of eight.
+      let roots=split(8);
+      const wide=roots.some(c=>c.toBoc().length>62000);
+      if(wide)roots=split(4);
+      for(const c of roots)ids.push(page(c));
+      const idx='(('+key+')>>'+(wide?2:3)+')';
       const direct=ids.every((n,i)=>n===ids[0]+i);
       const pageIndex=direct ? ids[0]+'+'+idx : ids.reduceRight((s,id,j)=>
         j===ids.length-1 ? String(id) : '('+idx+'=='+j+'?'+id+':'+s+')','');
-      return 'token(pages.mustGet('+pageIndex+'),('+key+')&7)';
+      return (wide?'refAt':'token')+'(pages.mustGet('+pageIndex+'),('+key+')&'+(wide?3:7)+')';
     }
     const size=narrow?n/2:n;
     const fn='biases'+size+'x'+groups.length+'x'+batch;

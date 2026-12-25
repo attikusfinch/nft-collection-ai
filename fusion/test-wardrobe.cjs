@@ -5,22 +5,26 @@ const {createHash}=require('node:crypto');
 const {load,hash,render,noise}=require('./model.cjs');
 const {requests}=require('./check-images.cjs');
 const {catalog}=require('./words.cjs');
-const {coatCode}=require('./infer.cjs');
+const {coatCode,worldCode}=require('./infer.cjs');
 const {certify}=require('./kernel.cjs');
 const {reference}=require('./receipts.cjs');
 const src=path.join(__dirname,'wardrobe','model.bin');
 const result=path.join(__dirname,'wardrobe','census.json');
 const m=load(src);
 const {parse,describe,factors}=catalog(true);
-assert(m.wardrobe && m.coatCodes===4 && m.viewCodes===4);
+assert(m.wardrobe && m.coatCodes===4 && m.worldCodes===4 && m.viewCodes===4);
 assert.deepEqual(factors.map(a=>a.length),[4,12,8,5,8,2]);
 m.layers.forEach((l,i)=>assert.deepEqual(certify(l),m.meta.certificate[i]));
 assert.deepEqual(parse('кот в венке рисунок',true),parse('мультфильм кот в венке',true));
 assert.deepEqual(parse('cartoon cat with pearls',true),parse('kitten pearls illustration',true));
-// The seed picks breeds evenly, so a coat has no rare hidden variants.
-const breeds=[0,0,0,0];
-for(let i=0;i<4096;i++)breeds[coatCode(m,noise(m,i))]++;
-assert(breeds.every(n=>n>850&&n<1200),breeds.join());
+// The seed picks breeds and scenes evenly, so no hidden variant is rare.
+const breeds=[0,0,0,0],scenes=[0,0,0,0];
+for(let i=0;i<4096;i++){
+  const z=noise(m,i);
+  breeds[coatCode(m,z)]++;
+  scenes[worldCode(m,z)]++;
+}
+assert([...breeds,...scenes].every(n=>n>850&&n<1200),breeds.join()+' '+scenes.join());
 function census(){
   const seen=new Set(),digest=createHash('sha256');
   let pairs=0,count=0,longest=0;

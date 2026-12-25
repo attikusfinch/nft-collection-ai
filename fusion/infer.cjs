@@ -17,8 +17,10 @@ function readModel(bytes) {
   const version=utf8(part(4));
   check(['SCF1','SCF2','SCF3','SCF4','SCF5','SCF6','SCF7'].includes(version), 'model signature');
   const wardrobe=version==='SCF6'||version==='SCF7';
-  // SCF7 keeps four cats behind each coat. Two latent signs pick one.
-  const coatCodes=version==='SCF7'?4:1;
+  // SCF7 keeps four cats behind each coat and four variants of each world.
+  // Two latent signs pick one of the cats, two more pick the background.
+  // Its style columns are separate for each of the five views.
+  const coatCodes=version==='SCF7'?4:1,worldCodes=coatCodes;
   const viewCodes=wardrobe||version==='SCF5'?4:1;
   const extra=version==='SCF3'||version==='SCF4'||viewCodes>1, views=version!=='SCF1';
   const len = buf.getUint32(p, true);
@@ -35,7 +37,7 @@ function readModel(bytes) {
       s = layer.side;
       check(d > 0 && d <= 32 && (s === 4 || s === 8), 'latent dimensions');
       check(viewCodes===1||d>=2, 'view code dimensions');
-      check(coatCodes===1||d>=4, 'coat code dimensions');
+      check(coatCodes===1||d>=6, 'hidden code dimensions');
     }
     const {input, rows, side, words, shift, shuffle, levels} = layer;
     check(layer.name === (stem ? 'stem' : 'block' + (i - 1)), 'layer order');
@@ -62,6 +64,7 @@ function readModel(bytes) {
     layer.extra = extra;
     layer.viewCodes = viewCodes;
     layer.coatCodes = coatCodes;
+    layer.worldCodes = worldCodes;
     layer.k = part(rows);
     check(layer.k.every(v => v <= (spectrum ? 8 : last ? 7 : 9)), 'exponents');
     const matrix = () => {
@@ -77,7 +80,7 @@ function readModel(bytes) {
     } else {
       layer.w = matrix();
     }
-    const columns=wardrobe?50+4*coatCodes:extra?27+viewCodes*5:views?25:20;
+    const columns=wardrobe?version==='SCF7'?98:54:extra?27+viewCodes*5:views?25:20;
     layer.b = new Uint16Array((words ? columns*s*s : 1)*rows);
     const start = p;
     part(layer.b.length * 2);
@@ -90,7 +93,7 @@ function readModel(bytes) {
   }
   check(p === bytes.length && (spectrum ? s*8===(spectrum[2]??128) : d === 3 && (s === 64 || s === 128)), 'output shape');
   if(spectrum)for(const l of layers)l.laneOrder=s===32?'columns':'paired';
-  return {layers, lut, size: spectrum?s*8:s, spectrum, dim: layers[0].input, views, extra, viewCodes, coatCodes, wardrobe};
+  return {layers, lut, size: spectrum?s*8:s, spectrum, dim: layers[0].input, views, extra, viewCodes, coatCodes, worldCodes, wardrobe};
 }
 function viewCode(model,noise) {
   return model.viewCodes===4?Number(noise[0]>=32)+2*Number(noise[1]>=32):0;
@@ -98,13 +101,16 @@ function viewCode(model,noise) {
 function coatCode(model,noise) {
   return model.coatCodes===4?Number(noise[2]>=32)+2*Number(noise[3]>=32):0;
 }
-function tags(y,viewCodes=1,code=0,wardrobe=false,coatCodes=1,coat=0) {
+function worldCode(model,noise) {
+  return model.worldCodes===4?Number(noise[4]>=32)+2*Number(noise[5]>=32):0;
+}
+function tags(y,viewCodes=1,code=0,wardrobe=false,coatCodes=1,coat=0,worldCodes=1,scene=0) {
   const limits=wardrobe?wardrobeSizes:sizes;
   check([3,4,6].includes(y.length) && y.every((v,i)=>Number.isInteger(v) && v>=0 && v<limits[i]), 'prompt');
   check(Number.isInteger(code)&&code>=0&&code<viewCodes, 'view code');
-  const more=4*(coatCodes-1);
-  const offsets=wardrobe?[0,4+more,16+more,24+more,44+more,52+more]:[0,4,12,20,20+5*viewCodes,24+5*viewCodes];
-  return Array.from(y, (v,i)=>offsets[i]+(i===3?v*viewCodes+code:i===0?v*coatCodes+coat:v));
+  const more=4*(coatCodes-1),wide=more+8*(worldCodes-1);
+  const offsets=wardrobe?[0,4+more,16+more,24+wide,44+wide,52+wide]:[0,4,12,20,20+5*viewCodes,24+5*viewCodes];
+  return Array.from(y, (v,i)=>offsets[i]+(i===3?v*viewCodes+code:i===0?v*coatCodes+coat:i===2?v*worldCodes+scene:i===5&&worldCodes>1?v*5+y[3]:v));
 }
 // Local inference only. Store live taps contiguously once per immutable
 // weight matrix. The stem has separate filters per spatial site and is
@@ -126,13 +132,13 @@ function filters(w,d,n) {
   cache.set(w,data);
   return data;
 }
-function runLayer(layer, x, y, code=0, variant=0) {
+function runLayer(layer, x, y, code=0, variant=0, scene=0) {
   const {input:d, rows:n, side:s, words, shift, shuffle, levels, k, b} = layer;
   const stem = layer.name === 'stem';
   const growth=layer.growth??2;
   const t = shuffle ? s*growth : s, a = shuffle ? n/(growth*growth) : n;
   const out = new Uint8Array(t*t*a);
-  const [coat, gear, world, view, neck, style] = tags(y,layer.viewCodes,code,layer.wardrobe,layer.coatCodes,variant), grid = n*s*s;
+  const [coat, gear, world, view, neck, style] = tags(y,layer.viewCodes,code,layer.wardrobe,layer.coatCodes,variant,layer.worldCodes,scene), grid = n*s*s;
   check(y.length===(layer.extra?6:layer.views?4:3), 'wrong number of factors');
   const w = layer.bank ? layer.bank[y[layer.route]] : layer.w;
   const {start,indices,coeff} = stem ? {} : filters(w,d,n);
@@ -169,9 +175,9 @@ function runLayer(layer, x, y, code=0, variant=0) {
 function infer(model, y, noise, visit=null) {
   check(noise.length === model.dim && noise.every(v => Number.isInteger(v) && v >= 0 && v <= 63), 'noise');
   let t = noise;
-  const code=viewCode(model,noise),variant=coatCode(model,noise);
+  const code=viewCode(model,noise),variant=coatCode(model,noise),scene=worldCode(model,noise);
   for (const layer of model.layers) {
-    t = runLayer(layer, t, y, code, variant);
+    t = runLayer(layer, t, y, code, variant, scene);
     if (visit) visit(layer, t);
   }
   return t;
@@ -180,4 +186,4 @@ function quantiles(model, digest) {
   check(digest.length === 32, 'seed expansion');
   return Uint8Array.from(digest.slice(0, model.dim), i => model.lut[i]);
 }
-if (typeof module !== 'undefined') module.exports = {readModel, tags, viewCode, coatCode, infer, runLayer, quantiles};
+if (typeof module !== 'undefined') module.exports = {readModel, tags, viewCode, coatCode, worldCode, infer, runLayer, quantiles};

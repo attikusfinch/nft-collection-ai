@@ -13,7 +13,7 @@ const signs = 32768n*R16;
 // Word columns of the six traits as [offset, count].
 function wardrobeGroups(l) {
   let start=0;
-  return [4*(l.coatCodes??1),12,8,20,8,2].map(n=>[(start+=n)-n,n]);
+  return [4*(l.coatCodes??1),12,8*(l.worldCodes??1),20,8,l.worldCodes>1?10:2].map(n=>[(start+=n)-n,n]);
 }
 function certify(l, intervals) {
   if(l.bank) {

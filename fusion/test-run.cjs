@@ -3,7 +3,7 @@ const {beginCell,Cell}=require('@ton/core');
 const {probe}=require('../turbo/vm.cjs');
 const {dictionary,stats}=require('../turbo/model.cjs');
 const {load,render,noise,hash}=require('./model.cjs');
-const {coatCode,viewCode}=require('./infer.cjs');
+const {coatCode,viewCode,worldCode}=require('./infer.cjs');
 const {plan}=require('./strategy.cjs');
 const {snake,imageData,layout}=require('./content.cjs');
 const src=`import "network"
@@ -136,6 +136,18 @@ async function verifyViews(model) {
     for(const seed of breeds.values())await run(y,seed);
   }
   console.log('All 16 breeds match TVM byte for byte');
+  const scenes=new Map();
+  for(let i=0n;scenes.size<4;i++) {
+    assert(i<4096n);
+    const code=worldCode(model,noise(model,i));
+    if(!scenes.has(code))scenes.set(code,i);
+  }
+  for(let world=0;world<8;world++) {
+    const y=preferred(model);
+    y[2]=world;
+    for(const seed of scenes.values())await run(y,seed);
+  }
+  console.log('All 32 backgrounds match TVM byte for byte');
 }
 async function envelope(model, options) {
   const run=await runner(model,{compact:true,...options});
