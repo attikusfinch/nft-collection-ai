@@ -1,5 +1,5 @@
-import { deployment, enabled, transaction } from './mint.mjs?v=surprise';
-import {CAP,readSupply,unavailable,resolveOrder} from './supply.mjs?v=surprise';
+import { deployment, enabled, transaction } from './mint.mjs?v=diffusion';
+import {CAP,readSupply,unavailable,resolveOrder} from './supply.mjs?v=diffusion';
 const $=id=>document.getElementById(id);
 const strings={
   minted:['Minted','Выпущено'],sold:['Sold out','Тираж исчерпан'],
@@ -9,7 +9,7 @@ const strings={
   a5:['The edition is limited to 3,840 NFTs. Each of the 20 scenes has 64 spots per coat. A spot is taken when your order is accepted. The counter updates when the NFT confirms delivery.','Тираж ограничен 3 840 NFT. Для каждого из 20 сюжетов доступно по 64 места на окрас. Заказ занимает место при приёме, а счётчик обновляется после подтверждения от NFT.'],
   manage:['Collection admin','Управление коллекцией'],
   gallery:['Gallery','Галерея'],how:['How it works','Как это работает'],connect:['Connect Wallet','Подключить кошелёк'],
-  customize:['Customize','Настроить'],hide:['Hide settings','Скрыть настройки'],reset:['Reset','Сбросить'],random:['Random','Случайно'],demo:['Try Fusion for free','Попробовать Fusion бесплатно'],price:['Mint price','Цена минта'],
+  customize:['Customize','Настроить'],hide:['Hide settings','Скрыть настройки'],reset:['Reset','Сбросить'],random:['Random','Случайно'],studio:['Kitten studio','Мастерская'],diffusion:['Draw a kitten from noise for free','Нарисовать котёнка из шума бесплатно'],demo:['Try Fusion for free','Попробовать Fusion бесплатно'],price:['Mint price','Цена минта'],
   one:['Get a surprise','Доверься случаю'],oneText:['Mint a random kitten or use Customize to pick a scene or coat. You’ll see the portrait after minting.','Выпусти случайного котёнка или нажми «Настроить», чтобы выбрать сюжет или окрас. Портрет увидишь после выпуска.'],
   two:['Let TON draw','Доверь рисунок TON'],twoText:['At mint, a smart contract picks a seed. Catoclizm, our neural network on TON, draws a 128 × 128 portrait.','При минте смарт-контракт выбирает сид. Нейросеть Catoclizm внутри TON рисует портрет 128 × 128.'],
   three:['Meet your kitten','Забери котёнка'],threeText:['When generation finishes, your wallet receives a numbered NFT with the image stored inside it.','Когда рисунок готов, на твой кошелёк приходит NFT с номером и самой картинкой внутри.'],

@@ -2,6 +2,10 @@
 
 [**Studio Cats на GitHub Pages**](https://attikusfinch.github.io/nft-collection-ai/) · [Prism и результаты Sandbox](prism/README.md) · [Сборка сайта](web/README.md)
 
+[**Нарисовать котёнка из шума (Diffusion)**](https://attikusfinch.github.io/nft-collection-ai/diffusion/) · [Модель](diffusion/SPEC.md) · [Контракт и замеры](diffusion/contract/REPORT.md)
+
+В Diffusion нейросеть за четыре шага превращает шум в портрет 128 × 128. На странице можно выбрать шесть признаков и посмотреть каждый шаг. Рисунок считается в браузере без кошелька. В TON Sandbox выпуск NFT с вычислением в TVM стоит 4,05 TON без комиссии кошелька.
+
 [**Попробовать Fusion**](https://attikusfinch.github.io/nft-collection-ai/fusion.html) · [Модель, примеры и проверки](fusion/README.md)
 
 В экспериментальной версии Fusion можно собрать 30 720 сочетаний из шести признаков, а внутри тиража они не повторяются. Генератор работает в браузере без кошелька. В TON Sandbox выпуск NFT с вычислением в TVM обошёлся в 0,87465 TON вместе с комиссией W5.

@@ -94,7 +94,7 @@ dialog h2{font-size:27px;margin-bottom:19px}
 #reset{font-size:15px;font-weight:850;color:#1748ac;min-height:44px}
 #reset:disabled{color:#536079;cursor:default}
 #availability{max-width:38ch;padding-inline:12px;font-size:15px;color:var(--paper);text-align:center;text-shadow:0 2px 4px #270e19}
-#demo{display:inline-block;margin-bottom:20px;color:#1748ac;text-decoration:underline;text-underline-offset:4px}
+.demo{display:block;width:fit-content;margin-bottom:20px;color:#1748ac;text-decoration:underline;text-underline-offset:4px}
 .sky .blue:disabled{background:#41495b;box-shadow:0 4px 0 #192032;cursor:default}
 .sky :is(button,a):focus-visible{outline-color:#ffd477}
 @media(max-width:480px){

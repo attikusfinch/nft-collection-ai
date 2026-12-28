@@ -6,6 +6,8 @@ GitHub Pages serves only the docs directory on main. The frontend defaults to En
 
 Run `npm ci`, then `node web/assets.cjs` to refresh bundled fonts and TON Connect UI. To replace the photos, build Prism first according to [its instructions](../prism/README.md) and run `node web/photos.cjs`. Run `node web/test.mjs` to check the gallery, network guard and serialization of the 81 request codes against @ton/core. The landing page itself does not require a Python or Node backend.
 
+[The Diffusion studio](../docs/diffusion/index.html) runs the four-step model in the browser with no wallet. Rebuild it with `npm run pages:diffusion` after changing the demo, `infer.js` or `scd3.bin`. Run `node web/diffusion.cjs --check` to confirm the published copy matches its sources.
+
 ## Collection admin
 
 The current Prism edition allows 64 orders for each of 60 scene and coat combinations (3,840 total). The contract consumes a spot on acceptance. Completion is counted only on the first item acknowledgement. A pending order can be retried without consuming a new spot, even when sold out. There is no per-wallet quota. Run `node web/test-edition.mjs` to check the boundary cases, transfers and duplicate delivery.
