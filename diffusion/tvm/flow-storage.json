@@ -1,0 +1,387 @@
+{
+  "d20": {
+    "inline": {
+      "modelCells": 33882,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 804,
+          "shared": 0,
+          "programs": 804,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 3670,
+          "shared": 0,
+          "programs": 3670,
+          "packedWords": 999,
+          "anchorAndPosition": 339
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 10361,
+          "shared": 0,
+          "programs": 10361,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 2999,
+          "shared": 17,
+          "programs": 3016,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "split": {
+      "modelCells": 30773,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 538,
+          "shared": 39,
+          "programs": 577,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 2938,
+          "shared": 39,
+          "programs": 2977,
+          "packedWords": 999,
+          "anchorAndPosition": 339
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 8617,
+          "shared": 39,
+          "programs": 8656,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 2546,
+          "shared": 32,
+          "programs": 2578,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "saved": 3109
+  },
+  "d25": {
+    "inline": {
+      "modelCells": 36933,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 924,
+          "shared": 0,
+          "programs": 924,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 4283,
+          "shared": 0,
+          "programs": 4283,
+          "packedWords": 999,
+          "anchorAndPosition": 339
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 12193,
+          "shared": 0,
+          "programs": 12193,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 3485,
+          "shared": 17,
+          "programs": 3502,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "split": {
+      "modelCells": 33772,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 642,
+          "shared": 39,
+          "programs": 681,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 3556,
+          "shared": 39,
+          "programs": 3595,
+          "packedWords": 999,
+          "anchorAndPosition": 339
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 10443,
+          "shared": 39,
+          "programs": 10482,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 3024,
+          "shared": 32,
+          "programs": 3056,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "saved": 3161
+  },
+  "d30": {
+    "inline": {
+      "modelCells": 39657,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 1032,
+          "shared": 0,
+          "programs": 1032,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 4873,
+          "shared": 0,
+          "programs": 4873,
+          "packedWords": 999,
+          "anchorAndPosition": 339
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 13745,
+          "shared": 0,
+          "programs": 13745,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 3961,
+          "shared": 17,
+          "programs": 3978,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "split": {
+      "modelCells": 36494,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 744,
+          "shared": 39,
+          "programs": 783,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 4146,
+          "shared": 39,
+          "programs": 4185,
+          "packedWords": 999,
+          "anchorAndPosition": 339
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 12000,
+          "shared": 39,
+          "programs": 12039,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 3498,
+          "shared": 32,
+          "programs": 3530,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "saved": 3163
+  },
+  "d35": {
+    "inline": {
+      "modelCells": 42332,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 1126,
+          "shared": 0,
+          "programs": 1126,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 5360,
+          "shared": 0,
+          "programs": 5360,
+          "packedWords": 999,
+          "anchorAndPosition": 339
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 15330,
+          "shared": 0,
+          "programs": 15330,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 4474,
+          "shared": 17,
+          "programs": 4491,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "split": {
+      "modelCells": 39108,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 835,
+          "shared": 39,
+          "programs": 874,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 4630,
+          "shared": 39,
+          "programs": 4669,
+          "packedWords": 999,
+          "anchorAndPosition": 339
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 13528,
+          "shared": 39,
+          "programs": 13567,
+          "packedWords": 3993,
+          "anchorAndPosition": 1353
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 4007,
+          "shared": 32,
+          "programs": 4039,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "saved": 3224
+  },
+  "h128": {
+    "inline": {
+      "modelCells": 30693,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 829,
+          "shared": 0,
+          "programs": 829,
+          "packedWords": 3209,
+          "anchorAndPosition": 1064
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 3299,
+          "shared": 0,
+          "programs": 3299,
+          "packedWords": 803,
+          "anchorAndPosition": 266
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 9396,
+          "shared": 0,
+          "programs": 9396,
+          "packedWords": 3209,
+          "anchorAndPosition": 1064
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 3534,
+          "shared": 17,
+          "programs": 3551,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "split": {
+      "modelCells": 28069,
+      "banks": {
+        "L1": {
+          "matrices": 8,
+          "dots": 601,
+          "shared": 31,
+          "programs": 632,
+          "packedWords": 3209,
+          "anchorAndPosition": 1064
+        },
+        "MID": {
+          "matrices": 20,
+          "dots": 2703,
+          "shared": 31,
+          "programs": 2734,
+          "packedWords": 803,
+          "anchorAndPosition": 266
+        },
+        "L2": {
+          "matrices": 48,
+          "dots": 8004,
+          "shared": 31,
+          "programs": 8035,
+          "packedWords": 3209,
+          "anchorAndPosition": 1064
+        },
+        "L3": {
+          "matrices": 32,
+          "dots": 3073,
+          "shared": 32,
+          "programs": 3105,
+          "packedWords": 1641,
+          "anchorAndPosition": 544
+        }
+      }
+    },
+    "saved": 2624
+  }
+}
