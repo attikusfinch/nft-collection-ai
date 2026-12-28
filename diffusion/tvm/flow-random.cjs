@@ -8,13 +8,13 @@ function generate(opts={}) {
   for(const key in shape)shape[key]=opts[key]??shape[key];
   const {T}=shape,{density=.30,routes=[5,3,1,2],unit=4,anchor=5,shift=8}=opts;
   const p=opts.p??Array.from({length:T-1},(_,i)=>Math.min(63,Math.max(1,Math.round(64*(T-1-i)/(T-i)))));
-  const place=opts.place??true;
+  const fine=opts.fine===2,place=opts.place??!fine,edge=opts.edge??(fine?'repeat':undefined);
   const layers=['L1','MID','L2','L3','UP1','UP2','RGB'].map((name,i)=>({
     name,words:i<4,shift:shift[name]??shift,...(i<4?{route:routes[i]}:
       {place:i<6&&(place===true||Array.isArray(place)&&place.includes(name)),time:false,
-        edge:Array.isArray(opts.edge)?(opts.edge.includes(name)?'repeat':undefined):opts.edge})}));
-  const header={...shape,p,layers},data=[];
-  const dec=readModel(decoder({...shape,shift,place,words:[],time:[],density:opts.decoderDensity??.35}));
+        edge:Array.isArray(edge)?(edge.includes(name)?'repeat':undefined):edge})}));
+  const header={...shape,p,layers,...(fine?{fine:2}:{})},data=[];
+  const dec=decoder({...shape,shift,place,words:[],time:[],density:opts.decoderDensity??.35,decoderLayers:shapes(header)});
   const i16=xs=>{
     const b=Buffer.alloc(xs.length*2);
     xs.forEach((v,i)=>b.writeInt16LE(v,i*2));
@@ -22,7 +22,7 @@ function generate(opts={}) {
   };
   for(const [i,l] of shapes(header).entries()) {
     if(i>=4) {
-      const row=dec.layers[i];data.push(row.k,Buffer.from(row.w),i16(row.b));continue;
+      data.push(...dec);break;
     }
     const {rows:n,input:d,sites,experts:e}=l,N=n*sites;
     const rate=density[l.name]??density;
@@ -56,7 +56,7 @@ function generate(opts={}) {
       g===anchor?jitter(120):jitter(24)*units[Math.floor(i/sites)%n])));
     if(s)data.push(Buffer.from(s));
   }
-  const json=Buffer.from(JSON.stringify(header)),prefix=Buffer.from('SCD2....');
+  const json=Buffer.from(JSON.stringify(header)),prefix=Buffer.from(fine?'SCD3....':'SCD2....');
   prefix.writeUInt32LE(json.length,4);
   const bytes=Buffer.concat([prefix,json,...data]);
   readModel(bytes);

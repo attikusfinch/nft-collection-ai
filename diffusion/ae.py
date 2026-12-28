@@ -51,14 +51,14 @@ if __name__ == "__main__":
     ap.add_argument("--a", type=int, default=44); ap.add_argument("--b", type=int, default=24)
     ap.add_argument("--steps", type=int, default=6000); ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--pre", type=int, default=0); ap.add_argument("--mid", type=int, default=0)
-    ap.add_argument("--flat", type=int, default=0); ap.add_argument("--repeat", type=int, default=0); ap.add_argument("--look", type=float, default=2.); ap.add_argument("--grow", action="store_true"); ap.add_argument("--init"); ap.add_argument("--easy", type=float, default=0.); ap.add_argument("--adv", type=float, default=.6); ap.add_argument("--l1", type=float, default=10.)
+    ap.add_argument("--flat", type=int, default=0); ap.add_argument("--fine", type=int, default=0); ap.add_argument("--h", type=int, default=160); ap.add_argument("--u", type=int, default=40); ap.add_argument("--repeat", type=int, default=0); ap.add_argument("--look", type=float, default=2.); ap.add_argument("--grow", action="store_true"); ap.add_argument("--init"); ap.add_argument("--easy", type=float, default=0.); ap.add_argument("--adv", type=float, default=.6); ap.add_argument("--l1", type=float, default=10.)
     a = ap.parse_args()
     dev = "cuda"; torch.manual_seed(1)
     torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = True
     out = HERE/"tmp"/a.name; out.mkdir(parents=True, exist_ok=True)
     eyes_at = load_locator(dev, CACHE/"eyes.pt"); data = corpus_cached(dev, eyes_at, a.grow)
     face_at = load_locator(dev, CACHE/"face.pt")
-    enc, dec = Encoder(a.c).to(dev, memory_format=torch.channels_last), Decoder(a.c, a.a, a.b, pre=a.pre, mid=a.mid, flat=a.flat, repeat=a.repeat).to(dev)
+    enc, dec = Encoder(a.c, fine=a.fine).to(dev, memory_format=torch.channels_last), Decoder(a.c, a.a, a.b, pre=a.pre, mid=a.mid, flat=a.flat, repeat=a.repeat, fine=a.fine).to(dev)
     vision, critic = Vision().to(dev), Critic().to(dev)
     detail, face, eyes = DetailCritic().to(dev), PortraitCritic().to(dev), Eyes().to(dev)
     D = nn.ModuleList([critic, detail, face, eyes])
@@ -82,8 +82,8 @@ if __name__ == "__main__":
             enc.mu.copy_(z.mean((0, 2, 3), keepdim=True)); enc.sd.copy_(z.std((0, 2, 3), keepdim=True)/.84)
     with torch.no_grad():
         dec(quant(enc(batch(data, 64, VALIDATION)[0])))
-    tiny = Experts(a.c).to(dev)
-    if a.init and "tiny" in s: tiny.load_state_dict(s["tiny"])
+    tiny = Experts(a.c, a.h, a.u).to(dev)
+    if a.init and s.get("tiny"): tiny.load_state_dict(s["tiny"])
     opt = torch.optim.Adam([dict(params=enc.parameters(), lr=3e-4), dict(params=[p for n, p in dec.named_parameters() if n.endswith("w")], lr=2e-3),
                             dict(params=[p for n, p in dec.named_parameters() if n.endswith("b")], lr=3e-2)], betas=(.0, .99), fused=True)
     if a.easy:

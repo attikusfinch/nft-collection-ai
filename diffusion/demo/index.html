@@ -41,6 +41,10 @@
           <strong id="stage" aria-live="polite"></strong>
           <button id="save" disabled><svg><use href="#download"/></svg><span></span></button>
         </figcaption>
+        <label id="plane" hidden><span id="planeName"></span>
+          <input id="planeNumber" type="range" min="1" max="32" value="1">
+          <output id="planeValue" for="planeNumber"></output>
+        </label>
       </figure>
       <div class="film">
         <div id="frames"></div>
@@ -63,6 +67,7 @@
         </div>
       </fieldset>
       <p id="hint" role="status"></p>
+      <button type="button" id="switchModel" hidden></button>
     </form>
   </main>
   <footer><span id="privacy"></span> <span>·</span> <a href="assets/nunito-LICENSE.txt">Nunito</a> &amp; <a href="assets/caveat-LICENSE.txt">Caveat</a></footer>

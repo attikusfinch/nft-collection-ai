@@ -48,7 +48,7 @@ async function policy(b){
   await reject(beginCell().storeUint(0xdeadbeef,32).storeUint(0,64).endCell(),400);
   await refund(tag('RELY').storeUint(0,12).storeAddress(other).storeRef(Cell.EMPTY).endCell(),normal);
   for(const body of [ack,step,mint(b.price),withdraw,propose(other),edit,accept,price(b.price),
-      retry(0,b.price),expire,tag('INIT').endCell(),tag('ROYAL').endCell(),b.uploads[0]]) {
+      retry(0,b.price,0n),expire,tag('INIT').endCell(),tag('ROYAL').endCell(),b.uploads[0]]) {
     const before=await c.state();
     const bounced=beginCell().storeUint(0xffffffff,32).storeSlice(body.beginParse()).endCell();
     const tx=check(await c.send(bounced,normal,other,{bounce:false,bounced:true}));
@@ -61,7 +61,9 @@ async function policy(b){
   await refund(mint(b.price),coin('0.01'),{bounce:false});
   await refund(mint(b.price,'white black'));
   await refund(mint(b.price,'unknown'));
-  await refund(retry(0,b.price));
+  await refund(retry(0,b.price,0n));
+  for(const body of [beginCell().storeUint(ops.MINT,32).endCell(),tag('MINT').storeUint(15,4).storeRef(Cell.EMPTY).endCell(),
+    tag('MINT').storeCoins(b.price).endCell()])await refund(body,b.price,{bounce:false});
   const higher=b.price+coin('0.1');
   check(await c.send(price(higher),normal,b.owner));
   await refund(mint(b.price),higher);
@@ -89,7 +91,7 @@ async function policy(b){
   assert((await c.get('is_pending',[0])).readBoolean());
   assert.equal(await c.amount('get_prompt',beginCell().storeStringTail('black crown beach left scarf photo').endCell()),0x111111n);
   await refund(mint(b.price,exact));
-  await refund(retry(0,b.price));
+  await refund(retry(0,b.price,0n));
   await reject(expire,405);
   await reject(ack);await reject(old.body);
   const before=await c.state();
@@ -107,13 +109,15 @@ async function policy(b){
   // Further requests after the deadline cannot postpone expiry.
   c.bc.now+=604799;
   const due=await c.amount('get_retry_price',0);
-  await refund(retry(0,due-1n),normal);
-  const redispatched=check(await c.send(retry(0,due),due,other));
+  await refund(retry(0,due-1n,original.seed),normal);
+  const redispatched=check(await c.send(retry(0,due,original.seed),due,other));
   assert(out(redispatched).info.dest.equals(c.to));
   c.bc.now+=1;
   await reject(expire,405);
   c.bc.now+=1199;
-  await refund(retry(0,due),normal);
+  await refund(retry(0,due,original.seed),normal);
+  assert(!out(check(await c.one(out(redispatched)))));
+  assert.equal((await c.order(0)).segment,0);
   const cancelled=check(await c.send(expire,normal,other));
   assert(out(cancelled).info.dest.equals(buyer)&&out(cancelled).info.value.coins===original.credit);
   assert.deepEqual(await c.supply(),[0,8,3840,7]);
@@ -129,6 +133,9 @@ async function policy(b){
   const expectedItem=(await c.get('get_nft_address_by_index',[0])).readAddress();
   await reject(ack,405,expectedItem);
   assert.equal((await c.order(0)).segment,0);
+  c.bc.now+=1200;
+  await refund(retry(0,due,original.seed),normal);
+  assert.equal((await c.order(0)).updated,replacement.updated);
   console.log('expired slot reused safely');
   return {denied,refused,keep,expired:original.credit};
 }

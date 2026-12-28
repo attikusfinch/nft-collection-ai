@@ -4,6 +4,17 @@
 function startStudio() {
   let model;
   function noiseFrame(values,channels) {
+    if(model.magic==='SCD3'){
+      // Same pixel shuffle as the decoder, without running any weights.
+      // Save every plane for inspection, with one real value per pixel.
+      const noise=SCD3.unfold(values),planes=channels/4;
+      const pixels=new Uint8ClampedArray(16*16*4);
+      for(let i=0;i<256;i++){
+        pixels.fill(Math.round(noise[i*planes]*255/63),4*i,4*i+3);
+        pixels[4*i+3]=255;
+      }
+      return {size:16,pixels,noise,planes};
+    }
     // Tile the 8x8 activation planes without inventing image pixels.
     // The release candidate has 64 planes, one for each channel.
     const n=Math.ceil(Math.sqrt(channels)),size=n*8;
@@ -33,24 +44,24 @@ function startStudio() {
       if(data.type==='load'){
         let bytes=data.bytes;
         if(!bytes){
-          const response=await fetch('../model/scd2.bin',{cache:'no-cache'});
+          const response=await fetch('../model/scd3.bin',{cache:'no-cache'});
           if(!response.ok)throw Error('Model '+response.status);
           bytes=await response.arrayBuffer();
         }
-        const parsed=SCD2.readModel(bytes);
-        if(parsed.magic!=='SCD2'||parsed.T!==4)throw Error('Expected four-step SCD2');
+        const parsed=SCD3.readModel(bytes);
+        if(!['SCD2','SCD3'].includes(parsed.magic)||parsed.T!==4)throw Error('Expected four-step SCD2 or SCD3');
         if(!crypto.subtle)throw Error('Web Crypto unavailable');
         model=parsed;
-        postMessage({type:'ready'});
+        postMessage({type:'ready',magic:model.magic});
         return;
       }
       const decoder=model.layers.slice(4);
-      const result=await SCD2.infer(model,data.traits,BigInt(data.seed),(name,x,t)=>{
+      const result=await SCD3.infer(model,data.traits,BigInt(data.seed),(name,x,t)=>{
         if(name==='noise')emit(0,x);
         // The intermediate previews decode the predicted clean latent.
         // Euler continues on the original tensors. The final pass is
         // decoded exactly once by infer itself.
-        if(name==='L3'&&t+1<model.T)emit(t+1,SCD2.decode(decoder,x));
+        if(name==='L3'&&t+1<model.T)emit(t+1,SCD3.decode(decoder,x));
       });
       emit(4,result);
     }catch(error){postMessage({type:'error',stage:data.type,message:String(error)});}

@@ -40,28 +40,28 @@ function replicate(dir,q,readLocal) {
   return lines.join(' ')+' 2DROP';
 }
 const width=l=>l.shift?Math.floor(l.input/l.shift):0;
-function middle(l) {
+function middle(l,from=0,to=l.input,suffix='') {
   const d=l.input,q=width(l),u=d/4;
   const lines=seq(4,i=>roll(i*u)+' '+read(u));
-  for(let i=0;i<d;i++) {
+  for(let i=from;i<to;i++) {
     // pixel_unshuffle: input index 4*j + 2*dy + dx. Pick from
     // phase-major h1, then shift on the 4x4 grid (always crosses lanes).
-    const pos=d-1+i-((i%4)*u+(i>>2));
+    const pos=d-1+i-from-((i%4)*u+(i>>2));
     const pick=pos<256?pos+' s() PUSH':pos+' PUSHINT PICK';
     const [mask,op]=i<4*q?boundary(Math.floor(i/q)):[];
     lines.push(pick+(mask?' '+mask+' AND '+op:''));
   }
-  lines.push(d+' PUSHINT TUPLEVAR '+rev(d)+' '+d+' PUSHINT DROPX');
+  lines.push((to-from)+' PUSHINT TUPLEVAR '+rev(d)+' '+d+' PUSHINT DROPX');
   return `
-fun unshuffle(a:cell,b:cell,c:cell,d:cell):array<int> asm(d c b a)
+fun unshuffle${suffix}(a:cell,b:cell,c:cell,d:cell):array<int> asm(d c b a)
 ${asm(lines)}
-fun inputMID(g:Grid):array<int> {
-    return unshuffle(${seq(4,i=>'g.mustGet('+(4+i)+')').join(',')});
+fun inputMID${suffix}(g:Grid):array<int> {
+    return unshuffle${suffix}(${seq(4,i=>'g.mustGet('+(4+i)+')').join(',')});
 }`;
 }
 // Build a reader for a list of [base grid key, channels] sources. The
 // decoder has one source with 2x2 subphases grouped under each grid key.
-function gather(l,sources,decoder=false) {
+function gather(l,sources,decoder=false,from=0,to=l.input,suffix='') {
   const d=l.input,q=width(l),m=l.side/4;
   const repeat=l.edge==='repeat'&&q>0;
   if(repeat)assert.equal(sources.length,1);
@@ -73,37 +73,39 @@ function gather(l,sources,decoder=false) {
   const coords=['r,(c-1)&'+(m-1),'r,(c+1)&'+(m-1),'(r-1)&'+(m-1)+',c','(r+1)&'+(m-1)+',c','r,c'];
   const check=['c==0','c=='+(m-1),'r==0','r=='+(m-1)];
   for(let dir=0;dir<=4;dir++) {
-    const start=dir*q,end=dir===4?d:start+q;
-    if(start===end)continue;
+    const start=Math.max(from,dir*q),end=Math.min(to,dir===4?d:(dir+1)*q);
+    if(start>=end)continue;
     let base=0;
     for(const [key,n] of sources) {
       const first=Math.max(base,start),last=Math.min(base+n,end);
       if(last>first) {
         const pos=dir===4?'p':dir<2?'(p^1)':'(p^2)';
-        arg('cell',decoder?'phaseAt(g,'+m+','+coords[dir]+')':'g.mustGet('+key+'+'+pos+')');
-        lines.push(roll(first)+' '+range(first-base,last-first));
+        const [r,c]=coords[dir].split(',');
+        arg('cell',decoder==='flat'?'g.mustGet(('+r+')*'+m+'+('+c+'))':
+          decoder?'phaseAt(g,'+m+','+coords[dir]+')':'g.mustGet('+key+'+'+pos+')');
+        lines.push(roll(first-from)+' '+range(first-base,last-first));
       }
       base+=n;
     }
     assert.equal(base,d);
     if(dir<4) {
       arg('bool',check[dir]);
-      const fix=repeat?replicate(dir,q,range(start,q)):move(dir,q);
-      lines.push(roll(end)+' <{ '+fix+' }>CONT IF');
+      const fix=repeat?replicate(dir,q,range(start,q)):move(dir,end-start);
+      lines.push(roll(end-from)+' <{ '+fix+' }>CONT IF');
     }
   }
   if(repeat&&4*q===d) {
-    arg('cell',decoder?'phaseAt(g,'+m+',r,c)':'g.mustGet('+sources[0][0]+'+p)');
+    arg('cell',decoder==='flat'?'g.mustGet(p)':decoder?'phaseAt(g,'+m+',r,c)':'g.mustGet('+sources[0][0]+'+p)');
     lines.push(roll(d)+' DROP');
   }
   return `
-fun read${l.name}(${params.join(',')}):array<int> asm(${names.reverse().join(' ')})
+fun read${l.name}${suffix}(${params.join(',')}):array<int> asm(${names.reverse().join(' ')})
 ${asm(lines)}
-    "${d} PUSHINT TUPLEVAR"
-fun input${l.name}(g:Grid,p:int):array<int> {
+    "${to-from} PUSHINT TUPLEVAR"
+fun input${l.name}${suffix}(g:Grid,p:int):array<int> {
     val r=p/${m};
     val c=p&${m-1};
-    return read${l.name}(${args.join(',')});
+    return read${l.name}${suffix}(${args.join(',')});
 }`;
 }
 // Read the direction-indexed format written by Fusion's inline packGroup.
@@ -137,7 +139,7 @@ function saveGroup(d,n) {
 function indexed(d,q) {
   return q>0&&q<=16&&4*q!==d&&d%4===0&&d<=128;
 }
-function decoderIO(l,count,defs) {
+function decoderIO(l,count,defs,flat=false) {
   const d=l.input,q=width(l),m=l.side/4;
   if(!indexed(d,q)) {
     defs.add(saveGroup(d,count));
@@ -146,6 +148,18 @@ function decoderIO(l,count,defs) {
   }
   const key=d+'x'+q,repeat=l.edge==='repeat';
   defs.add(repeat?repeatGrid(d,q):grid(l)); defs.add(packGroup(l,count));
+  if(flat){
+    assert(count===1);
+    defs.add(`
+fun input${l.name}(g:Grid,p:int):array<int> {
+    val r=p/${m};
+    val c=p&${m-1};
+    return gather${repeat?'Repeat':''}${key}(
+        g.mustGet(r*${m}+((c-1)&${m-1})),c==0,g.mustGet(r*${m}+((c+1)&${m-1})),c==${m-1},
+        g.mustGet((p-${m})&${m*m-1}),r==0,g.mustGet((p+${m})&${m*m-1}),r==${m-1},g.mustGet(p));
+}`);
+    return 'save'+key+'n1';
+  }
   defs.add(`
 fun input${l.name}(g:Grid,p:int):array<int> {
     val r=p/${m};
@@ -190,4 +204,4 @@ fun colorStripe(g:Grid,r:int,mat:cell,tail:cell?):cell {
 }`);
   return 'val heads=colorStripe(job.source,7-p,mat,job.tail);';
 }
-module.exports={middle,gather,saveGroup,decoderIO,stripe};
+module.exports={middle,gather,saveGroup,decoderIO,stripe,indexed};

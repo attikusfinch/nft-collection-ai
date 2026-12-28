@@ -15,14 +15,14 @@ function workerTest(){
     postMessage:(msg,transfer)=>parentPort.postMessage(msg,transfer),
     fetch:async url=>{
       assert(!local);
-      assert.equal(url,'../model/scd2.bin');
+      assert.equal(url,'../model/scd3.bin');
       return {ok:true,arrayBuffer:async()=>bytes.buffer};
     }});
   scope.self=scope;
   if(local){
     const outer=vm.createContext({TextDecoder});
     vm.runInContext(oracle+'\n'+source,outer);
-    vm.runInContext(outer.SCD2.workerSource()+'\n('+outer.startStudio.toString()+')();',scope);
+    vm.runInContext(outer.SCD3.workerSource()+'\n('+outer.startStudio.toString()+')();',scope);
   }else{
     scope.importScripts=url=>{
       assert.equal(url,'../tvm/infer.js');
@@ -57,7 +57,19 @@ async function frames(bytes,local,traits,seed) {
   assert.deepEqual(rgb,expected[4]);
   for(const [i,{pixels,size,index}] of frames.entries()) {
     assert.equal(i,index);assert.equal(pixels.length,size*size*4);
-    if(i===0){
+    if(i===0&&m.magic==='SCD3'){
+      const {noise,planes}=frames[i];
+      assert.equal(planes,m.C/4);
+      assert.equal(size,16);
+      assert.equal(noise.length,256*planes);
+      for(let p=0;p<256;p++){
+        const row=p>>4,col=p%16;
+        const base=((row>>1)*8+(col>>1))*m.C+2*(row&1)+(col&1);
+        for(let c=0;c<planes;c++)assert.equal(noise[p*planes+c],expected[0][base+4*c]);
+        const v=Math.round(expected[0][base]*255/63);
+        assert.deepEqual([...pixels.subarray(4*p,4*p+4)],[v,v,v,255]);
+      }
+    }else if(i===0){
       assert.equal(size,64);
       for(const [j,v] of expected[0].entries()){
         const p=j>>6,c=j%64,off=((8*(c>>3)+(p>>3))*size+8*(c%8)+p%8)*4;
@@ -70,7 +82,7 @@ async function frames(bytes,local,traits,seed) {
   }
   return frames;
 }
-async function test(src=path.join(__dirname,'../model/scd2.bin')){
+async function test(src=path.join(__dirname,'../model/scd3.bin')){
   const bytes=Uint8Array.from(fs.readFileSync(src));
   const names=JSON.parse(read('app.js').split('const vocab=')[1].split(';')[0]);
   for(const l of ['ru','en']){
@@ -79,6 +91,8 @@ async function test(src=path.join(__dirname,'../model/scd2.bin')){
   }
   const example=await frames(bytes,false,[2,1,0,0,2,0],512n);
   await frames(bytes,true,[3,11,7,4,7,1],(1n<<64n)-1n);
+  if(readModel(bytes).magic==='SCD3')
+    await frames(Uint8Array.from(fs.readFileSync(path.join(__dirname,'../model/scd2.bin'))),true,[1,5,7,4,1,1],0n);
   console.log('Both worker bootstraps match, noise and all 4 decoded frames, both vocabularies');
   return example;
 }

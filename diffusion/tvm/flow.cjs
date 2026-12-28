@@ -78,9 +78,9 @@ function skipCode(s) {
   a.int(n).op('tuple').keep(2*n);
   return a.finish();
 }
-function flowLayer(l,T,defs,page,inputs,compact=true) {
+function flowLayer(l,T,defs,page,inputs,compact=true,cut=0) {
   const proof=certify(l,T),n=l.rows,d=l.input;
-  assert(d<=240&&n<=248);
+  assert((cut?compact&&cut<=240&&d-cut<=240:d<=240)&&n<=248);
   const common=new Set();
   const fixed=c=>{const id=page(c);common.add(id);return id;};
   const phases=seq(l.sites/16,()=>new Set());
@@ -90,8 +90,7 @@ function flowLayer(l,T,defs,page,inputs,compact=true) {
   const key=l.route===null?'0':keys[l.route];
   const tail=compact?finish(l,proof.ranges):null;
   const tailId=tail?fixed(tail.code):null;
-  const matrices=proof.ranges.map((intervals,i)=>{
-    const layer={...l,w:l.w.subarray(i*n*d,(i+1)*n*d)};
+  function program(layer,intervals) {
     let best=compact?dots(layer):compile(layer,{chunk:Math.min(16,n),stackBias:true,intervals});
     if(compact&&n>16) {
       const alt=dots(layer,8);
@@ -99,17 +98,49 @@ function flowLayer(l,T,defs,page,inputs,compact=true) {
     }
     const id=page(best.code);
     return {id,cells:best.cells,estimate:best.estimate};
+  }
+  const matrices=proof.ranges.map((intervals,i)=>{
+    const w=l.w.subarray(i*n*d,(i+1)*n*d);
+    if(!cut)return program({...l,w},intervals);
+    const slices=[[0,cut],[cut,d]].map(([from,to])=>{
+      const input=to-from,part=new Int8Array(input*n);
+      for(let j=0;j<n;j++)part.set(w.subarray(j*d+from,j*d+to),j*input);
+      return program({...l,input,w:part},intervals);
+    });
+    return {slices,estimate:slices[0].estimate+slices[1].estimate};
   });
-  const ids=matrices.map(x=>x.id),first=ids[0];
-  const addr='(t*'+l.experts+'+'+key+')';
-  const expr=ids.every((v,i)=>v===first+i)?first+'+'+addr:
-    ids.reduceRight((s,v,i)=>s?'('+addr+'=='+i+'?'+v+':'+s+')':String(v),'');
-  defs.add(`
-fun matrix${l.name}(pages:Pages,attrs:int,t:int):cell {
+  function selector(bank,suffix) {
+    const ids=bank.map(x=>x.id),first=ids[0];
+    const addr='(t*'+l.experts+'+'+key+')';
+    const expr=ids.every((v,i)=>v===first+i)?first+'+'+addr:
+      cut&&ids.every((v,i)=>v===first+2*i)?first+'+2*'+addr:
+      ids.reduceRight((s,v,i)=>s?'('+addr+'=='+i+'?'+v+':'+s+')':String(v),'');
+    defs.add(`
+fun matrix${l.name}${suffix}(pages:Pages,attrs:int,t:int):cell {
     return pages.mustGet(${expr});
 }`);
+  }
   inputs[l.name]={common,phases,initial,matrices,route:l.route,experts:l.experts};
   const bias=skip?'applyWords(b,reload'+n+'(job.source.mustGet(p)),'+skip+')':'b';
+  if(cut) {
+    // The full certificate includes zero as a legal value for each input,
+    // so the biased partial sum also fits unsigned 16-bit lanes. Do not
+    // normalize until the second column block has been accumulated.
+    const halves=['Left','Right'].map((suffix,k)=>{
+      selector(matrices.map(m=>m.slices[k]),suffix);
+      const x='input'+l.name+suffix+'(job.source'+(l.name==='MID'?'':',p')+')';
+      return 'applyMatrix('+x+',matrix'+l.name+suffix+'(pages,job.attrs,t))';
+    });
+    const pick=i=>i<256?i+' s() PUSH':i+' PUSHINT PICK';
+    defs.add(`
+fun partial${n}(b:array<int>,dot:array<int>):array<int> asm(dot b)
+    "${n} PUSHINT UNTUPLEVAR ${n} PUSHINT ROLLX ${n} PUSHINT UNTUPLEVAR"
+    "${seq(n,()=>pick(2*n-1)+' '+pick(n)+' ADD').join(' ')}"
+    "${n} PUSHINT TUPLEVAR ${2*n} PUSHINT ROLLREVX ${2*n} PUSHINT DROPX"`);
+    return {left:'partial'+n+'('+bias+','+halves[0]+')',
+      right:b=>'applyWords('+b+','+halves[1]+',pages.mustGet('+tailId+'))'};
+  }
+  selector(matrices,'');
   const call='input'+l.name+'(job.source'+(l.name==='MID'?'':',p')+'),matrix'+l.name+'(pages,job.attrs,t)';
   return 'applyWords('+bias+','+(tail?'applyMatrix('+call+'),pages.mustGet('+tailId+')':call)+')';
 }

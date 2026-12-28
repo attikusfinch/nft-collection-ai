@@ -38,12 +38,12 @@ class Asked(Critic):
 
 
 class Sampler(nn.Module):
-    def __init__(self, c, a, b, schedule=(16, 32, 48), pre=0, mid=0, flat=0, repeat=0, **k):
+    def __init__(self, c, a, b, schedule=(16, 32, 48), pre=0, mid=0, flat=0, repeat=0, fine=0, **k):
         super().__init__()
         self.schedule, self.c = tuple(schedule), c
         self.ratios = ratios([0, *schedule])
         self.net = Experts(c, steps=len(schedule)+1, **k)
-        self.dec = Decoder(c, a, b, pre=pre, mid=mid, flat=flat, repeat=repeat)
+        self.dec = Decoder(c, a, b, pre=pre, mid=mid, flat=flat, repeat=repeat, fine=fine)
 
     def noise(self, n):
         return chain_noise((n, self.c, 8, 8), next(self.parameters()).device)
@@ -113,7 +113,7 @@ def train(a):
     pair = pairs(prior, z, y, out/"pairs.pt" if not a.pairs else HERE/"tmp"/a.pairs/"pairs.pt")
     match = Match(prior, a.critic, a.cfg) if a.match else None
     del prior
-    net = Sampler(c, cfg["a"], cfg["b"], a.schedule, cfg.get("pre", 0), cfg.get("mid", 0), cfg.get("flat", 0), cfg.get("repeat", 0), h=a.h, u=a.u).to(dev)
+    net = Sampler(c, cfg["a"], cfg["b"], a.schedule, cfg.get("pre", 0), cfg.get("mid", 0), cfg.get("flat", 0), cfg.get("repeat", 0), cfg.get("fine", 0), h=a.h, u=a.u).to(dev)
     net.dec.load_state_dict(s["dec"])
     net(pair["y"][:256], pair["eps"][:256].float())
     M = len(a.schedule)+1

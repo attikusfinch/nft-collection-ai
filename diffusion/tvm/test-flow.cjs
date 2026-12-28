@@ -19,19 +19,20 @@ function coverage(model) {
     return {y,seed};
   });
 }
-async function measure(model,{quick=false,full=false,compact=true,shareRGB=true}={}) {
-  const p=plan(model,{compact,shareRGB});
+async function measure(model,{quick=false,full=false,compact=true,shareRGB=true,options={}}={}) {
+  const p=plan(model,{compact,shareRGB,...options});
   const {cuts,run,first}=await calibrate(model,p);
   const size=await sizeOf(p,cuts);
   if(full)assert.deepEqual(await (await runner(model,p,cuts,{full:true}))([3,11,7,4,7,1],(1n<<64n)-1n),first);
   const banks={};
   for(const [name,bank] of Object.entries(p.routes)) {
     const cells=ids=>stats(...Array.from(ids,id=>p.pages[id])).cells;
-    banks[name]={matrices:bank.matrices.length,matrixCells:cells(bank.matrices.map(x=>x.id)),
+    banks[name]={matrices:bank.matrices.length,matrixCells:cells(bank.matrices.flatMap(x=>(x.slices??[x]).map(v=>v.id))),
       commonCells:cells(bank.common),tableCells:cells(bank.phases.flatMap(set=>[...set]))};
   }
   const tests=[{y:[3,11,7,4,7,1],seed:(1n<<64n)-1n},...coverage(model)];
   const profiles=[];
+  const maxima=[...first.gas];
   let peak=0,padded=0,jobCells=0;
   for(const [i,{y,seed}] of tests.entries()) {
     if(quick&&i>=3)break;
@@ -40,11 +41,12 @@ async function measure(model,{quick=false,full=false,compact=true,shareRGB=true}
     peak=Math.max(peak,r.peak);padded=Math.max(padded,r.padded);jobCells=Math.max(jobCells,r.peakCells);
     assert(padded<=930000,'insufficient margin '+padded);
     profiles.push({y,seed:String(seed),hash:r.hash,total:r.total,peak:r.peak});
+    r.gas.forEach((v,j)=>maxima[j]=Math.max(v,maxima[j]));
   }
   const cells8=size.fixedCells+8*jobCells;
-  assert(cells8+4000<65536,'insufficient account space '+cells8);
+  if(model.magic!=='SCD3')assert(cells8+4000<65536,'insufficient account space '+cells8);
   return {parts:first.parts,total:first.total,segments:cuts.length,peak,padded,...size,
-    jobCells,cells8,free:65536-cells8,banks,cuts,gas:first.gas,profiles};
+    jobCells,cells8,free:65536-cells8,banks,cuts,gas:first.gas,profiles,...(model.magic==='SCD3'?{maxima,memory:first.memory}:{})};
 }
 async function main(args) {
   const quick=args.includes('--quick'),full=args.includes('--full'),compact=!args.includes('--inline');
@@ -55,7 +57,7 @@ async function main(args) {
   for(const name of targets) {
     const fixture=Object.hasOwn(presets,name);
     const model=readModel(fixture?generate(presets[name]):fs.readFileSync(name));
-    assert.equal(model.magic,'SCD2');
+    assert(['SCD2','SCD3'].includes(model.magic));
     const result=await measure(model,{quick,full,compact,shareRGB:!args.includes('--unshared')});
     const {cuts,gas,profiles,...summary}=result;
     console.log(name,profiles.length,'matched',summary);

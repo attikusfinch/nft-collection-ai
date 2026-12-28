@@ -151,7 +151,8 @@ def density(net, q):
 
 
 @torch.no_grad()
-def export(net, q, path, magic=b"SCD2"):
+def export(net, q, path):
+    magic = b"SCD3" if net.dec.fine else b"SCD2"
     R, d = rows(net), net.net
     heads, body = [], []
     i16 = lambda v: v.cpu().numpy().astype("<i2").tobytes()
@@ -170,7 +171,8 @@ def export(net, q, path, magic=b"SCD2"):
         if getattr(l, "repeat", False): h["edge"] = "repeat"
         if skip is not None: body.append(skip.char().cpu().numpy().tobytes())
         heads.append(h)
-    head = dict(C=net.c, H1=R["L1"].b.shape[1], H2=R["L2"].b.shape[1], U=d.u, V=R["MID"].b.shape[1]//4, A=R["UP1"].w.shape[0]//4, B=R["UP2"].w.shape[0]//4, T=len(net.schedule)+1, p=list(net.ratios), layers=heads)
+    head = dict(C=net.c, H1=R["L1"].b.shape[1], H2=R["L2"].b.shape[1], U=d.u, V=R["MID"].b.shape[1]//4, A=R["UP1"].w.shape[0]//(1 if net.dec.fine else 4), B=R["UP2"].w.shape[0]//4, T=len(net.schedule)+1, p=list(net.ratios), layers=heads)
+    if net.dec.fine: head["fine"] = 2
     if net.dec.pre is not None: head["E"] = R["PRE"].w.shape[0]
     j = json.dumps(head, separators=(",", ":")).encode()
     raw = magic + struct.pack("<I", len(j)) + j + b"".join(body)

@@ -32,7 +32,7 @@ def compare(net, path, count=12, seed=4):
 
 def load(path, device="cpu"):
     s = torch.load(path, map_location=device, weights_only=True); c, A = s["ae"], s["args"]
-    net = Sampler(c["c"], c["a"], c["b"], A["schedule"], *(c.get(k, 0) for k in ("pre", "mid", "flat", "repeat")), h=A["h"], u=A["u"]).to(device)
+    net = Sampler(c["c"], c["a"], c["b"], A["schedule"], *(c.get(k, 0) for k in ("pre", "mid", "flat", "repeat", "fine")), h=A["h"], u=A["u"]).to(device)
     net.load_state_dict(s["net"])
     return net
 

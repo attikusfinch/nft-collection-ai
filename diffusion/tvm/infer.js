@@ -1,26 +1,28 @@
-// Portable SCD1/SCD2 scalar oracle. Include as a classic script or require().
+// Portable SCD1/SCD2/SCD3 scalar oracle. Include as a classic script or require().
 (function installSCD(root) {
 'use strict';
 const check=(v,msg)=>{if(!v)throw Error('SCD: '+msg);};
 const sizes=[16,12,8,5,8,2];
 const within=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
-function shapes({C,H1,H2,U,V,A,B,T,a,p,layers},flow=p!==undefined) {
+function shapes({C,H1,H2,U,V,A,B,T,a,p,layers,fine},flow=p!==undefined) {
   if(flow)a=p;
+  check(fine===undefined||flow&&fine===2&&C%4===0,'fine latent');
   check([C,H1,H2,U,V,A,B].every(x=>within(x,1,255))&&U<=H1,'dimensions');
   check(within(T,1,256)&&Array.isArray(a)&&a.length===T-1&&a.every(x=>within(x,1,63)),'schedule');
   check(Array.isArray(layers)&&layers.length===7,'layers');
   return [['L1',C,H1,8,1],['MID',4*U,4*V,4,2],['L2',H1+V,H2,8,1],
-    ['L3',H2+C,C,8,1],['UP1',C,4*A,8,2],['UP2',A,4*B,16,2],['RGB',B,48,32,4]]
+    ['L3',H2+C,C,8,1],fine?['UP1',C/4,A,16,1]:['UP1',C,4*A,8,2],['UP2',A,4*B,16,2],['RGB',B,48,32,4]]
     .map(([name,input,rows,side,growth],i)=>{
       const l=layers[i], {shift,words,time=flow?false:undefined,place=false}=l;
       const expert=flow&&i<4;
+      if(fine&&i>=4)check(!place&&l.edge==='repeat',name+' fine decoder');
       check(l.edge===undefined||flow&&i>=4&&l.edge==='repeat',name+' edge');
       if(flow)check(!time&&(expert?words&&(l.route===null||within(l.route,0,5)):l.route==null),name+' routing');
       check(typeof place==='boolean'&&(!place||i===4||i===5),name+' place');
       check(l.name===name&&(shift===0||within(shift,4,65535))&&
         typeof words==='boolean'&&typeof time==='boolean'&&(i<4||(!words&&!time)),name+' header');
       return {name,input,rows,side,growth,shuffle:growth>1,place,sites:i<4||place?side*side:1,
-        levels:i===6?255:63,shift,words,time,edge:l.edge,...(expert?{route:l.route,narrow:l.narrow,
+        levels:i===6?255:63,shift,words,time,edge:l.edge,...(fine&&i===4?{fine}:{}),...(expert?{route:l.route,narrow:l.narrow,
           experts:l.route===null?1:sizes[l.route]}:{})};
     });
 }
@@ -129,10 +131,11 @@ function readModel(bytes) {
     return xs;
   }
   const utf8=new TextDecoder('utf-8',{fatal:true});
-  const magic=utf8.decode(take(4)),flow=magic==='SCD2';
+  const magic=utf8.decode(take(4)),flow=magic==='SCD2'||magic==='SCD3';
   check(flow||magic==='SCD1','magic');
   take(4);
   const header=JSON.parse(utf8.decode(take(view.getUint32(4,true))));
+  check(magic==='SCD3'?header.fine===2:header.fine===undefined,'fine header');
   check(flow?header.a===undefined:header.p===undefined,'wrong schedule');
   const layers=shapes(header,flow);
   for(const l of layers) {
@@ -218,8 +221,17 @@ function unshuffle(h,U,H1) {
     out[((r>>1)*4+(c>>1))*4*U+4*j+2*(r%2)+c%2]=h[(r*8+c)*H1+j];
   return out;
 }
+function unfold(x) {
+  const d=x.length/256;
+  check(Number.isInteger(d)&&d>0,'fine channels');
+  const y=new Uint8Array(x.length);
+  for(let r=0;r<16;r++)for(let c=0;c<16;c++)for(let i=0;i<d;i++)
+    y[(16*r+c)*d+i]=x[4*(((r>>1)*8+(c>>1))*d+i)+2*(r&1)+(c&1)];
+  return y;
+}
 function decode(layers,x,visit) {
   for(const l of layers) {
+    if(l.fine)x=unfold(x);
     x=runLayer(l,x);
     visit?.(l.name,x);
   }
@@ -249,12 +261,12 @@ async function infer(model,y,seed,visit) {
   }
   return decode(layers.slice(4),x,visit);
 }
-const api={readModel,shapes,sizes,bounds,certify,tags,noise,runLayer,decode,infer};
+const api={readModel,shapes,sizes,bounds,certify,tags,noise,runLayer,unfold,decode,infer};
 if(typeof module!=='undefined')module.exports=api;
 else {
   // A classic script can bootstrap the exact same oracle in a Blob
   // worker even when file: restrictions prevent importScripts().
   Object.defineProperty(api,'workerSource',{value:()=>'('+installSCD.toString()+')(globalThis);'});
-  root.SCD1=root.SCD2=api;
+  root.SCD1=root.SCD2=root.SCD3=api;
 }
 })(globalThis);

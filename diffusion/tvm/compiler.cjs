@@ -9,12 +9,32 @@ const {stitch}=require('../../fusion/grid.cjs');
 const {wideRaster}=require('../../fusion/wide-raster.cjs');
 const {certify}=require('./infer.js');
 const {biases,positions}=require('./bias.cjs');
-const {middle,gather,decoderIO,saveGroup,stripe}=require('./spatial.cjs');
+const {middle,gather,decoderIO,saveGroup,stripe,indexed}=require('./spatial.cjs');
+
+// Cost proxy for an unpartitioned expert. Each nonzero needs an input
+// and each distinct magnitude a scaled subtotal. Leave more headroom
+// for large bias tables. This selects a layout, never a gas promise.
+function columnCut(l) {
+  const {input:d,rows:n,w}=l,half=Math.floor(d/2);
+  if(d>240)return half;
+  for(let base=0;base<w.length;base+=n*d){
+    let terms=0;
+    for(let i=base;i<base+n*d;i+=d){
+      const groups=new Set();
+      for(const x of w.subarray(i,i+d))if(x){terms++;groups.add(Math.abs(x));}
+      terms+=groups.size;
+    }
+    if(terms>(n>192?12000:13300))return half;
+  }
+  return 0;
+}
 
 function plan(model,{baseline=false,tune=!baseline,cache=!baseline,fastNoise=!baseline,
-  fuse=!baseline,merge=!baseline,fold=!baseline,compact=true,shareRGB=model.magic==='SCD2'&&!baseline}={}) {
+  fuse=!baseline,merge=!baseline,fold=!baseline,compact=true,shareRGB=model.magic!=='SCD1'&&!baseline,
+  fineBaseline=false,columnCuts={},carry=!fineBaseline,prune=!fineBaseline,fastUp=!fineBaseline}={}) {
   const {C,H1,H2,V,T,a=model.p,layers}=model;
-  const flow=model.magic==='SCD2';
+  const fine=model.magic==='SCD3',flow=model.magic==='SCD2'||fine;
+  const transient=fine&&carry;
   if(flow)merge=false; // keep each routed segment on one expert axis
   if(flow)fastNoise=true;
   const routes={};
@@ -55,20 +75,24 @@ function plan(model,{baseline=false,tune=!baseline,cache=!baseline,fastNoise=!ba
     if(l.place)return 'applyWords('+positions(l,p.selected,defs,page)+',x,'+code+')';
     return code;
   }
-  defs.add(gather(l1,[[0,C]]));
-  defs.add(middle(mid));
-  defs.add(gather(l2,[[4,H1],[8,V]]));
-  defs.add(gather(l3,[[12,H2],[0,C]]));
-  defs.add(gather(up1,[[16,C]]));
+  const splitAt={};
+  for(const [i,l] of [l1,mid,l2,l3].entries()){
+    const sources=[[[0,C]],null,[[4,H1],[8,V]],[[12,H2],[0,C]]][i];
+    const original=l.input>224||l.rows*l.input>34000?Math.floor(l.input/2):0;
+    const cut=splitAt[l.name]=fine?(columnCuts[l.name]??(fineBaseline?original:columnCut(l))):0;
+    for(const [from,to,suffix] of cut?[[0,cut,'Left'],[cut,l.input,'Right']]:[[0,l.input,'']])
+      defs.add(i===1?middle(l,from,to,suffix):gather(l,sources,false,from,to,suffix));
+  }
+  if(!fine)defs.add(gather(up1,[[16,C]]));
   for(const d of [C,H1,H2])defs.add(stitch(d));
   defs.add(saveGroup(V,4));
   const parts=[],blocks=[];
-  const emit=(name,n,body)=>{
+  const emit=(name,n,body,split=false)=>{
     const start=parts.length;
-    for(let i=0;i<n;i++)parts.push({name,phase:i});
+    for(let i=0;i<n;i++)parts.push(split?{name,phase:i>>1,part:i%2}:{name,phase:i});
     blocks.push(`
     if(local<${start+n}) {
-        val p=local-${start};
+        val p=${split?'(local-'+start+')/2':'local-'+start};
         ${body}
         return null;
     }`);
@@ -91,7 +115,7 @@ function plan(model,{baseline=false,tune=!baseline,cache=!baseline,fastNoise=!ba
     active=inputs[l.name]??=new Set();
     const code=flow?null:matrix(l,true);
     const bias=cached(l)?'cached'+l.name+'(mutate job,pages,t,p)':'bias'+l.name+'(pages,job.attrs,t,p)';
-    const op=flow?flowLayer(l,T,defs,page,routes,compact):
+    const op=flow?flowLayer(l,T,defs,page,routes,compact,splitAt[l.name]):
       'applyWords('+(cached(l)?'b':bias)+',input'+l.name+'(job.source'+(i===1?'':',p')+'),'+code+')';
     const load=flow?'val b=bias'+l.name+'(mutate job,pages,t,p);\n        ':
       cached(l)?'val b='+bias+';\n        ':'';
@@ -102,12 +126,54 @@ function plan(model,{baseline=false,tune=!baseline,cache=!baseline,fastNoise=!ba
         else {job.source.set(p,retain${C}(sampleNoise(job.seed,t+1,p,${alpha},x0)));}`);
       continue;
     }
-    emit(l.name,i===1?1:4,load+(i===1?
-      'val out=save'+V+'n4('+op+');\n        '+seq(4,j=>'job.source.set('+(8+j)+',refAt(out,'+j+'));').join('\n        '):
-      'job.source.set('+(4*i+4)+'+p,retain'+l.rows+'('+op+'));'));
+    const output=expr=>i===1?
+      'val out=save'+V+'n4('+expr+');\n        '+seq(4,j=>'job.source.set('+(8+j)+',refAt(out,'+j+'));').join('\n        '):
+      'job.source.set('+(4*i+4)+'+p,retain'+l.rows+'('+expr+'));';
+    if(splitAt[l.name]){
+      const read='readBias'+l.rows+'(job.source.mustGet(33))';
+      const save='job.source.set(33,saveBias'+l.rows+'(subtotal));';
+      emit(l.name,i===1?2:8,`
+        if((local&1)==${parts.length%2}) {
+            ${load}val subtotal=${op.left};
+            ${transient?'if(boundary(job.step)){'+save+'}else{carry=subtotal;}':save}
+        }else{
+            ${output(op.right(transient?'(carry==null?'+read+':carry!)':read))}
+            ${transient?'if(carry==null){job.source.delete(33);}else{carry=null;}':'job.source.delete(33);'}
+        }`,true);
+    }
+    else emit(l.name,i===1?1:4,load+output(op));
   }
   const round=parts.length;
-  for(const [l,next] of [[up1,up2],[up2,rgb]]) {
+  if(fine){
+    // Transpose channels [ch,dy,dx] into four phase-major tuples.
+    const save=decoderIO(up1,4,defs);
+    const picks=seq(C,i=>{
+      const depth=C-1+i-(4*(i%(C/4))+Math.floor(i/(C/4)));
+      return depth<256?depth+' s() PUSH':depth+' PUSHINT PICK';
+    });
+    defs.add(`
+fun expandLatent(x:array<int>):array<int> asm
+    "${C} PUSHINT UNTUPLEVAR ${picks.join(' ')} ${C} PUSHINT TUPLEVAR ${C} PUSHINT ROLLREVX ${C} PUSHINT DROPX"`);
+    emit('unfold',4,`
+        job.dest.set(p,${save}(expandLatent(reload${C}(job.source.mustGet(16+p)))));
+        if(p==3){job.source=job.dest;job.dest=[];}`);
+    // Keep a flat phase dictionary but put the directions on separate
+    // chains when each direction occupies a whole number of cells.
+    const q=up2.shift?Math.floor(up2.input/up2.shift):0;
+    const packed=fastUp&&q%4===0&&indexed(up2.input,q);
+    const storeUp=packed?decoderIO(up2,1,defs,true):'retain'+up1.rows;
+    if(!packed){
+      defs.add(stitch(up1.rows));
+      defs.add(gather(up2,[[0,up2.input]],'flat'));
+    }
+    const up=matrix(up1,false);
+    const value=storeUp+'(applyMatrix(x,'+up+'))';
+    emit('UP1',16,`
+        val x=inputUP1(job.source,p);
+        job.dest.set(p,${packed?'refAt('+value+',0)':value});
+        if(p==15){job.source=job.dest;job.dest=[];}`);
+  }
+  for(const [l,next] of (fine?[[up2,rgb]]:[[up1,up2],[up2,rgb]])) {
     const split=l.rows>255?2:1, per=l.rows/split;
     const save=decoderIO(next,4/split,defs);
     const calls=seq(split,i=>{
@@ -119,13 +185,21 @@ function plan(model,{baseline=false,tune=!baseline,cache=!baseline,fastNoise=!ba
     emit(l.name,n,`
         val x=input${l.name}(job.source,p);
         ${split===1?'':calls.map((v,i)=>'val y'+i+'='+v+';').join('\n        ')}
-        job.dest.set(p,${out});
+        job.dest.set(p,${out});${fine&&prune?`
+        if(p>=8 && p<15){job.source.delete(p-4);}`:''}
         if(p==${n-1}) {job.source=job.dest;job.dest=[];}`);
   }
   const color=matrix(rgb,false);
+  // The modulo phase at the opposite edge still supplies the inner
+  // lanes after a shift. Only retire interior rows after their last use.
+  const dropRows=fine&&prune&&shareRGB&&indexed(rgb.input,rgb.shift?Math.floor(rgb.input/rgb.shift):0);
   emit('RGB+WebP',8,`
         val mat=${color};
-        ${stripe(rgb,defs,shareRGB)}
+        ${stripe(rgb,defs,shareRGB)}${dropRows?`
+        if(p==4 || p==6){
+            val base=16-2*p;
+            ${seq(4,i=>'job.source.delete(base+'+i+');').join('\n            ')}
+        }`:''}
         if(p==7){return finishImage(heads);}
         job.tail=heads;`);
   inputs['RGB+WebP']=inputs.RGB;
@@ -141,7 +215,7 @@ function plan(model,{baseline=false,tune=!baseline,cache=!baseline,fastNoise=!ba
   trace.push(...parts.slice(round));
   defs.add(`
 const PAGE_COUNT=${pages.length}
-fun segment(mutate job:Inference,pages:Pages):cell? {
+fun segment(mutate job:Inference,pages:Pages${transient?',mutate carry:array<int>?':''}):cell? {
     val step=job.step as int;
     job.step+=1;
     val t=${recycle?'max(0,(step-4)/13)':'step/'+round};
@@ -165,14 +239,15 @@ fun boundary(step:int):bool {
     throw 408;
 }
 fun advance(mutate job:Inference,pages:Pages):cell? {
+    ${transient?'var carry:array<int>?=null;':''}
     do {
-        val image=segment(mutate job,pages);
+        val image=segment(mutate job,pages${transient?',mutate carry':''});
         if(image!=null){return image;}
     } while(!boundary(job.step));
     return null;
 }`;
     return {'network.tolk':[...defs,runtime].join('\n'),'raster.tolk':wideRaster({inPlace:true})};
   }
-  return {pages,inputs,trace,schedule,programs,merge,routes};
+  return {pages,inputs,trace,schedule,programs,merge,routes,transient};
 }
 module.exports={plan};

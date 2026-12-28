@@ -6,13 +6,13 @@ const messages={
     draw:'Draw kitten',surprise:'Surprise me',random:'Random',seedName:'Seed',roll:'New seed',play:'Replay steps',save:'Download PNG',
     privacy:'Drawn on this device',loading:'Loading the model…',busy:'Drawing…',noise:'Noise',step:'Step',done:'Final kitten',
     edit:'Change a trait or the seed, then draw again.',invalid:'Enter a whole number from 0 to 18446744073709551615.',
-    chooseLabel:'Choose model',local:'Open scd2.bin from the model folder.',error:'Could not load the four-step model. Choose its .bin file.',failed:'Could not draw. Try again.',
+    chooseLabel:'Choose model',plane:'Channel',local:'Open scd3.bin or scd2.bin from the model folder.',error:'Could not load the four-step model. Choose its .bin file.',failed:'Could not draw. Try again.',
     context:'This browser requires HTTPS or localhost for Web Crypto.'},
   ru:{lead:'Из шума в',accent:'котёнка',subtitle:'За четыре шага шум превращается в портрет. Нажмите на кадр, чтобы рассмотреть каждый этап.',
     draw:'Нарисовать',surprise:'Случайный',random:'Случайно',seedName:'Сид',roll:'Новый сид',play:'Повторить шаги',save:'Скачать PNG',
     privacy:'Рисуем на вашем устройстве',loading:'Загружаем модель…',busy:'Рисуем…',noise:'Шум',step:'Шаг',done:'Готово',
     edit:'Измените признаки или сид и нарисуйте снова.',invalid:'Целое число от 0 до 18446744073709551615.',
-    chooseLabel:'Выбрать модель',local:'Откройте scd2.bin из папки model.',error:'Не удалось загрузить модель. Выберите файл .bin.',failed:'Не удалось нарисовать. Попробуйте снова.',
+    chooseLabel:'Выбрать модель',plane:'Канал',local:'Откройте scd3.bin или scd2.bin из папки model.',error:'Не удалось загрузить модель. Выберите файл .bin.',failed:'Не удалось нарисовать. Попробуйте снова.',
     context:'Для работы Web Crypto требуется HTTPS или localhost.'}
 };
 const $=id=>document.getElementById(id);
@@ -25,7 +25,7 @@ const randomInt=n=>{
 };
 const newSeed=()=>crypto.getRandomValues(new BigUint64Array(1))[0].toString();
 let lang=navigator.language.toLowerCase().startsWith('ru')?'ru':'en';
-let state='loading',worker,current=-1,frames=[],active,clock,playing=false;
+let state='loading',worker,current=-1,frames=[],active,clock,playing=false,magic='';
 const initial=[2,1,0,0,2,0];
 const fields=initial.map((id,i)=>{
   const label=document.createElement('label'),name=document.createElement('span');
@@ -67,10 +67,15 @@ function update(){
   $('load').hidden=current>=0;
   $('message').textContent=m[state]||'';
   $('choose').hidden=!['local','error'].includes(state);
+  $('switchModel').hidden=!ready&&state!=='failed';
+  $('switchModel').textContent=magic+' · '+m.chooseLabel;
+  $('planeName').textContent=m.plane;
+  const fineNoise=current===0&&frames[0]?.planes;
+  $('plane').hidden=!fineNoise||playing;
   $('hint').textContent=ready?m.edit:state==='busy'||state==='failed'?m[state]:'';
   $('play').disabled=$('save').disabled=!ready;
   const title=current===4?m.done:current>0?m.step+' '+current:current===0?m.noise:'';
-  $('stage').textContent=title;
+  $('stage').textContent=title+(fineNoise?' · 16×16':'');
   $('portrait').setAttribute('aria-label',active?title+' · '+active.traits.map((v,i)=>vocab[lang].labels[i][v]).join(', '):title);
 }
 function paint(canvas,frame){
@@ -84,6 +89,19 @@ function show(index){
   thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   update();
 }
+function channel(){
+  const f=frames[0];
+  if(!f?.planes)return;
+  const n=Number($('planeNumber').value);
+  $('planeValue').value=n+' / '+f.planes;
+  for(let i=0;i<256;i++){
+    const v=f.noise[i*f.planes+n-1];
+    f.pixels.fill(Math.round(v*255/63),4*i,4*i+3);
+  }
+  paint(thumbs[0].firstChild,f);
+  if(current===0)paint($('portrait'),f);
+}
+$('planeNumber').oninput=channel;
 function stop(){playing=false;clearTimeout(clock);}
 function replay(){
   stop();playing=true;
@@ -109,7 +127,15 @@ function draw(){
   worker.postMessage(active);
 }
 function receive({data}){
-  if(data.type==='ready'){draw();return;}
+  if(data.type==='ready'){
+    magic=data.magic;
+    // A file switch can happen mid-edit. Reuse the last valid draw.
+    const seed=$('seed');
+    if(!/^\d{1,20}$/.test(seed.value)||BigInt(seed.value)>0xffffffffffffffffn)
+      seed.value=active?.seed??'512';
+    seed.setCustomValidity('');
+    draw();return;
+  }
   if(data.type==='error'){
     stop();state=data.stage==='load'?'error':'failed';
     console.error(data.message);update();return;
@@ -117,6 +143,11 @@ function receive({data}){
   if(data.type!=='frame')return;
   const i=data.index;
   frames[i]=data;
+  if(!i&&data.planes){
+    $('planeNumber').max=data.planes;
+    $('planeNumber').value=1;
+    channel();
+  }
   paint(thumbs[i].firstChild,data);
   if(!i&&!matchMedia('(prefers-reduced-motion: reduce)').matches)replay();
   if(i===4){
@@ -127,9 +158,12 @@ function receive({data}){
 }
 function connect(bytes){
   if(worker)worker.terminate();
-  state='loading';update();
+  stop();current=-1;frames=[];state='loading';
+  thumbs.forEach(b=>{b.disabled=true;b.firstChild.width=128;});
+  $('portrait').width=128;
+  update();
   if(bytes){
-    const source=SCD2.workerSource()+'\n('+startStudio.toString()+')();';
+    const source=SCD3.workerSource()+'\n('+startStudio.toString()+')();';
     const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
     worker=new Worker(url);URL.revokeObjectURL(url);
   }else worker=new Worker('worker.js');
@@ -141,7 +175,7 @@ async function localModel(){
   const file=$('file').files[0];
   if(!file)return;
   try {
-    if(!window.SCD2)await new Promise((resolve,reject)=>{
+    if(!window.SCD3)await new Promise((resolve,reject)=>{
       const s=document.createElement('script');
       s.src='../tvm/infer.js';s.onload=resolve;s.onerror=reject;document.head.append(s);
     });
@@ -150,6 +184,7 @@ async function localModel(){
   $('file').value='';
 }
 $('file').onchange=localModel;
+$('switchModel').onclick=()=>$('file').click();
 $('seed').oninput=()=>$('seed').setCustomValidity('');
 $('roll').onclick=()=>{$('seed').setCustomValidity('');$('seed').value=newSeed();draw();};
 $('surprise').onclick=()=>{

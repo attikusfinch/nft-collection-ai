@@ -81,3 +81,21 @@ on late steps; fresh noise between steps destroyed the link between seed and kit
 Target shape: C=64, H1=H2=160, U=V=40, A=64, B=32, T=4. Density of D about .25-.35
 after pruning, possibly lower for some layers. Matrices of one layer share a common
 part before pruning, but nothing may be assumed about equal coefficients.
+
+---
+
+# SCD3 (current model, `model/scd3.bin`)
+
+SCD2 with a 16x16x32 latent folded to 8x8x128. See `tvm/SCD3.md` for the format.
+C=128, H=192, U=V=48, A=96, B=48, T=4, density D .20/.22/.20/.22, decoder .40/.38/.50.
+
+Frechet distance to the teacher drawings (DINOv2 features, 4096 samples, lower is better):
+
+| | SCD2 | SCD3 |
+|---|---:|---:|
+| Codec alone | 17.5 | 10.6 |
+| Large float prior | 22.9 | 19.2 |
+| Exact on-chain model | 24.6 | 18.3 |
+
+Training: `ae.py --fine 1` (aeF), `prior.py` (priorF, width 640), then `student.py`
+three times: f1 (float), fL (integers and pruning), gA (polish).

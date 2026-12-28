@@ -6,6 +6,8 @@ const {compileTolk,LOCAL_ADMIN,probe}=require('../../turbo/vm.cjs');
 const {dictionary,uploadsFor,stats}=require('../../turbo/model.cjs');
 const {lexicon}=require('../../fusion/lexicon.cjs');
 const {load,signature}=require('./calibrate.cjs');
+// 16 free bitmaps, 960 receipt groups with three optional child cells.
+const archiveCells=(2*16-1)+(2*960-1)+3*960;
 const read=file=>fs.readFileSync(path.resolve(__dirname,file),'utf8');
 const key=s=>BigInt('0x'+require('node:crypto').createHash('sha256').update(s).digest('hex'));
 const breeds=['Snow White','White Patches','White Persian','Siamese',
@@ -40,6 +42,7 @@ function params(cal,cells,bits) {
     lookup.push('if(k<'+(i+8)+'){return ('+block+'>>((k&7)*32))&4294967295;}');
   }
   return `const ITEM_VALUE=50000000
+const ARCHIVE_CELLS=${archiveCells}
 const STATE_BITS=${bits}
 const STATE_CELLS=${cells}
 const HAS_WARDROBE=true
@@ -85,10 +88,12 @@ async function build(src,owner=LOCAL_ADMIN,snapshot) {
   const init={code,data:initial(cfg,[],hash,price)};
   const size=stats(code,ready);
   assert(size.cells+extra-16<=cells && size.bits+1023*(extra-16)<=bits);
-  assert(cells+2*3840<65536 && size.depth<512);
+  const capacity={fixed:size.cells,cells,archiveCells,withArchive:cells+archiveCells,depth:size.depth,price,bound};
+  if(cells+archiveCells>=65536 || size.depth>=512)
+    throw Object.assign(Error('Collection state too large with eight jobs and archive: '+capacity.withArchive+' cells, depth '+size.depth),{capacity});
   assert(uploads.every(c=>c.toBoc().length<=63000&&c.depth()<500));
-  return {model,cal,pages,cfg,init,item,address:contractAddress(0,init),ready,price,bound,uploads,size,cells,bits,owner};
+  return {model,cal,pages,cfg,init,item,address:contractAddress(0,init),ready,price,bound,uploads,size,cells,bits,owner,capacity};
 }
 if(require.main===module)build(process.argv[2]).then(b=>console.log(b.size,b.cells,b.bits,b.bound,b.price,b.pages.length))
   .catch(e=>{console.error(e.stack.slice(0,2000));process.exitCode=1;});
-module.exports={build,initial,key,breeds};
+module.exports={build,initial,key,breeds,archiveCells};

@@ -24,14 +24,48 @@ struct Order {
 }
 struct Ledger {
     taken: Taken
-    free: map<uint12,bool>
+    free: map<uint4,uint240>
     // ACK missing after a week. Keep a commitment to buyer and metadata.
-    receipts: map<uint12,Receipt>
+    receipts: map<uint10,ReceiptGroup>
 }
 struct Receipt {
     buyer: address
     metadataHash: uint256
 }
+// Four consecutive indices share one dictionary leaf. One receipt fits
+// inline alongside three optional refs. There are at most 960 groups.
+struct ReceiptGroup {
+    a: Receipt?
+    b: Cell<Receipt>?
+    c: Cell<Receipt>?
+    d: Cell<Receipt>?
+}
+fun receipt(ledger:Ledger,i:int):Receipt? {
+    val found=ledger.receipts.get((i>>2) as uint10);
+    if(!found.isFound){return null;}
+    val group=found.loadValue();
+    val k=i&3;
+    if(k==0){return group.a;}
+    val ref=k==1?group.b:(k==2?group.c:group.d);
+    return ref==null?null:ref!.load();
+}
+fun putReceipt(mutate ledger:Ledger,i:int,r:Receipt?) {
+    val key=(i>>2) as uint10;
+    val found=ledger.receipts.get(key);
+    var group:ReceiptGroup=found.isFound?found.loadValue():{a:null,b:null,c:null,d:null};
+    val k=i&3;
+    if(k==0){group.a=r;}
+    else {
+        val ref:Cell<Receipt>?=r==null?null:r!.toCell();
+        if(k==1){group.b=ref;}
+        else if(k==2){group.c=ref;}
+        else{group.d=ref;}
+    }
+    if(group.a==null && group.b==null && group.c==null && group.d==null){
+        ledger.receipts.delete(key);
+    }else{ledger.receipts.set(key,group);}
+}
+fun bitWidth(x:int):int asm "UBITSIZE"
 struct Collection {
     count: uint16
     expected: uint256
@@ -50,8 +84,8 @@ struct Collection {
 fun state():Collection {return Collection.fromCell(contract.getData());}
 fun save(root:Collection) {contract.setData(root.toCell());}
 fun reserve(root:Collection):coins {
-    // At most two dictionary nodes per free index or outstanding receipt.
-    return annual(2*(root.next-root.minted-root.active))+root.locked+
+    // At most three new cells per expired index, capped by both full maps.
+    return annual(min(ARCHIVE_CELLS,3*(root.next-root.minted-root.active)))+root.locked+
         root.active*ticket()+contract.getStorageDuePayment();
 }
 fun refund(to:address) {
@@ -90,7 +124,9 @@ fun runStep(mutate root:Collection,i:uint12,digest:int) {
     val saved=found.loadValue();
     if(saved.hash()!=digest){return;}
     var o=saved.load();
-    if(o.segment>=STEPS){return;}
+    // A delayed dispatch must not restart an order once EXPR is valid.
+    if(o.segment>=STEPS || (blockchain.now()>=o.progress+STALE &&
+        blockchain.now()>=o.updated+RETRY_AFTER)){return;}
     val due=quote(o.segment,false);
     if(o.credit<due || contract.getOriginalBalance()<root.locked+contract.getStorageDuePayment()){return;}
     setGasLimitToMaximum();
@@ -148,6 +184,7 @@ fun onInternalMessage(in:InMessage) {
         runStep(mutate root,index,digest);
         return;
     }
+    if(op==0x4d494e54 && s.remainingBitsCount()<68){refund(who);return;}
     val query=s.loadUint(64);
     var cfg=root.cfg.load();
     if(op==0x41434b21) {
@@ -164,7 +201,8 @@ fun onInternalMessage(in:InMessage) {
             root.active-=1;
         }else{
             var ledger=root.ledger.load();
-            if(!ledger.receipts.delete(index)){return;}
+            if(receipt(ledger,index)==null){return;}
+            putReceipt(mutate ledger,index,null);
             root.ledger=ledger.toCell();
         }
         root.minted+=1;
@@ -219,6 +257,10 @@ fun onInternalMessage(in:InMessage) {
         return;
     }
     if(op==0x4d494e54) {
+        // Validate the entire VarUInteger length before consuming funds.
+        if(s.remainingBitsCount()!=4+8*s.preloadUint(4) || s.remainingRefsCount()!=1){
+            refund(who);return;
+        }
         val ceiling=s.loadCoins();
         val price=root.price;
         if(root.count!=PAGE_COUNT || root.expected!=0 || root.active>=MAX_JOBS ||
@@ -230,13 +272,16 @@ fun onInternalMessage(in:InMessage) {
         val free=ledger.free.findFirst();
         var i=root.next;
         if(free.isFound){
-            i=free.getKey();
-            ledger.free.delete(i);
+            val key=free.getKey();
+            val word=free.loadValue() as int;
+            val low=word & (-word);
+            i=(240*key+bitWidth(low)-1) as uint12;
+            if(word==low){ledger.free.delete(key);}
+            else{ledger.free.set(key,(word-low) as uint240);}
         }else{
             if(i>=EDITION_SIZE){refund(who);return;}
             root.next+=1;
         }
-        if(s.remainingBitsCount()!=0 || s.remainingRefsCount()!=1){refund(who);return;}
         val parsed=parsePrompt(s.loadRef().beginParse(),cfg.lexicon,true,true);
         if(parsed<0){refund(who);return;}
         random.initialize();
@@ -270,9 +315,12 @@ fun onInternalMessage(in:InMessage) {
                 val slot=slotOf(order.attrs);
                 val key=(slot/240) as uint7;
                 ledger.taken.words.set(key,(ledger.taken.words.mustGet(key) & ~(1<<(slot%240))) as uint240);
-                ledger.free.set(i,true);
+                val bucket=(i/240) as uint4;
+                val free=ledger.free.get(bucket);
+                val word=free.isFound?(free.loadValue() as int):0;
+                ledger.free.set(bucket,(word | (1<<(i%240))) as uint240);
             }else{
-                ledger.receipts.set(i,{buyer:order.buyer,metadataHash:order.checkpoint.hash()});
+                putReceipt(mutate ledger,i,{buyer:order.buyer,metadataHash:order.checkpoint.hash()});
             }
             // Return unspent execution credit, including bounced funds.
             sendExact(order.buyer,order.credit);
@@ -286,7 +334,8 @@ fun onInternalMessage(in:InMessage) {
         val ceiling=s.loadCoins();
         s.assertEnd();
         val charge=retryCharge(order);
-        if(now<order.updated+RETRY_AFTER || now>=order.progress+STALE ||
+        // Bind a sponsor's payment to this draw, even across index reuse.
+        if(query!=order.seed || now<order.updated+RETRY_AFTER || now>=order.progress+STALE ||
             value<charge || ceiling<charge ||
             contract.getOriginalBalance()-value<root.locked+contract.getStorageDuePayment()) {
             refund(who);return;
@@ -312,9 +361,9 @@ fun onInternalMessage(in:InMessage) {
         val buyer=s.loadAddress();
         val metadata=s.loadRef();
         s.assertEnd();
-        val proof=root.ledger.load().receipts.get(i);
-        if(!proof.isFound || value<relayPrice()){refund(who);return;}
-        val record=proof.loadValue();
+        val proof=receipt(root.ledger.load(),i);
+        if(proof==null || value<relayPrice()){refund(who);return;}
+        val record=proof!;
         if(record.buyer!=buyer || record.metadataHash!=metadata.hash()){refund(who);return;}
         issue(cfg,i,buyer,metadata);
         sendExact(who,value-relayPrice());
@@ -333,8 +382,8 @@ fun onBouncedMessage(in:InMessageBounced) {
     if(i>=root.next || !destination(root.cfg.load(),i).addressMatches(in.senderAddress)){return;}
     val found=root.orders.get(i as uint12);
     if(!found.isFound){
-        val proof=root.ledger.load().receipts.get(i as uint12);
-        if(proof.isFound){refund(proof.loadValue().buyer);}
+        val proof=receipt(root.ledger.load(),i);
+        if(proof!=null){refund(proof!.buyer);}
         return;
     }
     var order=found.loadValue().load();

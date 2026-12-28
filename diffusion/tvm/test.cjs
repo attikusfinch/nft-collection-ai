@@ -31,6 +31,10 @@ async function calibrate(model,p,limit=930000) {
   for(let i=1;i<p.trace.length;i++) {
     const prev=p.trace[i-1],next=p.trace[i];
     if(!p.merge&&next.name!==prev.name)barriers.add(i);
+    // Both halves in one transaction keep the subtotal on the stack.
+    // Discount only the omitted 3-lane stores. Recheck the grouped run.
+    if(p.transient&&prev.part===0&&next.part===1)
+      discount[i-1]=Math.floor(model.layers.find(l=>l.name===prev.name).rows/3)*500;
     if(p.merge&&stage(prev)===stage(next))
       discount[i-1]=70*(p.programs[stage(prev)]??[]).reduce((s,v)=>s+v.cells,0);
     // At UP1 completion the decoder releases the old D grid. Keep
@@ -43,7 +47,7 @@ async function calibrate(model,p,limit=930000) {
     const {name,t}=p.trace[i],bank=p.routes[name];
     if(!bank)return v;
     const start=t*bank.experts;
-    const es=bank.matrices.slice(start,start+bank.experts).map(x=>x.estimate);
+    const es=bank.matrices.slice(start,start+bank.experts).map(x=>(x.slices?.[p.trace[i].part]??x).estimate);
     return v+Math.max(...es)-es.at(-1)+1500;
   });
   const forbid=new Set();

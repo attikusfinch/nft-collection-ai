@@ -16,7 +16,8 @@ function generate(options={}) {
   const json=Buffer.from(JSON.stringify(header)),prefix=Buffer.from('SCD1....');
   prefix.writeUInt32LE(json.length,4);
   const chunks=[prefix,json];
-  for(const [index,l] of shapes(header).entries()) {
+  for(const [index,l] of (options.decoderLayers??shapes(header)).entries()) {
+    if(options.decoderLayers&&index<4)continue;
     // Independent streams per layer so adding token columns leaves W unchanged.
     let state=((options.seed??12345)+index*7919)>>>0;
     const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
@@ -52,6 +53,7 @@ function generate(options={}) {
     if(l.words)chunks.push(signed(51*n*s,()=>jitter(80)));
     if(times)chunks.push(times);
   }
+  if(options.decoderLayers)return chunks.slice(2);
   const bytes=Buffer.concat(chunks);
   readModel(bytes); // certify before returning a fixture
   return bytes;

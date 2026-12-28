@@ -1,50 +1,22 @@
-# Studio Cats · final SCD2 model
+# Studio Cats · SCD3 Sandbox report
 
-[Model](../model/scd2.bin) · [Calibration and SHA-256](calibration.json) · [Interface](ABI.md) · [Demo](../demo/index.html)
+[ABI](ABI.md) · [Calibration and model digest](calibration.json) · [Demo](../demo/index.html)
 
-Rebuild and retest the collection from the repository root with Node 22.
+Tested `diffusion/model/scd3.bin`. Run `node diffusion/contract/test.cjs diffusion/model/scd3.bin` on the final export to regenerate the measurements and this report. Use `--check` for a regression run without overwriting results.
 
-```sh
-node diffusion/contract/test.cjs diffusion/model/scd2.bin
-```
-
-| [Local Sandbox mint](mint.json) | TON |
+| [Normal mint](mint.json) | TON |
 |---|---:|
-| Attached / returned | 2.760000000 / 0.100000000 |
-| Price / net including calculated inbound forwarding | **2.660000000 / 2.660073334** |
-| Gas / other fees inside the price | 2.365379702 / 0.036093176 |
-| Left on item / retained by collection | 0.047667198 / 0.210859924 |
+| Attached / refunded | 4.15 / 0.1 |
+| Price / estimated total with inbound forwarding | **4.05 / 4.050073334** |
+| Compute / other fees inside price | 3.667243017 / 0.038615861 |
+| Left on item / retained by collection | 0.047667198 / 0.296473924 |
+| Cost floor / annual rent reserve | 4.046863739 / 3.704142261 |
+| [Deploy and upload](upload.json), including sender forwarding | 3.426416211 |
 
-Exactly 2.66 TON also works. The normal mint used 35,480,696 gas in
-61 transactions (admission, 58 segments, item initialization and ACK).
-[Deployment and 210 sealed pages](upload.json) cost 2.349293147 TON
-including calculated sender forwarding. The annual reserve is 2.666501708 TON.
+The normal mint used 55008640 gas in 88 transactions (admission, 85 segments, INIT and ACK). Exact payment also works. The model sealed after 239 pages. [Eight orders](burst.json) interleaved after 3,832 simulated sales. All eight stored WebPs matched JS. Peak state was **56957 cells** and peak transaction gas was **910901**. The build allows 57020 cells with eight jobs plus 4830 for all archived receipts and free slots, leaving 3686 of 65,536.
 
-**Savings.** Measured on the earlier lean weights: the previous contract quoted 2.70 TON.
-Reusing each serialized order cut [segment overhead](overhead.json) from
-673,799 to 650,235 gas after subtracting the matching getter for each draw.
-Most price savings came from reducing ordinary/final allowances from 34k/70k
-to 24k/60k. The 5% gas buffer remains. Arithmetic and page selection are unchanged.
+**Checks passed.** [Policy](policy.json) covered price limits, malformed MINT refunds, permissions, withdrawal, index reuse and 200 days of rent (1.675525342 TON). RETR now requires the original seed as query ID. Delayed STEP stops at expiry. [Recovery](resume.json) passed all 85 checkpoints, rejected INIT, bounce refunds and archived redelivery. [+4% gas](drift.json) finished unaided. At +30%, segment 20 paused and resumed for 0.867627817 TON. [All 960 receipt groups](archive.json) were populated in a synthetic ledger test. Duplicate and out-of-order ACKs finalized each order once.
 
-**Checks.** [Payment and administration](policy.json) covered price ceilings,
-refunds, ownership, permissions, withdrawal, unique traits and 200 days of rent.
-Committed uploads now require the rent reserve. Retry closes after seven days
-without progress. Expiry allows a final 20-minute dispatch interval. Late
-messages could not complete a recycled index. [Recovery](resume.json) passed
-at all 58 boundaries, including rejected INIT, archived bounce refunds, proof
-checks, relay excess and duplicate ACK. [+4% gas](drift.json) completed
-unaided. +30% paused at segment 20 and resumed for 0.482516793 TON.
-[Eight interleaved orders](burst.json) completed from a simulated 3,832-sale
-ledger. All eight WebPs matched JS. Peak state was **40,761 cells** and
-peak gas **887,908**. Ordinary/final overhead above the calibrated getter
-maxima peaked at 13,430/43,906 gas.
+**Denser random fixture.** [H192/U48, D .25/.27/.25/.27](dense-cost.json) used 58.04M gas in 100 segments. The quote was 4.38 TON. Eight jobs take a budget of 62136 cells, or 66966 with archives. The build rejects it by 1430 cells. Recheck with `node diffusion/contract/test-dense.cjs`.
 
-**Demo.** The [worker test](../demo/test.cjs) matched every noise value and
-four decoded frames. Local previews checked both languages at 320 px and
-PNG pixel equality. HTTPS or localhost loads the model automatically.
-Opening the HTML directly requires selecting the binary.
-
-**Limits.** No full edition run, live deployment,
-wallet fees, independent security audit or end-to-end hosted browser test.
-Block producers can influence randomness. Keep the original INIT metadata
-for archived redelivery. Overdue rent can reduce non-bounceable refunds.
+**Limits.** Local Sandbox only. The nearly sold-out ledger and archive fixture were simulated separately. No full edition run, live transaction, wallet fee measurement or independent audit. Block producers can influence randomness. Keep the INIT metadata for archived redelivery. Overdue rent can reduce non-bounceable refunds.

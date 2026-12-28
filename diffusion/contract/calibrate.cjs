@@ -5,12 +5,13 @@ const {readModel}=require('../tvm/infer.js');
 const {plan}=require('../tvm/compiler.cjs');
 const {calibrate}=require('../tvm/test.cjs');
 const {margin}=require('../../fusion/schedule.cjs');
-const defaultFile=path.resolve(__dirname,'../model/scd2.bin');
+const finalFile=path.resolve(__dirname,'../model/scd3.bin');
+const defaultFile=fs.existsSync(finalFile)?finalFile:path.resolve(__dirname,'../model/scd2.bin');
 function load(src=defaultFile) {
   const bytes=ArrayBuffer.isView(src)?src:fs.readFileSync(src);
   const sha256=require('node:crypto').createHash('sha256').update(bytes).digest('hex');
   const model=readModel(bytes);
-  assert.equal(model.magic,'SCD2');
+  assert(['SCD2','SCD3'].includes(model.magic),'expected SCD2 or SCD3');
   const spec=plan(model);
   return {model,spec,sha256,bytes};
 }
@@ -20,7 +21,7 @@ function signature(spec,cuts) {
   for(const page of spec.pages)hash.update(page.hash());
   return hash.update(JSON.stringify(spec.schedule(cuts))).digest('hex');
 }
-async function profile(src) {
+async function profile(src,file='calibration.json') {
   const snapshot=load(src);
   const {model,spec,sha256}=snapshot;
   const {cuts,run,first}=await calibrate(model,spec);
@@ -35,7 +36,7 @@ async function profile(src) {
   }
   assert(Math.max(...margin(gas))<=930000);
   const result={sha256,signature:signature(spec,cuts),cuts,gas,job};
-  fs.writeFileSync(path.join(__dirname,'calibration.json'),JSON.stringify(result,null,2)+'\n');
+  if(file)fs.writeFileSync(path.join(__dirname,file),JSON.stringify(result,null,2)+'\n');
   console.log(cuts.length,Math.max(...gas),job,gas.reduce((a,b)=>a+b));
   return {...snapshot,cal:result};
 }

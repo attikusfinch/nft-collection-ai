@@ -72,17 +72,22 @@ def coupled(x):
 
 
 class Decoder(nn.Module):
-    """8x8 latent to 128x128 RGB. It never sees the request."""
+    """8x8 latent to 128x128 RGB. It never sees the request.
 
-    def __init__(self, c, a=44, b=24, shift=8, place=True, pre=0, mid=0, flat=0, repeat=0):
+    With `fine` the c channels are a 16x16 latent of c/4 channels, folded 2x2.
+    """
+
+    def __init__(self, c, a=44, b=24, shift=8, place=True, pre=0, mid=0, flat=0, repeat=0, fine=0):
         super().__init__()
+        self.fine = bool(fine)
+        if fine: c, place = c//4, False
         # Optional extra layers look further around before drawing.
         self.pre = Row(c, pre, shift, 8*(place and flat < 2)) if pre else None
         self.mid = Row(a, a, shift, 16*(place and not flat)) if mid else None
         place = place and flat < 2
         c = pre or c
         # Biases may depend on the site. A literal costs the same either way.
-        self.up1 = Row(c, 4*a, shift, 8*place)
+        self.up1 = Row(c, a if fine else 4*a, shift, 8*place)
         self.up2 = Row(a, 4*b, shift, 16*place*(not flat))
         self.rgb = Row(b, 28, shift, gain=30., mid=64.)
         for r in (self.pre, self.mid, self.up1, self.up2, self.rgb):
@@ -110,7 +115,7 @@ class Decoder(nn.Module):
     def forward(self, z):
         if self.pre is not None:
             z = self.pre(z)
-        x = F.pixel_shuffle(self.up1(z), 2)
+        x = self.up1(F.pixel_shuffle(z, 2)) if self.fine else F.pixel_shuffle(self.up1(z), 2)
         if self.mid is not None:
             x = self.mid(x)
         x = F.pixel_shuffle(self.up2(x), 2)
@@ -135,19 +140,24 @@ class Block(nn.Module):
 class Encoder(nn.Module):
     """Only used in training."""
 
-    def __init__(self, c, width=64):
+    def __init__(self, c, width=64, fine=0):
         super().__init__()
-        d = [width, width*2, width*3, width*4, width*4]
+        d = [width, width*2, width*3, width*4] + [width*4]*(not fine)
         m = [nn.Conv2d(3, d[0], 3, padding=1)]
-        for i in range(4):
+        for i in range(len(d)-1):
             m += [Block(d[i]), nn.Conv2d(d[i], d[i+1], 4, 2, 1)]
+        self.fine = bool(fine)
+        if fine: c = c//4
         self.register_buffer("mu", torch.zeros(1, c, 1, 1)); self.register_buffer("sd", torch.ones(1, c, 1, 1))
         self.c = c
-        self.net = nn.Sequential(*m, Block(d[4]), Block(d[4]), nn.GroupNorm(16, d[4]), nn.SiLU(),
-                                 nn.Conv2d(d[4], c, 1))
+        self.net = nn.Sequential(*m, Block(d[-1]), Block(d[-1]), nn.GroupNorm(16, d[-1]), nn.SiLU(),
+                                 nn.Conv2d(d[-1], c, 1))
 
     def forward(self, x):
-        return (self.net(x).float() - self.mu)/self.sd
+        return self.fold((self.net(x).float() - self.mu)/self.sd)
+
+    def fold(self, z):
+        return F.pixel_unshuffle(z, 2) if self.fine else z
 
     def unit(self, x):
         """Training pass with every channel held at deviation .84."""
@@ -155,7 +165,7 @@ class Encoder(nn.Module):
         mu, sd = z.mean((0, 2, 3), keepdim=True), z.std((0, 2, 3), keepdim=True)/.84
         with torch.no_grad():
             self.mu.lerp_(mu, .02); self.sd.lerp_(sd, .02)
-        return (z - ste(mu, self.mu))/ste(sd, self.sd)
+        return self.fold((z - ste(mu, self.mu))/ste(sd, self.sd))
 
 
 SIZES = (16, 12, 8, 5, 8, 2)

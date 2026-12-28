@@ -103,7 +103,7 @@ def train(a):
     out = HERE/"tmp"/a.name; out.mkdir(parents=True, exist_ok=True)
     s = torch.load(HERE/"tmp"/a.ae/"ae.pt", map_location=dev, weights_only=True)
     c = s["args"]["c"]
-    enc, dec = Encoder(c).to(dev), Decoder(c, s["args"]["a"], s["args"]["b"], pre=s["args"].get("pre", 0), mid=s["args"].get("mid", 0), flat=s["args"].get("flat", 0), repeat=s["args"].get("repeat", 0)).to(dev)
+    enc, dec = Encoder(c, fine=s["args"].get("fine", 0)).to(dev), Decoder(c, s["args"]["a"], s["args"]["b"], pre=s["args"].get("pre", 0), mid=s["args"].get("mid", 0), flat=s["args"].get("flat", 0), repeat=s["args"].get("repeat", 0), fine=s["args"].get("fine", 0)).to(dev)
     enc.load_state_dict(s["enc"]); dec.load_state_dict(s["dec"])
     x, y, k = corpus_cached(dev, None)
     y = y.clone(); y[:, 0] = 4*y[:, 0] + k

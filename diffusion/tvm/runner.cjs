@@ -66,7 +66,8 @@ async function runner(model,p,cuts,{full=false,verbose=false}={}) {
       const bank=p.routes[part.name];
       if(bank) {
         const k=bank.route===null?0:bank.route===0?tags(y,seed)[0]:y[bank.route];
-        ids.add(bank.matrices[part.t*bank.experts+k].id);
+        const matrix=bank.matrices[part.t*bank.experts+k];
+        ids.add((matrix.slices?.[part.part]??matrix).id);
         for(const v of bank.common)ids.add(v);
         for(const v of bank.phases[part.phase])ids.add(v);
         if(part.t===0)for(const v of bank.initial[part.phase])ids.add(v);
@@ -82,7 +83,7 @@ async function runner(model,p,cuts,{full=false,verbose=false}={}) {
     const data=inputs(y,seed);
     const rgb=await infer(model,y,seed,(name,x,t)=>expected.set(name+t,x));
     let state=Cell.EMPTY,peakCells=0;
-    const gas=[],parts={};
+    const gas=[],parts={},memory={};
     for(const [j,end] of cuts.entries()) {
       const part=p.trace[end-1];
       const result=await run('simulate',[data[j],state,attrs,seed],1000000);
@@ -95,12 +96,15 @@ async function runner(model,p,cuts,{full=false,verbose=false}={}) {
       parts[label]=(parts[label]??0)+result.gas;
       if(verbose)console.log(j,part.name,part.phase,result.gas,stats(state).cells);
       if(!done) {
-        peakCells=Math.max(peakCells,treeCells(state));
+        const cells=treeCells(state);
+        peakCells=Math.max(peakCells,cells);
+        memory[label]=Math.max(memory[label]??0,cells);
         // A small model can span multiple rounds in one segment. Each
         // slot holds only its last write. Calibration also checks every
         // individual phase before any later round can reuse that slot.
         const writes=new Map();
         for(const v of batch) {
+          if(v.part===0)continue; // a column subtotal, not a layer output
           const x=v.check?{...v,t:v.t+1,name:v.check}:v;
           writes.set((x.name==='re-noise'||x.name==='Euler'?'noise':x.name)+x.phase,x);
         }
@@ -113,7 +117,7 @@ async function runner(model,p,cuts,{full=false,verbose=false}={}) {
       throw Error('WebP mismatch byte '+at+' got '+actual[at]+' expected '+want[at]);
     }
     return {parts,total:gas.reduce((a,b)=>a+b),peak:Math.max(...gas),padded:Math.max(...margin(gas)),
-      peakCells,gas,hash:state.hash().toString('hex')};
+      peakCells,gas,hash:state.hash().toString('hex'),...(model.magic==='SCD3'?{memory}:{})};
   };
 }
 module.exports={runner,sizeOf};

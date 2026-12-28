@@ -1,18 +1,18 @@
 {
   "storage": {
-    "size": 32411,
-    "rent": "1153692334",
-    "keep": "2666501708",
+    "size": 47071,
+    "rent": "1675525342",
+    "keep": "3704142261",
     "depleted": {
-      "available": "29623999",
-      "charged": "34610771",
-      "returned": "2654568761"
+      "available": "29620532",
+      "charged": "50265761",
+      "returned": "4028876104"
     }
   },
   "policy": {
     "denied": 20,
-    "refused": 13,
-    "keep": "23718755788",
-    "expired": "2629865092"
+    "refused": 17,
+    "keep": "35883493717",
+    "expired": "4020752264"
   }
 }

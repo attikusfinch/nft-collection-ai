@@ -39,6 +39,10 @@ figure:before{content:'';position:absolute;z-index:1;top:-13px;left:34%;width:32
 .picture{position:relative;aspect-ratio:1;background:#e3eafd;border-radius:3px;overflow:hidden}
 canvas{display:block;width:100%;height:auto;aspect-ratio:1}
 .noise{image-rendering:pixelated}
+#plane:not([hidden]){display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;padding:0 0 8px}
+#planeNumber{flex:1;min-width:0;height:32px;padding:0;accent-color:var(--blue)}
+#planeValue{font-variant-numeric:tabular-nums}
+#switchModel:not([hidden]){margin:8px auto 0;color:var(--gold);font-size:14px;min-height:36px}
 .load{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:14px;padding:12px}
 #choose{position:relative;overflow:hidden;padding:12px 18px;border-radius:22px;color:white;background:var(--blue)}
 #file{position:absolute;inset:0;width:100%;opacity:0}

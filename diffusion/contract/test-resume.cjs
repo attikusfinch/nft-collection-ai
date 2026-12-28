@@ -31,10 +31,10 @@ async function interrupted(b) {
     assert(due>0n&&due<b.price);
     if(k===paused) {
       assert(due>coin('0.2'));
-      const short=check(await c.send(retry(0,due),due-1n,other));
+      const short=check(await c.send(retry(0,due,before.seed),due-1n,other));
       assert(out(short).info.dest.equals(other));
     }else assert(due<coin('0.01'));
-    const res=check(await c.send(retry(0,due),due+coin('0.05'),other));
+    const res=check(await c.send(retry(0,due,before.seed),due+coin('0.05'),other));
     assert(out(res).info.dest.equals(other)&&out(res).info.value.coins===coin('0.05'));
     if(k===0) {
       const delayed=check(await c.one(stale));
@@ -61,7 +61,7 @@ async function interrupted(b) {
   await c.bc.setShardAccount(target,createEmptyShardAccount(target));
   c.bc.now+=1200;
   const charge=await c.amount('get_retry_price',0);
-  const again=check(await c.send(retry(0,charge),charge,other));
+  const again=check(await c.send(retry(0,charge,after.seed),charge,other));
   assert(out(again).info.dest.equals(target));
   const ok=check(await c.one(out(again)));
   const ack=out(ok);

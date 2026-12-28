@@ -15,7 +15,7 @@ const ops={MINT:0x4d494e54,RETR:0x52455452,EXPR:0x45585052,RELY:0x52454c59,
   PRIC:0x50524943,EDIT:0x45444954,ROYAL:0x693d3950,INIT:0x494e4954,UPLD:0x55504c44};
 const tag=op=>beginCell().storeUint(ops[op],32).storeUint(17,64);
 const mint=(max,prompt='')=>tag('MINT').storeCoins(max).storeRef(beginCell().storeStringTail(prompt)).endCell();
-const retry=(index,max)=>tag('RETR').storeUint(index,12).storeCoins(max).endCell();
+const retry=(index,max,seed)=>beginCell().storeUint(ops.RETR,32).storeUint(seed,64).storeUint(index,12).storeCoins(max).endCell();
 const address=i=>new Address(0,Buffer.alloc(32,i));
 const buyer=address(1),other=address(2),admin=address(3);
 const coin=toNano;
@@ -43,7 +43,10 @@ function check(t) {
 }
 const out=(t,i=0)=>t.outMessages.get(i);
 const gas=t=>Number(t.description.computePhase.gasUsed);
-const dump=(name,obj)=>fs.writeFileSync(path.join(__dirname,name+'.json'),JSON.stringify(obj,(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');
+const dump=(name,obj)=>{
+  if(!process.argv.includes('--check')&&!require('node:worker_threads').workerData?.checkOnly)
+    fs.writeFileSync(path.join(__dirname,name+'.json'),JSON.stringify(obj,(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n');
+};
 async function context(b,{data=b.ready,funds=coin('20'),deploy=true}={}) {
   const bc=await chain(),to=b.address;
   bc.verbosity={print:false,blockchainLogs:false,vmLogs:'none',debugLogs:false};
