@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13163f">
+  <meta name="robots" content="noindex">
+  <title>Studio Cats · Testnet mint</title>
+  <link rel="icon" href="assets/cat.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="testnet.css?v=7f177c16">
+  <script defer src="../assets/tonconnect.js"></script>
+  <script type="module" src="testnet.js?v=7f177c16"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><div id="stars"></div><div class="moon"></div></div>
+  <header>
+    <a class="brand" href="./"><img src="assets/cat.svg" width="44" height="40" alt="">Studio Cats</a>
+    <nav aria-label="Language"><button lang="en" id="en">EN</button><button lang="ru" id="ru">RU</button></nav>
+  </header>
+  <main>
+    <div class="heading">
+      <h1><span data-t="lead"></span> <em data-t="accent"></em></h1>
+      <p id="subtitle" data-t="subtitle"></p>
+    </div>
+    <section class="gallery">
+      <figure>
+        <div class="picture">
+          <img id="kitten" width="128" height="128" alt="" hidden>
+          <div class="load" id="empty"><img src="assets/cat.svg" width="72" alt=""><span id="emptyText"></span>
+            <progress id="drawing" hidden></progress></div>
+        </div>
+        <figcaption><strong id="caption" aria-live="polite"></strong>
+          <span class="turn" id="turn" hidden><button type="button" id="older">‹</button><button type="button" id="newer">›</button></span></figcaption>
+        <p id="traits" hidden></p>
+      </figure>
+      <p id="proof" role="status"></p>
+      <button type="button" id="retry" class="outline" hidden data-t="retry"></button>
+      <a id="explorer" target="_blank" rel="noopener" data-t="explorer" hidden></a>
+    </section>
+    <form>
+      <div class="row" id="who" hidden><span id="wallet"></span><button type="button" id="leave" data-t="leave"></button></div>
+      <button type="button" class="main" id="connect" data-t="connect"></button>
+      <section id="deployBox" hidden>
+        <h2 data-t="deployTitle"></h2><p data-t="deployText"></p>
+        <button type="button" class="main" id="deploy" data-t="deploy"></button>
+      </section>
+      <section id="uploadBox" hidden>
+        <h2 data-t="uploadTitle"></h2><p data-t="uploadText"></p>
+        <div class="row"><progress id="pages" value="0"></progress><b id="pageCount"></b></div>
+        <button type="button" class="main" id="upload"></button>
+      </section>
+      <section id="mintBox" hidden>
+        <fieldset><div id="fields"></div></fieldset>
+        <button type="submit" class="main" id="mint"></button>
+        <p class="row"><span id="supply"></span><button type="button" id="share" data-t="share"></button></p>
+      </section>
+      <p id="hint" role="status"></p>
+      <details><summary data-t="more"></summary>
+        <label for="key" data-t="key"></label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false">
+        <p data-t="keyText"></p>
+        <p id="address"></p>
+      </details>
+    </form>
+  </main>
+  <footer><a href="./" data-t="studio"></a> <span>·</span> <a href="testnet-licenses.txt" data-t="licenses"></a></footer>
+  <noscript>Enable JavaScript · Включите JavaScript</noscript>
+</body>
+</html>

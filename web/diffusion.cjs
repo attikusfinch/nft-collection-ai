@@ -21,7 +21,8 @@ const v='?v='+version;
 const files={
   'index.html':rewrite('demo/index.html',[['href="style.css"','href="style.css'+v+'"'],
     ['src="worker.js"','src="worker.js'+v+'"'],['src="app.js"','src="app.js'+v+'"'],
-    ['<div class="brand">','<a class="brand" href="../">'],['>Studio Cats</div>','>Studio Cats</a>']]),
+    ['<div class="brand">','<a class="brand" href="../">'],['>Studio Cats</div>','>Studio Cats</a>'],
+    ['<footer>','<footer><a href="testnet.html">Testnet</a> &nbsp;·&nbsp; ']]),
   'app.js':rewrite('demo/app.js',[["'../tvm/infer.js'","'infer.js"+v+"'"],["new Worker('worker.js')","new Worker('worker.js"+v+"')"]]),
   'worker.js':rewrite('demo/worker.js',[["'../tvm/infer.js'","'infer.js"+v+"'"],["'../model/scd3.bin'","'scd3.bin"+v+"'"]]),
   'style.css':rewrite('demo/style.css',[['.brand{font-size:23px;','.brand{color:inherit;text-decoration:none;font-size:23px;']]),

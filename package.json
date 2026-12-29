@@ -8,6 +8,8 @@
     "mint:fusion": "node fusion/mint.cjs fusion/wardrobe/model.bin",
     "build:fusion": "node fusion/bundle.cjs --model=fusion/wardrobe/model.bin",
     "demo:fusion": "node fusion/demo.cjs",
+    "pages:testnet": "node web/testnet.cjs",
+    "test:testnet": "node web/test-testnet.mjs",
     "pages:diffusion": "node web/diffusion.cjs",
     "pages:fusion": "node fusion/demo.cjs --pages",
     "report:fusion": "node fusion/report.cjs",

@@ -8,6 +8,17 @@ Run `npm ci`, then `node web/assets.cjs` to refresh bundled fonts and TON Connec
 
 [The Diffusion studio](../docs/diffusion/index.html) runs the four-step model in the browser with no wallet. Rebuild it with `npm run pages:diffusion` after changing the demo, `infer.js` or `scd3.bin`. Run `node web/diffusion.cjs --check` to confirm the published copy matches its sources.
 
+## Testnet mint
+
+[The testnet page](../docs/diffusion/testnet.html) launches and mints the Diffusion collection on the TON test network only. The code has no mainnet endpoint, and it rejects mainnet wallets and addresses. Test coins have no value, so this page stays within the preview rules below.
+
+1. Connect a testnet wallet holding about 12 test TON. Launching sends 7.5 test TON. This covers model storage fees and the reserve for a year.
+2. The full StateInit is about 62 kB, too close to the 64 kB message limit for a wallet request. The wallet instead funds [Launcher.tolk](Launcher.tolk), which stores only the hash of that cell. The page delivers the cell in an unsigned external message. The launcher deploys the collection with its whole balance and deletes itself.
+3. The page sends 239 model pages as external messages. No signatures are needed: the collection accepts only the next page from the commitment in its address. Progress is read from the chain, so the upload can resume after a pause or in another tab.
+4. Mint with any mix of fixed and random traits. When the NFT arrives, the page reads its WebP from the chain, repeats the drawing in the browser and compares every pixel.
+
+The collection address depends on the owner wallet. **Copy link for testers** adds it to the URL as `?c=`. Such visitors can mint but cannot deploy. Rebuild with `npm run pages:testnet` after changing the contract or model. This changes the collection address, so keep the earlier build if its collection is still needed. `npm run test:testnet` runs the same client code against TON Sandbox. Add `-- --full` to upload every page.
+
 ## Collection admin
 
 The current Prism edition allows 64 orders for each of 60 scene and coat combinations (3,840 total). The contract consumes a spot on acceptance. Completion is counted only on the first item acknowledgement. A pending order can be retried without consuming a new spot, even when sold out. There is no per-wallet quota. Run `node web/test-edition.mjs` to check the boundary cases, transfers and duplicate delivery.
