@@ -1,22 +1,22 @@
 // Testnet page. The wallet signs the deployment and each mint. Model pages
 // need no signature: the collection accepts only the committed next page.
-import vocab from '../fusion/demo/lang.cjs';
 import {parseAddress,ownerOf,collectionFor,deployment,launcherFor,launchBoc,mintRequest,retryRequest,toncenter,upload,checkPages,
   words,DEPLOY,NETWORK,RETRY_AFTER} from './testnet-core.mjs';
+const {vocab,nickname,describe,picker}=globalThis.Traits;
 const text={
-  lead:['Testnet','Минт в'],accent:['mint','тестнете'],
-  subtitle:['A TON test network run. The contract itself draws your kitten from noise. Test coins have no value.',
-    'Проверка в тестовой сети TON. Контракт сам рисует котёнка из шума. Тестовые монеты ничего не стоят.'],
-  connect:['Connect a testnet wallet','Подключить кошелёк в тестовой сети'],leave:['Disconnect','Отключить'],
+  lead:['Testnet mint','Минт в тестовой сети'],
+  subtitle:['The contract itself draws your kitten from noise. This is a trial run: test coins have no value.',
+    'Контракт сам рисует котёнка из шума. Это проверка: тестовые монеты ничего не стоят.'],
+  connect:['Connect wallet','Подключить кошелёк'],leave:['Disconnect','Отключить'],
   wrong:['This wallet is on the main network. Switch it to testnet and connect again.','Кошелёк сейчас в основной сети. Переключи его на тестовую и подключи снова.'],
-  deployTitle:['1. Launch your collection','1. Запусти коллекцию'],
+  deployTitle:['Launch your collection','Запусти коллекцию'],
   deployText:['One signature sends 7.5 test TON. They pay for loading the model and a year of storage.','Одна подпись на 7,5 тестовых TON. Из них оплатится загрузка модели и год хранения.'],
   deploy:['Launch for 7.5 test TON','Запустить за 7,5 тестовых TON'],
   deploying:['Waiting for the contract to appear on the network…','Ждём, когда контракт появится в сети…'],
-  uploadTitle:['2. Load the model','2. Загрузи модель'],
+  uploadTitle:['Load the model','Загрузи модель'],
   uploadText:['No signatures needed. Keep this tab open. If it stops, it resumes from the same place.','Подписи не нужны, просто не закрывай вкладку. Если загрузка прервётся, она продолжится с того же места.'],
   upload:['Load the model','Загрузить модель'],pause:['Pause','Приостановить'],pausing:['Pausing…','Останавливаем…'],
-  mint:['Mint for {} test TON','Выпустить за {} тестовых TON'],random:['Random','Случайно'],
+  mint:['Mint for {} test TON','Выпустить за {} тестовых TON'],traits:['Traits','Признаки'],
   closed:['The model in this collection is still loading.','Модель в этой коллекции ещё загружается.'],
   absent:['There is no collection at this address yet.','По этому адресу ещё нет коллекции.'],
   supply:['Minted {} of 3,840','Выпущено {} из 3 840'],share:['Copy link for testers','Ссылка для тестеров'],copied:['Link copied','Ссылка скопирована'],
@@ -24,10 +24,10 @@ const text={
   waiting:['Request sent. Waiting for the contract to accept it…','Запрос отправлен. Ждём, когда контракт его примет…'],
   refused:['No new order appeared. Check your wallet: a refused order is refunded minus fees. Try other traits.','Новый заказ не появился. Проверь кошелёк: если контракт отказал, он вернул монеты за вычетом комиссии. Попробуй другие признаки.'],
   drawing:['The contract is drawing: {}','Контракт рисует: {}'],delivery:['Delivering the NFT…','Доставляем NFT…'],stalled:['Drawing has paused','Рисование остановилось'],
-  retry:['Continue drawing','Продолжить рисование'],none:['Your kitten will appear here','Здесь появится котёнок'],
+  retry:['Continue drawing','Продолжить рисование'],none:['Your kitten','Твой котёнок'],
   reading:['Reading from the network…','Читаем из сети…'],released:['This order was cancelled','Этот заказ отменён'],
-  checking:['Repeating the drawing on your device…','Повторяем рисунок на вашем устройстве…'],
-  same:['✓ Matches a drawing computed on your device','✓ Совпадает с расчётом на вашем устройстве'],
+  checking:['Repeating the drawing on your device…','Повторяем рисунок на твоём устройстве…'],
+  same:['✓ Matches a drawing computed on your device','✓ Совпадает с расчётом на твоём устройстве'],
   differs:['The picture differs from the local drawing','Картинка отличается от расчёта на устройстве'],
   explorer:['Open the NFT in Tonviewer','Открыть NFT в Tonviewer'],
   more:['Connection settings','Настройки соединения'],key:['TON Center testnet API key (optional)','Ключ TON Center для тестовой сети (необязательно)'],
@@ -35,7 +35,7 @@ const text={
   collection:['Collection: {}','Коллекция: {}'],busy:['The test network is not answering. Trying again.','Тестовая сеть не отвечает. Пробуем ещё раз.'],
   stopped:['Loading stopped at part {}. Press the button to continue.','Загрузка остановилась на части {}. Нажми кнопку, чтобы продолжить.'],
   badLink:['The collection address in this link is not a testnet address.','В ссылке указан не адрес тестовой сети.'],
-  studio:['Draw for free','Рисовать бесплатно'],licenses:['Licenses','Лицензии']
+  studio:['Draw','Рисовать'],licenses:['Licenses','Лицензии']
 };
 const $=id=>document.getElementById(id);
 let lang=navigator.language.toLowerCase().startsWith('ru')?1:0;
@@ -47,24 +47,15 @@ let ui,wallet,template,collection,stage='connect',price,supply,count=0,hint='',b
 let shown=-1,view={kind:'none'},turn=0,round=0;
 const shared=new URLSearchParams(location.search).get('c');
 
-const fields=words.map((list,i)=>{
-  const label=document.createElement('label'),name=document.createElement('span'),select=document.createElement('select');
-  select.name='trait'+i;
-  select.add(new Option('','-1'));
-  list.forEach((_,j)=>select.add(new Option('',String(j))));
-  label.append(name,select);$('fields').append(label);
-  return select;
-});
+const choice=picker({tabs:$('tabs'),strip:$('strip'),values:words.map(()=>-1),random:true});
 function translate(){
   document.documentElement.lang=lang?'ru':'en';
-  document.title='Studio Cats · '+t('lead')+' '+t('accent');
+  document.title='Studio Cats · '+t('lead');
   for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
-  for(const key of ['en','ru'])$(key).setAttribute('aria-pressed',String((key==='ru')===Boolean(lang)));
-  const names=vocab[lang?'ru':'en'];
-  fields.forEach((select,i)=>{
-    select.previousElementSibling.textContent=names.names[i];
-    Array.from(select.options,(o,j)=>o.textContent=j?names.labels[i][j-1]:t('random'));
-  });
+  $('lang').textContent=lang?'EN':'RU';$('lang').lang=lang?'en':'ru';
+  $('lang').ariaLabel=lang?'English':'Русский';
+  $('dock').ariaLabel=t('traits');
+  choice.translate(lang?'ru':'en');
   if(ui)ui.uiOptions={language:lang?'ru':'en'};
   render();
 }
@@ -76,35 +67,37 @@ function render(){
     $('wallet').textContent=address.slice(0,6)+'…'+address.slice(-6);
   }
   $('connect').hidden=Boolean(wallet)||busy;
+  $('intro').hidden=Boolean(wallet)||view.kind!=='none';
   $('deployBox').hidden=stage!=='deploy'||!wallet||wrong;
   $('uploadBox').hidden=stage!=='upload';
-  $('mintBox').hidden=stage!=='mint';
+  $('mintBox').hidden=$('dock').hidden=stage!=='mint';
   $('deploy').disabled=busy;
   $('upload').disabled=loading&&stop;
   $('upload').textContent=t(loading?stop?'pausing':'pause':'upload');
   $('pages').max=template?.count??1;$('pages').value=count;
   $('pageCount').textContent=count+' / '+(template?.count??'…');
-  document.querySelector('fieldset').disabled=busy;
+  $('dock').disabled=busy;$('mint').hidden=!wallet;
   $('mint').disabled=busy||!wallet||wrong||!price;
   $('mint').textContent=t('mint',price?ton(price):'…');
   $('supply').textContent=supply?t('supply',supply.minted):'';
   $('hint').textContent=wrong?t('wrong'):hint?t(...[].concat(hint)):stage==='absent'?t('absent'):'';
   $('address').textContent=collection?t('collection',collection.toString({testOnly:true})):'';
-  // The portrait card
-  const done=view.kind==='done',steps=template?.steps??1;
-  $('kitten').hidden=!done;$('empty').hidden=done;
+  // The sticker
+  const done=view.kind==='done',steps=template?.steps??1,language=lang?'ru':'en';
+  document.body.dataset.bg=done?view.labels[2]:2;
+  $('kitten').hidden=!done;$('noise').hidden=done;
+  $('sticker').classList.toggle('drawing',view.kind==='drawing');
   $('drawing').hidden=view.kind!=='drawing';
   if(view.kind==='drawing'){$('drawing').max=steps;$('drawing').value=view.segment;}
-  $('emptyText').textContent=view.kind==='drawing'?view.stalled?t('stalled'):view.segment===steps?t('delivery'):t('drawing',Math.round(100*view.segment/steps)+'%'):done?'':t(view.kind);
-  $('caption').textContent=shown<0?'':'Studio Cats #'+shown;
-  $('turn').hidden=!supply||supply.next<2;
+  $('caption').textContent=done?nickname(view.labels,language):
+    view.kind==='drawing'?view.stalled?t('stalled'):view.segment===steps?t('delivery'):t('drawing',Math.round(100*view.segment/steps)+'%'):t(view.kind);
+  $('older').hidden=$('newer').hidden=!supply||supply.next<2;
   $('older').disabled=shown<=0;$('newer').disabled=!supply||shown>=supply.next-1;
   $('older').ariaLabel=lang?'Предыдущий':'Previous';$('newer').ariaLabel=lang?'Следующий':'Next';
   $('traits').hidden=!done;
   if(done){
-    const names=vocab[lang?'ru':'en'];
-    $('traits').textContent=view.labels.map((v,i)=>names.labels[i][v]).join(' · ');
-    $('kitten').alt=$('caption').textContent+', '+$('traits').textContent;
+    $('traits').textContent='Studio Cats #'+shown+': '+view.labels.map((v,i)=>vocab[language].labels[i][v]).join(', ');
+    $('kitten').alt=$('caption').textContent+'. '+describe(view.labels,language);
     $('explorer').href='https://testnet.tonviewer.com/'+view.address;
   }
   $('proof').textContent=done&&view.proof?t(view.proof):'';
@@ -261,7 +254,7 @@ document.querySelector('form').onsubmit=async event=>{
   busy=true;render();
   try{price=await rpc.price(at);before=(await rpc.supply(at)).next;}
   catch(e){console.error(e);busy=false;say('busy');return;}
-  if(!await sign(mintRequest(wallet.account,at,price,fields.map(s=>Number(s.value)))))return;
+  if(!await sign(mintRequest(wallet.account,at,price,choice.values)))return;
   busy=true;say('waiting');
   const end=Date.now()+120000;
   while(Date.now()<end&&at===collection){
@@ -288,12 +281,11 @@ $('share').onclick=async()=>{
   const url=new URL(location.href);url.search='?c='+collection.toString({testOnly:true});url.hash='';
   try{await navigator.clipboard.writeText(url.href);say('copied');}catch{prompt('',url.href);}
 };
-for(const [i,key] of ['en','ru'].entries())$(key).onclick=()=>{lang=i;translate();};
-for(let i=0;i<90;i++){
-  const star=document.createElement('i');
-  star.style.cssText=`top:${Math.random()*100}%;left:${Math.random()*100}%;width:2px;height:2px;opacity:${.12+Math.random()*.33}`;
-  $('stars').append(star);
-}
+$('lang').onclick=()=>{lang=1-lang;translate();};
+// Decoration until a kitten arrives. The contract makes its own noise.
+const grain=$('noise').getContext('2d'),dots=grain.createImageData(16,16);
+for(let i=0;i<1024;i+=4){dots.data.fill(70+Math.random()*150,i,i+3);dots.data[i+3]=255;}
+grain.putImageData(dots,0,0);
 translate();
 (async()=>{
   const response=await fetch('testnet.json',{cache:'no-cache'});

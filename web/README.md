@@ -6,7 +6,7 @@ GitHub Pages serves only the docs directory on main. The frontend defaults to En
 
 Run `npm ci`, then `node web/assets.cjs` to refresh bundled fonts and TON Connect UI. To replace the photos, build Prism first according to [its instructions](../prism/README.md) and run `node web/photos.cjs`. Run `node web/test.mjs` to check the gallery, network guard and serialization of the 81 request codes against @ton/core. The landing page itself does not require a Python or Node backend.
 
-[The Diffusion studio](../docs/diffusion/index.html) runs the four-step model in the browser with no wallet. Rebuild it with `npm run pages:diffusion` after changing the demo, `infer.js` or `scd3.bin`. Run `node web/diffusion.cjs --check` to confirm the published copy matches its sources.
+[The Diffusion studio](../docs/diffusion/index.html) runs the four-step model in the browser with no wallet. Rebuild it with `npm run pages:diffusion` after changing the demo, `infer.js` or `scd3.bin`. Run `node web/diffusion.cjs --check` to confirm the published copy matches its sources. The testnet page shares the studio styles and trait picker, so run `npm run pages:testnet` after it. `python diffusion/demo/traits.py` redraws the trait pictures with the model.
 
 ## Testnet mint
 

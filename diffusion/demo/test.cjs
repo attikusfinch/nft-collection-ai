@@ -84,7 +84,7 @@ async function frames(bytes,local,traits,seed) {
 }
 async function test(src=path.join(__dirname,'../model/scd3.bin')){
   const bytes=Uint8Array.from(fs.readFileSync(src));
-  const names=JSON.parse(read('app.js').split('const vocab=')[1].split(';')[0]);
+  const names=JSON.parse(read('traits.js').split('const vocab=')[1].split(';')[0]);
   for(const l of ['ru','en']){
     assert.deepEqual(names[l].labels,lang[l].labels);
     assert.deepEqual(names[l].names,lang[l].names);

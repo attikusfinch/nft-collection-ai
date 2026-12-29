@@ -1,6 +1,7 @@
 'use strict';
 // Build the testnet page of the Diffusion collection: public templates,
 // model pages and the browser bundle. Nothing here signs or sends.
+// Run web/diffusion.cjs first: the page shares its styles and trait picker.
 const fs=require('node:fs'),path=require('node:path');
 const {createHash}=require('node:crypto');
 const {Address}=require('@ton/core');
@@ -29,7 +30,8 @@ const {compileTolk}=require('../turbo/vm.cjs');
     return name+'\n'+fs.readFileSync(path.join(base,file),'utf8').trim().replace(/[ \t]+$/gm,'');
   }).join('\n\n')+'\n');
   const v=createHash('sha256').update(fs.readFileSync(path.join(dir,'testnet.js'))).update(JSON.stringify(template))
-    .update(fs.readFileSync(path.join(__dirname,'testnet.css'))).digest('hex').slice(0,8);
+    .update(fs.readFileSync(path.join(__dirname,'testnet.css')))
+    .update(fs.readFileSync(path.join(dir,'style.css'))).update(fs.readFileSync(path.join(dir,'traits.js'))).digest('hex').slice(0,8);
   fs.writeFileSync(path.join(dir,'testnet.css'),fs.readFileSync(path.join(__dirname,'testnet.css')));
   fs.writeFileSync(path.join(dir,'testnet.html'),fs.readFileSync(path.join(__dirname,'testnet.html'),'utf8').replaceAll('{v}',v));
   console.log('Testnet page ready',template.count,'pages,',bytes.length,'bytes, StateInit',template.code.length+template.data.length,'base64 chars');

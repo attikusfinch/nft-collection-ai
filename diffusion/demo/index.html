@@ -3,74 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#13163f">
+  <meta name="theme-color" content="#ffb1d9">
   <title>Studio Cats · Kitten studio</title>
   <link rel="icon" href="assets/cat.svg">
   <link rel="stylesheet" href="style.css">
-  <script defer src="worker.js"></script>
+  <script defer src="traits.js"></script>
   <script defer src="app.js"></script>
 </head>
-<body>
-  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
-    <symbol id="replay" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></symbol>
-    <symbol id="dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" transform="rotate(-12 12 12)"/><path stroke-width="3.5" d="M8 9h.01M12 12h.01M16 15h.01"/></symbol>
-    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q.8 8 8 9-7.2 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6"/></symbol>
-  </svg>
-  <div class="sky" aria-hidden="true"><div id="stars"></div><div class="moon"></div></div>
+<body data-bg="2">
   <header>
-    <div class="brand"><img src="assets/cat.svg" width="44" height="40" alt="">Studio Cats</div>
-    <nav aria-label="Language"><button lang="en" id="en">EN</button><button lang="ru" id="ru">RU</button></nav>
+    <div class="brand"><img src="assets/cat.svg" width="38" height="38" alt="">Studio Cats</div>
+    <button type="button" class="lang" id="lang"></button>
+    <a class="pill" id="mint" href="../../docs/diffusion/testnet.html"></a>
   </header>
   <main>
-    <div class="heading">
-      <h1><span id="lead"></span> <em id="accent"></em></h1>
-      <p id="subtitle"></p>
+    <h1 class="hush" id="heading"></h1>
+    <button type="button" class="sticker" id="sticker">
+      <span class="cut"><canvas id="portrait" width="640" height="640" role="img"></canvas></span>
+      <span class="peel" aria-hidden="true"></span>
+      <span class="label" id="name"></span>
+    </button>
+    <div class="act">
+      <button type="button" class="soft" id="again"></button>
+      <button type="button" class="go" id="surprise"></button>
+      <button type="button" class="soft" id="save"></button>
     </div>
-    <section class="gallery">
-      <figure>
-        <div class="picture">
-          <canvas width="128" height="128" id="portrait" role="img"></canvas>
-          <div class="load" id="load">
-            <img src="assets/cat.svg" width="72" alt="">
-            <span id="message" role="status"></span>
-            <label id="choose" hidden><span id="chooseLabel"></span><input id="file" type="file" accept=".bin"></label>
-          </div>
-        </div>
-        <figcaption>
-          <strong id="stage" aria-live="polite"></strong>
-          <button id="save" disabled><svg><use href="#download"/></svg><span></span></button>
-        </figcaption>
-        <label id="plane" hidden><span id="planeName"></span>
-          <input id="planeNumber" type="range" min="1" max="32" value="1">
-          <output id="planeValue" for="planeNumber"></output>
-        </label>
-      </figure>
-      <div class="film">
-        <div id="frames"></div>
-        <button id="play" disabled><svg><use href="#replay"/></svg><span></span></button>
-      </div>
-    </section>
-    <form>
-      <fieldset disabled>
-        <div id="fields"></div>
-        <div class="seed">
-          <label for="seed" id="seedName"></label>
-          <div>
-            <input id="seed" type="text" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" required spellcheck="false">
-            <button type="button" id="roll"><svg><use href="#replay"/></svg><span></span></button>
-          </div>
-        </div>
-        <div class="actions">
-          <button id="draw" type="submit"><svg><use href="#spark"/></svg><span></span></button>
-          <button id="surprise" type="button"><svg><use href="#dice"/></svg><span></span></button>
-        </div>
-      </fieldset>
-      <p id="hint" role="status"></p>
-      <button type="button" id="switchModel" hidden></button>
-    </form>
+    <p id="status" class="status" role="status"></p>
+    <label class="pill" id="choose" hidden><span id="chooseLabel"></span><input id="file" type="file" accept=".bin"></label>
   </main>
-  <footer><span id="privacy"></span> <span>·</span> <a href="assets/nunito-LICENSE.txt">Nunito</a> &amp; <a href="assets/caveat-LICENSE.txt">Caveat</a></footer>
+  <section class="dock" id="dock">
+    <div class="tabs" id="tabs"></div>
+    <div class="strip" id="strip" role="radiogroup"></div>
+  </section>
   <noscript>Enable JavaScript · Включите JavaScript</noscript>
 </body>
 </html>

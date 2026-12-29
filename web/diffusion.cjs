@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'..'),dir=path.join(root,'docs/diffusion');
 const read=name=>fs.readFileSync(path.join(root,'diffusion',name));
 const model=read('model/scd3.bin');
 const tag=require('node:crypto').createHash('sha256');
-for(const name of ['demo/app.js','demo/worker.js','demo/style.css','tvm/infer.js','model/scd3.bin'])tag.update(read(name));
+for(const name of ['demo/index.html','demo/app.js','demo/traits.js','demo/worker.js','demo/style.css','demo/assets/traits.webp','tvm/infer.js','model/scd3.bin'])tag.update(read(name));
 const version=tag.digest('hex').slice(0,8);
 function rewrite(name,pairs){
   let text=read(name).toString('utf8');
@@ -20,12 +20,13 @@ function rewrite(name,pairs){
 const v='?v='+version;
 const files={
   'index.html':rewrite('demo/index.html',[['href="style.css"','href="style.css'+v+'"'],
-    ['src="worker.js"','src="worker.js'+v+'"'],['src="app.js"','src="app.js'+v+'"'],
-    ['<div class="brand">','<a class="brand" href="../">'],['>Studio Cats</div>','>Studio Cats</a>'],
-    ['<footer>','<footer><a href="testnet.html">Testnet</a> &nbsp;·&nbsp; ']]),
+    ['src="traits.js"','src="traits.js'+v+'"'],['src="app.js"','src="app.js'+v+'"'],
+    ['<div class="brand">','<a class="brand" href="../">'],['Studio Cats</div>','Studio Cats</a>'],
+    ['../../docs/diffusion/testnet.html','testnet.html']]),
   'app.js':rewrite('demo/app.js',[["'../tvm/infer.js'","'infer.js"+v+"'"],["new Worker('worker.js')","new Worker('worker.js"+v+"')"]]),
+  'traits.js':read('demo/traits.js'),
   'worker.js':rewrite('demo/worker.js',[["'../tvm/infer.js'","'infer.js"+v+"'"],["'../model/scd3.bin'","'scd3.bin"+v+"'"]]),
-  'style.css':rewrite('demo/style.css',[['.brand{font-size:23px;','.brand{color:inherit;text-decoration:none;font-size:23px;']]),
+  'style.css':rewrite('demo/style.css',[['url(assets/traits.webp)','url(assets/traits.webp'+v+')']]),
   'infer.js':read('tvm/infer.js'),'scd3.bin':model
 };
 for(const name of fs.readdirSync(path.join(root,'diffusion/demo/assets')))files['assets/'+name]=read('demo/assets/'+name);

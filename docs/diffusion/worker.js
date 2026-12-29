@@ -44,7 +44,7 @@ function startStudio() {
       if(data.type==='load'){
         let bytes=data.bytes;
         if(!bytes){
-          const response=await fetch('scd3.bin?v=9df6461d',{cache:'no-cache'});
+          const response=await fetch('scd3.bin?v=c682fada',{cache:'no-cache'});
           if(!response.ok)throw Error('Model '+response.status);
           bytes=await response.arrayBuffer();
         }
@@ -68,6 +68,6 @@ function startStudio() {
   };
 }
 if(typeof importScripts==='function'){
-  importScripts('infer.js?v=9df6461d');
+  importScripts('infer.js?v=c682fada');
   startStudio();
 }
